@@ -276,8 +276,13 @@
       });
       ex += '<a class="c-famous ask" href="contact.html"><p class="c-kicker">Your turn</p><h3>Know a great ' + esc(c.name.toLowerCase()) + '?</h3>' +
         '<p>Send me a link. The best real-world examples get added here, with credit.</p><span class="go">Suggest an example <span aria-hidden="true">&rarr;</span></span></a></div>';
+      /* The note names only what this chart's section holds: an Ohio version, famous examples, or both */
+      var nFamous = (c.famous || []).length;
+      var famousWords = nFamous === 1 ? 'a famous example' : 'famous examples';
+      var exNote = c.ohio ? (nFamous ? 'My own version with real data, plus ' + famousWords + ' worth a look.' : 'My own version with real data.')
+        : (nFamous ? famousWords.charAt(0).toUpperCase() + famousWords.slice(1) + ' worth a look.' : null);
       html += '<section class="c-sec" aria-labelledby="s-ex">' +
-        secHead('In the real world', 'My own version with real data, plus famous examples worth a look.', 's-ex') +
+        secHead('In the real world', exNote, 's-ex') +
         '<div class="c-ex">' + ex + '</div></section>';
     } else {
       html += '<section class="c-sec" aria-labelledby="s-soon">' + secHead('Data, code, and examples', null, 's-soon') +

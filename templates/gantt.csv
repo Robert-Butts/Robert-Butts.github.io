@@ -1,0 +1,12 @@
+task,phase,start,end
+Meet with faculty,Plan,2026-05-04,2026-05-15
+Set learning goals,Plan,2026-05-11,2026-05-29
+Map assessments,Plan,2026-05-25,2026-06-12
+Record lecture videos,Build,2026-06-08,2026-07-10
+Build Canvas modules,Build,2026-06-15,2026-07-24
+Write quizzes,Build,2026-06-29,2026-07-17
+Accessibility check,Test,2026-07-20,2026-07-31
+Student test run,Test,2026-07-27,2026-08-07
+Fix issues,Test,2026-08-03,2026-08-14
+Faculty training,Launch,2026-08-10,2026-08-19
+First day of class,Launch,2026-08-24,2026-08-24

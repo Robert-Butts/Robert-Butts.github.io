@@ -40,7 +40,7 @@ window.GALLERY = {
    "color": "green",
    "ask": "How spread out?",
    "about": "These charts show the shape and spread of values.",
-   "count": 7
+   "count": 9
   },
   {
    "key": "change",
@@ -48,7 +48,7 @@ window.GALLERY = {
    "color": "amber",
    "ask": "What changed?",
    "about": "These charts show how values move across periods.",
-   "count": 7
+   "count": 8
   },
   {
    "key": "magnitude",
@@ -80,7 +80,7 @@ window.GALLERY = {
    "color": "teal",
    "ask": "How does it move?",
    "about": "These charts show movement between stages, places, or groups.",
-   "count": 4
+   "count": 5
   }
  ],
  "charts": [
@@ -10436,6 +10436,2296 @@ window.GALLERY = {
    "stories": []
   },
   {
+   "key": "density",
+   "name": "Density Plot",
+   "family": "distribution",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Common",
+   "serves": "Seeing the smooth shape of one numeric variable, and comparing a few groups on one axis.",
+   "needs": [
+    "One numeric variable",
+    "Many values",
+    "A chosen amount of smoothing",
+    "Optional groups to overlap"
+   ],
+   "steps": [
+    "Estimate how tightly the values bunch together at each point.",
+    "Draw a smooth curve whose area adds up to 1.",
+    "Overlap a few groups with see-through fills.",
+    "Try more and less smoothing before settling on one."
+   ],
+   "watch": "Too much smoothing hides real bumps, and too little invents bumps that are only noise.",
+   "pairs": "Histograms, violin plots, and before and after comparisons.",
+   "question": "How much do students sleep on a school night in a normal week and in finals week?",
+   "hint": "A histogram melted into one smooth curve.",
+   "lesson": {
+    "question": "How much do students sleep on a school night in a normal week and in finals week?",
+    "shape": "One row per student per week, with one number and a group. Each group needs enough rows (about 30 or more) for its smooth curve to be trusted.",
+    "columns": [
+     {
+      "name": "student",
+      "type": "id",
+      "desc": "Who the row is. Not plotted"
+     },
+     {
+      "name": "week",
+      "type": "category",
+      "desc": "One curve per group"
+     },
+     {
+      "name": "hours",
+      "type": "number",
+      "desc": "Hours of sleep. R smooths these into a curve"
+     }
+    ],
+    "rows": [
+     [
+      "S001",
+      "Normal week",
+      6.7
+     ],
+     [
+      "S002",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S003",
+      "Normal week",
+      5.8
+     ],
+     [
+      "S004",
+      "Normal week",
+      8.4
+     ],
+     [
+      "S005",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S006",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S007",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S008",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S009",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S010",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S011",
+      "Normal week",
+      7.9
+     ],
+     [
+      "S012",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S013",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S014",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S015",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S016",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S017",
+      "Normal week",
+      7.0
+     ],
+     [
+      "S018",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S019",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S020",
+      "Normal week",
+      6.2
+     ],
+     [
+      "S021",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S022",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S023",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S024",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S025",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S026",
+      "Normal week",
+      8.8
+     ],
+     [
+      "S027",
+      "Normal week",
+      6.7
+     ],
+     [
+      "S028",
+      "Normal week",
+      8.4
+     ],
+     [
+      "S029",
+      "Normal week",
+      6.3
+     ],
+     [
+      "S030",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S031",
+      "Normal week",
+      6.4
+     ],
+     [
+      "S032",
+      "Normal week",
+      8.4
+     ],
+     [
+      "S033",
+      "Normal week",
+      8.0
+     ],
+     [
+      "S034",
+      "Normal week",
+      8.2
+     ],
+     [
+      "S035",
+      "Normal week",
+      6.6
+     ],
+     [
+      "S036",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S037",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S038",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S039",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S040",
+      "Normal week",
+      8.0
+     ],
+     [
+      "S041",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S042",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S043",
+      "Normal week",
+      6.6
+     ],
+     [
+      "S044",
+      "Normal week",
+      8.5
+     ],
+     [
+      "S045",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S046",
+      "Normal week",
+      7.9
+     ],
+     [
+      "S047",
+      "Normal week",
+      9.0
+     ],
+     [
+      "S048",
+      "Normal week",
+      6.6
+     ],
+     [
+      "S049",
+      "Normal week",
+      9.3
+     ],
+     [
+      "S050",
+      "Normal week",
+      9.8
+     ],
+     [
+      "S051",
+      "Normal week",
+      8.6
+     ],
+     [
+      "S052",
+      "Normal week",
+      8.0
+     ],
+     [
+      "S053",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S054",
+      "Normal week",
+      8.1
+     ],
+     [
+      "S055",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S056",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S057",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S058",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S059",
+      "Normal week",
+      8.3
+     ],
+     [
+      "S060",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S061",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S062",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S063",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S064",
+      "Normal week",
+      6.2
+     ],
+     [
+      "S065",
+      "Normal week",
+      6.6
+     ],
+     [
+      "S066",
+      "Normal week",
+      8.3
+     ],
+     [
+      "S067",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S068",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S069",
+      "Normal week",
+      6.3
+     ],
+     [
+      "S070",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S071",
+      "Normal week",
+      5.9
+     ],
+     [
+      "S072",
+      "Normal week",
+      6.7
+     ],
+     [
+      "S073",
+      "Normal week",
+      9.1
+     ],
+     [
+      "S074",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S075",
+      "Normal week",
+      8.2
+     ],
+     [
+      "S076",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S077",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S078",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S079",
+      "Normal week",
+      8.3
+     ],
+     [
+      "S080",
+      "Normal week",
+      7.2
+     ],
+     [
+      "S081",
+      "Normal week",
+      8.5
+     ],
+     [
+      "S082",
+      "Normal week",
+      6.7
+     ],
+     [
+      "S083",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S084",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S085",
+      "Normal week",
+      7.6
+     ],
+     [
+      "S086",
+      "Normal week",
+      6.3
+     ],
+     [
+      "S087",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S088",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S089",
+      "Normal week",
+      6.6
+     ],
+     [
+      "S090",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S091",
+      "Normal week",
+      7.8
+     ],
+     [
+      "S092",
+      "Normal week",
+      5.7
+     ],
+     [
+      "S093",
+      "Normal week",
+      5.9
+     ],
+     [
+      "S094",
+      "Normal week",
+      6.3
+     ],
+     [
+      "S095",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S096",
+      "Normal week",
+      8.9
+     ],
+     [
+      "S097",
+      "Normal week",
+      7.0
+     ],
+     [
+      "S098",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S099",
+      "Normal week",
+      6.4
+     ],
+     [
+      "S100",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S101",
+      "Normal week",
+      5.7
+     ],
+     [
+      "S102",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S103",
+      "Normal week",
+      8.1
+     ],
+     [
+      "S104",
+      "Normal week",
+      7.0
+     ],
+     [
+      "S105",
+      "Normal week",
+      8.4
+     ],
+     [
+      "S106",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S107",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S108",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S109",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S110",
+      "Normal week",
+      8.2
+     ],
+     [
+      "S111",
+      "Normal week",
+      6.7
+     ],
+     [
+      "S112",
+      "Normal week",
+      5.5
+     ],
+     [
+      "S113",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S114",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S115",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S116",
+      "Normal week",
+      8.6
+     ],
+     [
+      "S117",
+      "Normal week",
+      6.4
+     ],
+     [
+      "S118",
+      "Normal week",
+      7.9
+     ],
+     [
+      "S119",
+      "Normal week",
+      8.1
+     ],
+     [
+      "S120",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S121",
+      "Normal week",
+      8.2
+     ],
+     [
+      "S122",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S123",
+      "Normal week",
+      6.8
+     ],
+     [
+      "S124",
+      "Normal week",
+      8.1
+     ],
+     [
+      "S125",
+      "Normal week",
+      7.9
+     ],
+     [
+      "S126",
+      "Normal week",
+      8.4
+     ],
+     [
+      "S127",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S128",
+      "Normal week",
+      8.6
+     ],
+     [
+      "S129",
+      "Normal week",
+      7.1
+     ],
+     [
+      "S130",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S131",
+      "Normal week",
+      5.7
+     ],
+     [
+      "S132",
+      "Normal week",
+      6.4
+     ],
+     [
+      "S133",
+      "Normal week",
+      8.0
+     ],
+     [
+      "S134",
+      "Normal week",
+      6.1
+     ],
+     [
+      "S135",
+      "Normal week",
+      6.9
+     ],
+     [
+      "S136",
+      "Normal week",
+      9.0
+     ],
+     [
+      "S137",
+      "Normal week",
+      8.0
+     ],
+     [
+      "S138",
+      "Normal week",
+      8.7
+     ],
+     [
+      "S139",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S140",
+      "Normal week",
+      5.3
+     ],
+     [
+      "S141",
+      "Normal week",
+      8.5
+     ],
+     [
+      "S142",
+      "Normal week",
+      6.2
+     ],
+     [
+      "S143",
+      "Normal week",
+      7.4
+     ],
+     [
+      "S144",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S145",
+      "Normal week",
+      6.5
+     ],
+     [
+      "S146",
+      "Normal week",
+      8.5
+     ],
+     [
+      "S147",
+      "Normal week",
+      8.5
+     ],
+     [
+      "S148",
+      "Normal week",
+      7.7
+     ],
+     [
+      "S149",
+      "Normal week",
+      7.3
+     ],
+     [
+      "S150",
+      "Normal week",
+      7.5
+     ],
+     [
+      "S001",
+      "Finals week",
+      7.7
+     ],
+     [
+      "S002",
+      "Finals week",
+      3.5
+     ],
+     [
+      "S003",
+      "Finals week",
+      6.9
+     ],
+     [
+      "S004",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S005",
+      "Finals week",
+      5.4
+     ],
+     [
+      "S006",
+      "Finals week",
+      3.9
+     ],
+     [
+      "S007",
+      "Finals week",
+      6.0
+     ],
+     [
+      "S008",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S009",
+      "Finals week",
+      4.4
+     ],
+     [
+      "S010",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S011",
+      "Finals week",
+      4.0
+     ],
+     [
+      "S012",
+      "Finals week",
+      3.5
+     ],
+     [
+      "S013",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S014",
+      "Finals week",
+      4.8
+     ],
+     [
+      "S015",
+      "Finals week",
+      7.3
+     ],
+     [
+      "S016",
+      "Finals week",
+      5.3
+     ],
+     [
+      "S017",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S018",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S019",
+      "Finals week",
+      3.7
+     ],
+     [
+      "S020",
+      "Finals week",
+      6.0
+     ],
+     [
+      "S021",
+      "Finals week",
+      3.9
+     ],
+     [
+      "S022",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S023",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S024",
+      "Finals week",
+      5.1
+     ],
+     [
+      "S025",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S026",
+      "Finals week",
+      7.4
+     ],
+     [
+      "S027",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S028",
+      "Finals week",
+      4.8
+     ],
+     [
+      "S029",
+      "Finals week",
+      5.4
+     ],
+     [
+      "S030",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S031",
+      "Finals week",
+      3.6
+     ],
+     [
+      "S032",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S033",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S034",
+      "Finals week",
+      3.7
+     ],
+     [
+      "S035",
+      "Finals week",
+      7.3
+     ],
+     [
+      "S036",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S037",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S038",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S039",
+      "Finals week",
+      5.6
+     ],
+     [
+      "S040",
+      "Finals week",
+      6.8
+     ],
+     [
+      "S041",
+      "Finals week",
+      3.7
+     ],
+     [
+      "S042",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S043",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S044",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S045",
+      "Finals week",
+      5.6
+     ],
+     [
+      "S046",
+      "Finals week",
+      3.8
+     ],
+     [
+      "S047",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S048",
+      "Finals week",
+      7.4
+     ],
+     [
+      "S049",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S050",
+      "Finals week",
+      2.8
+     ],
+     [
+      "S051",
+      "Finals week",
+      3.8
+     ],
+     [
+      "S052",
+      "Finals week",
+      5.8
+     ],
+     [
+      "S053",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S054",
+      "Finals week",
+      4.2
+     ],
+     [
+      "S055",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S056",
+      "Finals week",
+      4.2
+     ],
+     [
+      "S057",
+      "Finals week",
+      5.8
+     ],
+     [
+      "S058",
+      "Finals week",
+      3.9
+     ],
+     [
+      "S059",
+      "Finals week",
+      6.9
+     ],
+     [
+      "S060",
+      "Finals week",
+      7.4
+     ],
+     [
+      "S061",
+      "Finals week",
+      7.8
+     ],
+     [
+      "S062",
+      "Finals week",
+      6.9
+     ],
+     [
+      "S063",
+      "Finals week",
+      4.8
+     ],
+     [
+      "S064",
+      "Finals week",
+      5.6
+     ],
+     [
+      "S065",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S066",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S067",
+      "Finals week",
+      7.3
+     ],
+     [
+      "S068",
+      "Finals week",
+      5.1
+     ],
+     [
+      "S069",
+      "Finals week",
+      6.8
+     ],
+     [
+      "S070",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S071",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S072",
+      "Finals week",
+      8.7
+     ],
+     [
+      "S073",
+      "Finals week",
+      6.8
+     ],
+     [
+      "S074",
+      "Finals week",
+      4.1
+     ],
+     [
+      "S075",
+      "Finals week",
+      4.5
+     ],
+     [
+      "S076",
+      "Finals week",
+      6.0
+     ],
+     [
+      "S077",
+      "Finals week",
+      5.6
+     ],
+     [
+      "S078",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S079",
+      "Finals week",
+      7.2
+     ],
+     [
+      "S080",
+      "Finals week",
+      6.2
+     ],
+     [
+      "S081",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S082",
+      "Finals week",
+      6.1
+     ],
+     [
+      "S083",
+      "Finals week",
+      7.5
+     ],
+     [
+      "S084",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S085",
+      "Finals week",
+      6.8
+     ],
+     [
+      "S086",
+      "Finals week",
+      6.9
+     ],
+     [
+      "S087",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S088",
+      "Finals week",
+      4.4
+     ],
+     [
+      "S089",
+      "Finals week",
+      4.2
+     ],
+     [
+      "S090",
+      "Finals week",
+      6.4
+     ],
+     [
+      "S091",
+      "Finals week",
+      4.7
+     ],
+     [
+      "S092",
+      "Finals week",
+      3.5
+     ],
+     [
+      "S093",
+      "Finals week",
+      2.9
+     ],
+     [
+      "S094",
+      "Finals week",
+      6.9
+     ],
+     [
+      "S095",
+      "Finals week",
+      4.0
+     ],
+     [
+      "S096",
+      "Finals week",
+      4.1
+     ],
+     [
+      "S097",
+      "Finals week",
+      6.1
+     ],
+     [
+      "S098",
+      "Finals week",
+      6.4
+     ],
+     [
+      "S099",
+      "Finals week",
+      6.4
+     ],
+     [
+      "S100",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S101",
+      "Finals week",
+      6.1
+     ],
+     [
+      "S102",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S103",
+      "Finals week",
+      5.7
+     ],
+     [
+      "S104",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S105",
+      "Finals week",
+      7.6
+     ],
+     [
+      "S106",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S107",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S108",
+      "Finals week",
+      7.1
+     ],
+     [
+      "S109",
+      "Finals week",
+      4.1
+     ],
+     [
+      "S110",
+      "Finals week",
+      5.1
+     ],
+     [
+      "S111",
+      "Finals week",
+      3.2
+     ],
+     [
+      "S112",
+      "Finals week",
+      5.1
+     ],
+     [
+      "S113",
+      "Finals week",
+      6.2
+     ],
+     [
+      "S114",
+      "Finals week",
+      4.3
+     ],
+     [
+      "S115",
+      "Finals week",
+      6.0
+     ],
+     [
+      "S116",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S117",
+      "Finals week",
+      6.8
+     ],
+     [
+      "S118",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S119",
+      "Finals week",
+      5.6
+     ],
+     [
+      "S120",
+      "Finals week",
+      3.5
+     ],
+     [
+      "S121",
+      "Finals week",
+      3.7
+     ],
+     [
+      "S122",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S123",
+      "Finals week",
+      5.0
+     ],
+     [
+      "S124",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S125",
+      "Finals week",
+      4.7
+     ],
+     [
+      "S126",
+      "Finals week",
+      3.8
+     ],
+     [
+      "S127",
+      "Finals week",
+      7.3
+     ],
+     [
+      "S128",
+      "Finals week",
+      7.2
+     ],
+     [
+      "S129",
+      "Finals week",
+      7.2
+     ],
+     [
+      "S130",
+      "Finals week",
+      7.1
+     ],
+     [
+      "S131",
+      "Finals week",
+      6.6
+     ],
+     [
+      "S132",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S133",
+      "Finals week",
+      6.2
+     ],
+     [
+      "S134",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S135",
+      "Finals week",
+      6.7
+     ],
+     [
+      "S136",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S137",
+      "Finals week",
+      6.2
+     ],
+     [
+      "S138",
+      "Finals week",
+      6.4
+     ],
+     [
+      "S139",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S140",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S141",
+      "Finals week",
+      4.7
+     ],
+     [
+      "S142",
+      "Finals week",
+      6.3
+     ],
+     [
+      "S143",
+      "Finals week",
+      6.1
+     ],
+     [
+      "S144",
+      "Finals week",
+      5.5
+     ],
+     [
+      "S145",
+      "Finals week",
+      5.9
+     ],
+     [
+      "S146",
+      "Finals week",
+      4.0
+     ],
+     [
+      "S147",
+      "Finals week",
+      6.5
+     ],
+     [
+      "S148",
+      "Finals week",
+      3.2
+     ],
+     [
+      "S149",
+      "Finals week",
+      7.0
+     ],
+     [
+      "S150",
+      "Finals week",
+      5.9
+     ]
+    ],
+    "code": "# Density Plot\n# Question: How much do students sleep on a school night in a normal week and in finals week?\n# Put this script and density.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\npal <- c(\"Normal week\" = \"#7FD18C\", \"Finals week\" = \"#75AADB\")\n\ndf <- read_csv(\"density.csv\", show_col_types = FALSE) |>\n  mutate(week = factor(week, levels = names(pal)))\n\np <- ggplot(df, aes(x = hours, fill = week, color = week)) +\n  # adjust sets the smoothing: try 0.5 or 2 and watch the shape change\n  geom_density(adjust = 1, alpha = 0.45, linewidth = 1) +\n  scale_fill_manual(values = pal) +\n  scale_color_manual(values = pal) +\n  scale_x_continuous(breaks = 2:10, limits = c(2, 10.5)) +\n  scale_y_continuous(expand = expansion(mult = c(0, 0.06))) +\n  labs(x = \"Hours of sleep on a school night\", y = \"Density\",\n       caption = \"Each curve is a smoothed histogram. The area under each curve adds up to 1. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid.major.x = element_blank(), plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"density.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": {
+    "question": "How is spending per student shaped in traditional districts and community schools?",
+    "data": "FY25 Expanded List, the 607 traditional districts and 317 brick and mortar community schools.",
+    "note": "Three community schools that reported $0 are left out. Each curve holds the same area, so the taller district curve means districts bunch more tightly, not that there are more of them."
+   },
+   "famous": [],
+   "stories": []
+  },
+  {
+   "key": "errorbars",
+   "name": "Error Bars",
+   "family": "distribution",
+   "alt": [
+    "magnitude"
+   ],
+   "level": "Intermediate",
+   "rarity": "Common",
+   "serves": "Showing an average together with how uncertain it is.",
+   "needs": [
+    "One number per row",
+    "A group for each row",
+    "Enough rows per group to measure spread",
+    "A clear note on what the bars show"
+   ],
+   "steps": [
+    "Find each group's average.",
+    "Work out the range to show, such as a 95% confidence interval.",
+    "Draw a dot for the average and a line through it for the range.",
+    "Say what the bars mean and how many rows each group has."
+   ],
+   "watch": "Readers cannot tell a standard deviation from a confidence interval unless the chart says which one it shows.",
+   "pairs": "Survey averages, experiment results, and t-test or ANOVA findings.",
+   "question": "How do average exam scores compare across lab sections, and how sure can we be?",
+   "hint": "Each dot is an average, and the line through it shows how sure we can be.",
+   "lesson": {
+    "question": "How do average exam scores compare across lab sections, and how sure can we be?",
+    "shape": "One row per student with one number and a group. The file holds only the raw scores: R works out each group's average and its 95% confidence interval.",
+    "columns": [
+     {
+      "name": "student",
+      "type": "id",
+      "desc": "Who the row is. Drawn as a faint dot"
+     },
+     {
+      "name": "section",
+      "type": "category",
+      "desc": "One average and one bar per group"
+     },
+     {
+      "name": "score",
+      "type": "number",
+      "desc": "Exam score out of 100"
+     }
+    ],
+    "rows": [
+     [
+      "S001",
+      "Lab A",
+      68
+     ],
+     [
+      "S002",
+      "Lab A",
+      87
+     ],
+     [
+      "S003",
+      "Lab A",
+      87
+     ],
+     [
+      "S004",
+      "Lab A",
+      70
+     ],
+     [
+      "S005",
+      "Lab A",
+      73
+     ],
+     [
+      "S006",
+      "Lab A",
+      65
+     ],
+     [
+      "S007",
+      "Lab A",
+      84
+     ],
+     [
+      "S008",
+      "Lab A",
+      85
+     ],
+     [
+      "S009",
+      "Lab A",
+      72
+     ],
+     [
+      "S010",
+      "Lab A",
+      90
+     ],
+     [
+      "S011",
+      "Lab A",
+      85
+     ],
+     [
+      "S012",
+      "Lab A",
+      75
+     ],
+     [
+      "S013",
+      "Lab A",
+      83
+     ],
+     [
+      "S014",
+      "Lab A",
+      61
+     ],
+     [
+      "S015",
+      "Lab A",
+      74
+     ],
+     [
+      "S016",
+      "Lab A",
+      79
+     ],
+     [
+      "S017",
+      "Lab A",
+      76
+     ],
+     [
+      "S018",
+      "Lab A",
+      96
+     ],
+     [
+      "S019",
+      "Lab A",
+      79
+     ],
+     [
+      "S020",
+      "Lab A",
+      80
+     ],
+     [
+      "S021",
+      "Lab A",
+      64
+     ],
+     [
+      "S022",
+      "Lab A",
+      75
+     ],
+     [
+      "S023",
+      "Lab A",
+      69
+     ],
+     [
+      "S024",
+      "Lab A",
+      99
+     ],
+     [
+      "S025",
+      "Lab A",
+      72
+     ],
+     [
+      "S026",
+      "Lab A",
+      78
+     ],
+     [
+      "S027",
+      "Lab A",
+      88
+     ],
+     [
+      "S028",
+      "Lab A",
+      83
+     ],
+     [
+      "S029",
+      "Lab A",
+      63
+     ],
+     [
+      "S030",
+      "Lab A",
+      82
+     ],
+     [
+      "S031",
+      "Lab A",
+      83
+     ],
+     [
+      "S032",
+      "Lab A",
+      75
+     ],
+     [
+      "S033",
+      "Lab A",
+      81
+     ],
+     [
+      "S034",
+      "Lab A",
+      77
+     ],
+     [
+      "S035",
+      "Lab A",
+      63
+     ],
+     [
+      "S036",
+      "Lab A",
+      71
+     ],
+     [
+      "S037",
+      "Lab A",
+      77
+     ],
+     [
+      "S038",
+      "Lab A",
+      71
+     ],
+     [
+      "S039",
+      "Lab A",
+      82
+     ],
+     [
+      "S040",
+      "Lab A",
+      86
+     ],
+     [
+      "S041",
+      "Lab B",
+      73
+     ],
+     [
+      "S042",
+      "Lab B",
+      91
+     ],
+     [
+      "S043",
+      "Lab B",
+      79
+     ],
+     [
+      "S044",
+      "Lab B",
+      81
+     ],
+     [
+      "S045",
+      "Lab B",
+      69
+     ],
+     [
+      "S046",
+      "Lab B",
+      75
+     ],
+     [
+      "S047",
+      "Lab B",
+      87
+     ],
+     [
+      "S048",
+      "Lab B",
+      85
+     ],
+     [
+      "S049",
+      "Lab B",
+      75
+     ],
+     [
+      "S050",
+      "Lab B",
+      77
+     ],
+     [
+      "S051",
+      "Lab B",
+      79
+     ],
+     [
+      "S052",
+      "Lab B",
+      68
+     ],
+     [
+      "S053",
+      "Lab B",
+      75
+     ],
+     [
+      "S054",
+      "Lab B",
+      72
+     ],
+     [
+      "S055",
+      "Lab B",
+      63
+     ],
+     [
+      "S056",
+      "Lab B",
+      79
+     ],
+     [
+      "S057",
+      "Lab B",
+      76
+     ],
+     [
+      "S058",
+      "Lab B",
+      62
+     ],
+     [
+      "S059",
+      "Lab B",
+      69
+     ],
+     [
+      "S060",
+      "Lab B",
+      76
+     ],
+     [
+      "S061",
+      "Lab B",
+      48
+     ],
+     [
+      "S062",
+      "Lab B",
+      79
+     ],
+     [
+      "S063",
+      "Lab B",
+      80
+     ],
+     [
+      "S064",
+      "Lab B",
+      84
+     ],
+     [
+      "S065",
+      "Lab B",
+      71
+     ],
+     [
+      "S066",
+      "Lab B",
+      63
+     ],
+     [
+      "S067",
+      "Lab B",
+      83
+     ],
+     [
+      "S068",
+      "Lab B",
+      63
+     ],
+     [
+      "S069",
+      "Lab B",
+      83
+     ],
+     [
+      "S070",
+      "Lab B",
+      70
+     ],
+     [
+      "S071",
+      "Lab B",
+      67
+     ],
+     [
+      "S072",
+      "Lab B",
+      80
+     ],
+     [
+      "S073",
+      "Lab B",
+      88
+     ],
+     [
+      "S074",
+      "Lab B",
+      76
+     ],
+     [
+      "S075",
+      "Lab B",
+      75
+     ],
+     [
+      "S076",
+      "Lab B",
+      60
+     ],
+     [
+      "S077",
+      "Lab C",
+      86
+     ],
+     [
+      "S078",
+      "Lab C",
+      82
+     ],
+     [
+      "S079",
+      "Lab C",
+      100
+     ],
+     [
+      "S080",
+      "Lab C",
+      68
+     ],
+     [
+      "S081",
+      "Lab C",
+      80
+     ],
+     [
+      "S082",
+      "Lab C",
+      85
+     ],
+     [
+      "S083",
+      "Lab C",
+      82
+     ],
+     [
+      "S084",
+      "Lab C",
+      59
+     ],
+     [
+      "S085",
+      "Lab C",
+      89
+     ],
+     [
+      "S086",
+      "Lab C",
+      85
+     ],
+     [
+      "S087",
+      "Lab D",
+      87
+     ],
+     [
+      "S088",
+      "Lab D",
+      67
+     ],
+     [
+      "S089",
+      "Lab D",
+      72
+     ],
+     [
+      "S090",
+      "Lab D",
+      71
+     ],
+     [
+      "S091",
+      "Lab D",
+      70
+     ],
+     [
+      "S092",
+      "Lab D",
+      68
+     ],
+     [
+      "S093",
+      "Lab D",
+      72
+     ],
+     [
+      "S094",
+      "Lab D",
+      79
+     ],
+     [
+      "S095",
+      "Lab D",
+      61
+     ],
+     [
+      "S096",
+      "Lab D",
+      86
+     ],
+     [
+      "S097",
+      "Lab D",
+      73
+     ],
+     [
+      "S098",
+      "Lab D",
+      71
+     ],
+     [
+      "S099",
+      "Lab D",
+      49
+     ],
+     [
+      "S100",
+      "Lab D",
+      69
+     ],
+     [
+      "S101",
+      "Lab D",
+      60
+     ],
+     [
+      "S102",
+      "Lab D",
+      74
+     ],
+     [
+      "S103",
+      "Lab D",
+      77
+     ],
+     [
+      "S104",
+      "Lab D",
+      79
+     ],
+     [
+      "S105",
+      "Lab D",
+      67
+     ],
+     [
+      "S106",
+      "Lab D",
+      68
+     ],
+     [
+      "S107",
+      "Lab D",
+      73
+     ],
+     [
+      "S108",
+      "Lab D",
+      50
+     ],
+     [
+      "S109",
+      "Lab D",
+      65
+     ],
+     [
+      "S110",
+      "Lab D",
+      64
+     ],
+     [
+      "S111",
+      "Lab D",
+      73
+     ],
+     [
+      "S112",
+      "Lab D",
+      65
+     ],
+     [
+      "S113",
+      "Lab D",
+      75
+     ],
+     [
+      "S114",
+      "Lab D",
+      67
+     ],
+     [
+      "S115",
+      "Lab D",
+      76
+     ],
+     [
+      "S116",
+      "Lab D",
+      89
+     ],
+     [
+      "S117",
+      "Lab D",
+      83
+     ],
+     [
+      "S118",
+      "Lab D",
+      77
+     ],
+     [
+      "S119",
+      "Lab E",
+      74
+     ],
+     [
+      "S120",
+      "Lab E",
+      70
+     ],
+     [
+      "S121",
+      "Lab E",
+      69
+     ],
+     [
+      "S122",
+      "Lab E",
+      80
+     ],
+     [
+      "S123",
+      "Lab E",
+      93
+     ],
+     [
+      "S124",
+      "Lab E",
+      70
+     ],
+     [
+      "S125",
+      "Lab E",
+      83
+     ],
+     [
+      "S126",
+      "Lab E",
+      65
+     ],
+     [
+      "S127",
+      "Lab E",
+      65
+     ],
+     [
+      "S128",
+      "Lab E",
+      87
+     ],
+     [
+      "S129",
+      "Lab E",
+      70
+     ],
+     [
+      "S130",
+      "Lab E",
+      70
+     ],
+     [
+      "S131",
+      "Lab E",
+      98
+     ],
+     [
+      "S132",
+      "Lab E",
+      78
+     ]
+    ],
+    "code": "# Error Bars\n# Question: How do average exam scores compare across lab sections, and how sure can we be?\n# Put this script and errorbars.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\ndf <- read_csv(\"errorbars.csv\", show_col_types = FALSE)\n\n# One row per section: its average and a 95% confidence interval around it.\n# The interval uses the standard error (sd / square root of n), so a small\n# section or a widely spread one gets a longer bar.\nsummary <- df |>\n  group_by(section) |>\n  summarise(n = n(), mean = mean(score), sd = sd(score)) |>\n  mutate(se = sd / sqrt(n),\n         lo = mean - qt(0.975, df = n - 1) * se,\n         hi = mean + qt(0.975, df = n - 1) * se)\n\n# Put each section's size under its name, because n explains the bar's length\nlabels <- setNames(paste0(summary$section, \"\\nn = \", summary$n), summary$section)\n\np <- ggplot(summary, aes(x = section)) +\n  # spread each student's dot a little sideways; seed keeps the spread the same every run\n  geom_point(data = df, aes(y = score), position = position_jitter(width = 0.12, height = 0, seed = 3),\n             size = 1.6, color = \"#3A4656\") +\n  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.18, linewidth = 1.1, color = \"#7FD18C\") +\n  geom_point(aes(y = mean), size = 4.5, color = \"#7FD18C\") +\n  scale_x_discrete(labels = labels) +\n  scale_y_continuous(limits = c(40, 100), breaks = seq(40, 100, 10)) +\n  labs(x = NULL, y = \"Exam score\",\n       caption = \"Green dots: averages. Bars: 95% confidence intervals. Gray dots: students. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid.major.x = element_blank(), plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"errorbars.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": {
+    "question": "How does average spending per student differ by district size, and how sure can we be?",
+    "data": "FY25 Expanded List, the 607 traditional districts grouped by number of students.",
+    "note": "Every district is included, so the bars do not measure survey error. They show how much each group's average could shift if it held slightly different districts. The largest group has only 14 districts, so its bar is the longest."
+   },
+   "famous": [
+    {
+     "title": "Error bars in experimental biology",
+     "maker": "Geoff Cumming, Fiona Fidler, and David Vaux",
+     "year": "2007",
+     "source": "The Journal of Cell Biology",
+     "site": "PubMed Central",
+     "note": "A short, widely read guide to what error bars mean. It shows how bars for a standard deviation, a standard error, and a confidence interval tell different stories, and it gives eight rules for drawing and reading them.",
+     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2064100"
+    }
+   ],
+   "stories": []
+  },
+  {
    "key": "line",
    "name": "Line Chart",
    "family": "change",
@@ -13522,6 +15812,142 @@ window.GALLERY = {
      "site": "leebyron.com",
      "note": "In February 2008, the New York Times published a streamgraph of box office revenue for 7,500 movies over 21 years. This paper explains how the shape was designed and how readers reacted.",
      "url": "https://leebyron.com/streamgraph"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "gantt",
+   "name": "Gantt Chart",
+   "family": "change",
+   "alt": [],
+   "level": "Beginner",
+   "rarity": "Common",
+   "serves": "Showing when tasks start and end, and which ones overlap.",
+   "needs": [
+    "One row per task or event",
+    "A start date and an end date",
+    "Optional group or phase",
+    "Time running left to right"
+   ],
+   "steps": [
+    "List the tasks down the side in the order they start.",
+    "Put time along the horizontal axis.",
+    "Draw a bar from each task's start date to its end date.",
+    "Color the bars by phase and mark the key dates."
+   ],
+   "watch": "Too many tasks, or very long task names, crowd the chart.",
+   "pairs": "Project plans, course calendars, and timelines of people or events.",
+   "question": "When does each step of a summer course redesign happen?",
+   "hint": "Bars float across a calendar, each starting and ending on its own dates.",
+   "lesson": {
+    "question": "When does each step of a summer course redesign happen?",
+    "shape": "One row per task with a start date and an end date, written as year-month-day. A task that starts and ends on the same day is drawn as a diamond, often called a milestone.",
+    "columns": [
+     {
+      "name": "task",
+      "type": "category",
+      "desc": "One row on the chart, in the order the file lists them"
+     },
+     {
+      "name": "phase",
+      "type": "category",
+      "desc": "Sets the bar's color"
+     },
+     {
+      "name": "start",
+      "type": "time",
+      "desc": "First day of the task"
+     },
+     {
+      "name": "end",
+      "type": "time",
+      "desc": "Last day of the task"
+     }
+    ],
+    "rows": [
+     [
+      "Meet with faculty",
+      "Plan",
+      "2026-05-04",
+      "2026-05-15"
+     ],
+     [
+      "Set learning goals",
+      "Plan",
+      "2026-05-11",
+      "2026-05-29"
+     ],
+     [
+      "Map assessments",
+      "Plan",
+      "2026-05-25",
+      "2026-06-12"
+     ],
+     [
+      "Record lecture videos",
+      "Build",
+      "2026-06-08",
+      "2026-07-10"
+     ],
+     [
+      "Build Canvas modules",
+      "Build",
+      "2026-06-15",
+      "2026-07-24"
+     ],
+     [
+      "Write quizzes",
+      "Build",
+      "2026-06-29",
+      "2026-07-17"
+     ],
+     [
+      "Accessibility check",
+      "Test",
+      "2026-07-20",
+      "2026-07-31"
+     ],
+     [
+      "Student test run",
+      "Test",
+      "2026-07-27",
+      "2026-08-07"
+     ],
+     [
+      "Fix issues",
+      "Test",
+      "2026-08-03",
+      "2026-08-14"
+     ],
+     [
+      "Faculty training",
+      "Launch",
+      "2026-08-10",
+      "2026-08-19"
+     ],
+     [
+      "First day of class",
+      "Launch",
+      "2026-08-24",
+      "2026-08-24"
+     ]
+    ],
+    "code": "# Gantt Chart\n# Question: When does each step of a summer course redesign happen?\n# Put this script and gantt.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\npal <- c(\"Plan\" = \"#75AADB\", \"Build\" = \"#F0B95A\", \"Test\" = \"#B79CFF\", \"Launch\" = \"#7FD18C\")\n\n# The dashed line marks where the project stands. For a live project, use Sys.Date()\ntoday <- as.Date(\"2026-07-01\")\n\ndf <- read_csv(\"gantt.csv\", show_col_types = FALSE) |>\n  mutate(phase = factor(phase, levels = names(pal)),\n         # first task at the top: ggplot draws the first level at the bottom, so reverse it\n         task = fct_rev(fct_inorder(task)))\n\nmilestone <- filter(df, start == end)   # a single day gets a diamond instead of a bar\n\np <- ggplot(df, aes(y = task, color = phase)) +\n  geom_vline(xintercept = today, color = ink, linetype = \"dashed\", linewidth = 0.6) +\n  annotate(\"text\", x = today, y = nrow(df) + 0.75, label = \"Today\", color = ink,\n           family = font, size = 4.2, hjust = -0.1) +\n  geom_linerange(aes(xmin = start, xmax = end), linewidth = 7) +\n  geom_point(data = milestone, aes(x = start), shape = 18, size = 7, show.legend = FALSE) +\n  scale_color_manual(values = pal) +\n  scale_x_date(date_breaks = \"1 month\", date_labels = \"%B\", expand = expansion(mult = 0.03)) +\n  scale_y_discrete(expand = expansion(add = c(0.6, 1.1))) +\n  labs(x = NULL, y = NULL,\n       caption = \"Each bar runs from a task's start to its end. The diamond is the first day of class. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid.major.y = element_blank(), plot.caption = element_text(color = ink, hjust = 0),\n        plot.caption.position = \"plot\")\n\nggsave(\"gantt.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": null,
+   "famous": [
+    {
+     "title": "A Chart of Biography",
+     "maker": "Joseph Priestley",
+     "year": "1765",
+     "source": "",
+     "site": "National Endowment for the Humanities",
+     "note": "Priestley placed about 2,000 famous lives on one measured timeline, so readers could see at a glance who lived at the same time. It is often called the first modern timeline, and its lines running from a start date to an end date are the idea behind every Gantt chart. This article tells its story.",
+     "url": "https://www.neh.gov/article/joseph-priestley-created-revolutionary-maps-time"
     }
    ],
    "stories": []
@@ -26667,6 +29093,157 @@ window.GALLERY = {
      "site": "Martin Grandjean",
      "note": "Moreno asked schoolchildren which classmates they wanted to sit beside, then drew each choice as a line. These are some of the first network diagrams. Grandjean shows the originals for 1st through 8th grade beside modern versions.",
      "url": "https://martingrandjean.ch/social-network-analysis-visualization-morenos-sociograms-revisited"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "tree",
+   "name": "Tree Diagram",
+   "family": "flow",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Uncommon",
+   "serves": "Showing how things branch into groups, from a known hierarchy or from clustering.",
+   "needs": [
+    "Items to group",
+    "A hierarchy, or numbers that show how alike items are",
+    "Branches that join step by step",
+    "Labels at the tips of the branches"
+   ],
+   "steps": [
+    "Start from a hierarchy, or let clustering build one from the data.",
+    "Draw a branch for each join, from the trunk out to the tips.",
+    "Line up the tips on one side so the labels stay readable.",
+    "Mark where the tree is cut into groups."
+   ],
+   "watch": "Two tips side by side are not always the closest pair. Read how far along the branches they join.",
+   "pairs": "Clustering, grouping programs or survey answers, and organization charts.",
+   "question": "Which programs are most alike across cost, size, retention, and rating?",
+   "hint": "Branches split from one trunk, and the closest relatives join first.",
+   "lesson": {
+    "question": "Which programs are most alike across cost, size, retention, and rating?",
+    "shape": "One row per program and one column per measure. R puts the measures on the same scale, measures how far apart each pair of programs is, and builds the tree from those distances. It is the same table as the parallel coordinates lesson.",
+    "columns": [
+     {
+      "name": "program",
+      "type": "id",
+      "desc": "One branch tip per program"
+     },
+     {
+      "name": "cost",
+      "type": "number",
+      "desc": "Yearly cost in dollars"
+     },
+     {
+      "name": "students",
+      "type": "number",
+      "desc": "Students in the program"
+     },
+     {
+      "name": "retention_pct",
+      "type": "number",
+      "desc": "Percent who return the next year"
+     },
+     {
+      "name": "rating",
+      "type": "number",
+      "desc": "Average student rating, 1 to 5"
+     }
+    ],
+    "rows": [
+     [
+      "Accounting",
+      38000,
+      320,
+      88,
+      4.1
+     ],
+     [
+      "Art",
+      34000,
+      120,
+      81,
+      4.4
+     ],
+     [
+      "Biology",
+      41000,
+      410,
+      86,
+      4.0
+     ],
+     [
+      "Chemistry",
+      42000,
+      180,
+      84,
+      3.8
+     ],
+     [
+      "Economics",
+      39000,
+      260,
+      90,
+      4.2
+     ],
+     [
+      "English",
+      33000,
+      150,
+      83,
+      4.5
+     ],
+     [
+      "History",
+      33500,
+      140,
+      85,
+      4.3
+     ],
+     [
+      "Music",
+      36000,
+      90,
+      79,
+      4.6
+     ],
+     [
+      "Nursing",
+      45000,
+      380,
+      92,
+      3.9
+     ],
+     [
+      "Psychology",
+      35000,
+      450,
+      82,
+      4.1
+     ]
+    ],
+    "code": "# Tree Diagram\n# Question: Which programs are most alike across cost, size, retention, and rating?\n# Put this script and tree.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: tidygraph, ggraph. Run install.packages(c(\"tidygraph\", \"ggraph\")) once.\n\nlibrary(tidyverse)\nlibrary(tidygraph)\nlibrary(ggraph)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\npal <- c(\"#46D6D1\", \"#75AADB\", \"#B79CFF\")\nk   <- 3   # how many groups to cut the tree into\n\ndf <- read_csv(\"tree.csv\", show_col_types = FALSE)\n\n# Put every measure on the same scale first. Otherwise cost, in dollars,\n# would swamp a rating that only runs from 1 to 5.\nscaled <- df |> column_to_rownames(\"program\") |> scale()\n\n# Hierarchical clustering: join the two closest programs, then the next two,\n# and so on, until everything is one tree\ntree  <- hclust(dist(scaled), method = \"ward.D2\")\ngroup <- cutree(tree, k = k)\n\n# Cut halfway between the last merges that keep k groups apart\ncut_at <- mean(rev(tree$height)[c(k - 1, k)])\n\ng <- as_tbl_graph(tree) |>\n  activate(nodes) |>\n  mutate(group = factor(group[label]))\n\np <- ggraph(g, layout = \"dendrogram\", height = height) +\n  geom_hline(yintercept = cut_at, color = ink, linetype = \"dashed\", linewidth = 0.6) +\n  geom_edge_elbow(color = \"#5A6575\", width = 0.9) +\n  geom_node_point(aes(filter = leaf, color = group), size = 4.5) +\n  geom_node_text(aes(filter = leaf, label = label, color = group),\n                 hjust = 0, nudge_y = 0.25, family = font, size = 5) +\n  annotate(\"text\", x = 0.6, y = cut_at, label = paste(\"Cut here:\", k, \"groups\"),\n           color = ink, family = font, size = 4.2, hjust = 1.05) +\n  coord_flip() +\n  scale_y_reverse(breaks = 0:ceiling(max(tree$height)), expand = expansion(add = c(0.4, 2.6))) +\n  scale_color_manual(values = pal, guide = \"none\") +\n  labs(x = NULL, y = \"Distance when two branches join\",\n       caption = \"Programs that join near the right are the most alike. Sample values, not real data.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text.y = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"tree.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "tidygraph",
+     "ggraph"
+    ]
+   },
+   "ohio": {
+    "question": "Which of Ohio's 20 largest districts divide their spending in the most similar ways?",
+    "data": "FY25 Expanded List, the 20 largest traditional districts by number of students, each described by its share of operating spending in nine categories.",
+    "note": "The groups describe how districts divide their money, not how much they spend. Each share is put on the same scale before clustering, and the tree is cut into three groups."
+   },
+   "famous": [
+    {
+     "title": "Darwin's \"I think\" tree",
+     "maker": "Charles Darwin",
+     "year": "1837",
+     "source": "Notebook B",
+     "site": "Darwin Correspondence Project",
+     "note": "In a notebook on how species change, Darwin sketched a small branching tree under the words \"I think.\" The branches show how species are related through shared ancestors. Branches that end in a short crossbar are species that died out.",
+     "url": "https://darwinproject.ac.uk/darwin-s-species-notebooks-i-think"
     }
    ],
    "stories": []
