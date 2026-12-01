@@ -206,7 +206,7 @@
     }).join('');
     var question = L ? L.question : c.question;
     var html = '<div class="c-head"><div class="wrap">' +
-      '<nav class="c-trail" aria-label="Breadcrumb"><a href="gallery.html">Gallery</a><span aria-hidden="true">/</span>' +
+      '<nav class="c-trail" aria-label="Breadcrumb"><a href="gallery.html">Chart Gallery</a><span aria-hidden="true">/</span>' +
       '<a href="gallery.html#' + f.key + '">' + esc(f.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(c.name) + '</span></nav>' +
       '<div class="c-title"><div><p class="c-fam">' + f.num + ' · ' + esc(f.name) + ' · ' + esc(f.ask) + '</p><h1>' + esc(c.name) + '</h1></div>' +
       '<div><p class="c-serves">' + esc(c.hint) + '</p>' +

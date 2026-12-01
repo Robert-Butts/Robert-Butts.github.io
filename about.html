@@ -4,16 +4,35 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>About · Robert Butts</title>
-<meta name="description" content="Robert Butts helps people see what their data is saying, by taking something complicated and making it clear.">
+<meta name="description" content="How Robert Butts found his way from restaurant kitchens and warehouses to teaching, coaching, and data visualization.">
 <meta property="og:title" content="About · Robert Butts">
-<meta property="og:description" content="I help people see what their data is saying. The thread through all of my work is the same: taking something complicated and making it clear.">
+<meta property="og:description" content="I did not start with a map. It took me years to figure out what I wanted to do. Looking back, the clues were there the whole time.">
 <meta property="og:type" content="website">
 
 <!--
   ============================================================
   ABOUT PAGE (about.html)
-  A short introduction, a photo, and two ways to get in touch.
-  EDIT: the paragraphs, the photo, and the links are marked below.
+  A walk down a trail. The page opens on a faint scribble cloud
+  (the messy early years). As you scroll, two threads are drawn
+  down the page: amber for teaching and blue for data. They start
+  tangled and gray, glow at the "clues" chapter, take on color at
+  the coach chapter, run side by side, and join into one line at
+  the end, under a night sky. Faint topographic lines sit behind.
+  The drawing is done by about-trail.js.
+
+  EDIT the text: each chapter is an <article class="ab-ch"> below.
+    - The first line (.ab-when) is the years and place.
+    - The heading is the question for that part of the story.
+    - data-side="left" or "right" picks the side of the trail.
+      Keep them alternating.
+    - data-phase marks the two chapters the drawing listens to:
+      "clues" (the threads glow) and "turn" (they take on color).
+    - In the clues chapter, the paragraph marked data-clue="teach"
+      makes the amber thread glow, and data-clue="data" makes the
+      blue one glow.
+  The trail is built from wherever the chapters sit, so the text
+  can be changed freely.
+
   Contact goes through the form on contact.html, so no email
   address appears on the site.
   ============================================================
@@ -26,12 +45,75 @@
 
 <style>
 /* ===== Page styles for this page only ===== */
-.ab-text p{font-size:1.08rem; line-height:1.75}
-.ab-text p:first-child{margin-top:0}
-.ab-text p a{color:var(--text); text-decoration:underline; text-decoration-color:rgba(117,170,219,.5); text-underline-offset:4px}
-.ab-text p a:hover{color:var(--blue); text-decoration-color:var(--blue)}
-.ab-text .cta-row{margin-top:34px}
+
+/* THE OPENING: the page title over the scribble cloud */
+.ab-hero{position:relative; overflow:hidden; isolation:isolate; min-height:100vh; min-height:100svh; display:flex; align-items:center; padding:66px 0 0}
+.ab-scribble{position:absolute; inset:0; z-index:-1; pointer-events:none}
+.ab-scribble canvas{display:block; width:100%; height:100%; will-change:transform, opacity}
+.ab-hero::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(to right, rgba(14,17,22,.78), rgba(14,17,22,0) 60%)}   /* keeps the title clear of the lines */
+.ab-hero .wrap{width:100%}
+.ab-hero .wrap > *{max-width:min(560px, 48vw)}
+.ab-hero h1{max-width:14ch}
+
+/* THE TRAIL: the drawing sits behind the chapters */
+.ab-trail{position:relative; padding:clamp(90px, 14vh, 160px) 0 0; overflow:hidden;
+  background:linear-gradient(to bottom, transparent calc(100% - 1300px), #06080C calc(100% - 200px))}   /* night falls toward the end */
+.ab-layer{position:absolute; left:0; top:0; pointer-events:none; overflow:visible}
+.ab-topo{z-index:0}
+.ab-stars{z-index:0}
+.ab-path{z-index:1; will-change:transform}
+.ab-trail > .ab-ch{position:relative; z-index:2}
+
+/* the markers on the trail, and the dot at the front of each thread */
+.ab-pin{fill:var(--bg); stroke:#3A4553; stroke-width:1.5; transition:fill .5s ease, stroke .5s ease}
+.ab-pin.on{fill:#8B97A7; stroke:#8B97A7}
+.ab-pin.on.lit{fill:var(--text); stroke:var(--text)}
+.ab-halo{fill:var(--text); opacity:0; transition:opacity 1.2s ease}
+.ab-halo.on{opacity:.09}
+.ab-head{transition:opacity .3s ease}
+.ab-star.tw{animation:abTwinkle var(--d, 3s) ease-in-out var(--dl, 0s) infinite alternate}
+@keyframes abTwinkle{ from{opacity:var(--o, .5)} to{opacity:.08} }
+
+/* THE CHAPTERS: one on each side of the trail, taking turns */
+.ab-ch{--gap:72px; width:min(440px, calc(50% - var(--gap) - 28px)); margin-bottom:clamp(170px, 34vh, 360px)}
+.ab-ch[data-side="left"]{margin-left:auto; margin-right:calc(50% + var(--gap))}
+.ab-ch[data-side="right"]{margin-left:calc(50% + var(--gap)); margin-right:auto}
+.ab-when{font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); line-height:1.5; margin-bottom:14px}
+.ab-ch h2{font-family:var(--display); font-weight:600; font-size:clamp(1.85rem, 3.3vw, 2.7rem); line-height:1.06; letter-spacing:-.025em; color:var(--text)}
+.ab-ch p:not(.ab-when){margin-top:18px; color:#B4C2D2; font-size:1.06rem; line-height:1.75}
+.ab-ch p:not(.ab-when) + p{margin-top:14px}
+.ab-ch .t-teach{color:var(--amber); font-weight:600}
+.ab-ch .t-data{color:var(--blue); font-weight:600}
+
+/* chapters rise in as the trail reaches them (only when motion is allowed) */
+.js-anim .ab-ch{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
+.js-anim .ab-ch.in{opacity:1; transform:none}
+
+/* THE END: under the night sky, where the two threads meet */
+.ab-trail > .ab-end{width:auto; margin:0; padding:0 0 clamp(90px, 12vh, 140px)}
+.ab-summit{display:block; height:1px; margin-bottom:clamp(70px, 10vh, 110px)}
+.ab-end .about-grid{align-items:start}
+.ab-end h2{max-width:none}
+.ab-end .ab-lead{font-family:var(--display); font-weight:500; font-size:clamp(1.25rem, 2vw, 1.55rem) !important; line-height:1.35 !important; color:var(--text) !important; margin-top:22px !important}
+.ab-end p:not(.ab-when){max-width:56ch}
+.ab-end .cta-row{margin-top:36px}
 .ab-photo img{width:100%; max-width:420px; height:auto; aspect-ratio:1 / 1; object-fit:cover; border-radius:var(--radius); border:1px solid var(--line)}
+
+/* phones: the trail runs down the left edge, and every chapter sits to its right */
+@media (max-width:759px){
+  .ab-hero{align-items:flex-end; padding-bottom:max(7svh, 34px)}
+  .ab-hero::before{background:linear-gradient(to top, rgba(14,17,22,.9) 0%, rgba(14,17,22,.7) 38%, rgba(14,17,22,0) 70%)}
+  .ab-hero .wrap > *{max-width:none}
+  .ab-ch, .ab-ch[data-side="left"], .ab-ch[data-side="right"]{width:auto; margin-left:54px; margin-right:20px; margin-bottom:clamp(120px, 22vh, 220px)}
+  .ab-ch p:not(.ab-when){font-size:1rem; line-height:1.7}
+  .ab-trail > .ab-end{margin-left:54px; margin-right:20px}
+  .ab-end .wrap{padding:0}
+  .ab-photo img{max-width:300px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ab-star.tw{animation:none}
+}
 </style>
 </head>
 
@@ -54,7 +136,7 @@
     <nav class="nav-links" aria-label="Primary">
       <a class="section-link" href="work.html">Work</a>
       <a class="section-link" href="deep-dives.html">Deep dives</a>
-      <a class="section-link" href="gallery.html">Gallery</a>
+      <a class="section-link" href="gallery.html">Chart Gallery</a>
       <a class="section-link" href="practice.html">Practice</a>
       <a class="section-link active" href="about.html" aria-current="page">About</a>
       <a class="nav-cta" href="contact.html">Get in touch</a>
@@ -66,7 +148,7 @@
   <a href="index.html">Home</a>
   <a href="work.html">Work</a>
   <a href="deep-dives.html">Deep dives</a>
-  <a href="gallery.html">Gallery</a>
+  <a href="gallery.html">Chart Gallery</a>
   <a href="practice.html">Practice</a>
   <a href="about.html">About</a>
   <a href="contact.html">Get in touch</a>
@@ -74,32 +156,86 @@
 
 <main id="main">
 
-<!-- ===== PAGE HEADER ===== -->
-<div class="page-head">
+<!-- ===== THE OPENING =====
+     The scribble cloud is drawn by about-trail.js. EDIT: the title and the line below it. -->
+<section class="page-head ab-hero" aria-labelledby="abTitle">
+  <div class="ab-scribble" data-scribble aria-hidden="true"></div>
   <div class="wrap">
     <p class="eyebrow ph-a">About</p>
-    <h1 class="ph-b">Hi, I am Robert Butts.</h1>
+    <h1 class="ph-b" id="abTitle">I did not start with a map.</h1>
+    <p class="ph-lead ph-c">It took me years to figure out what I wanted to do. Looking back, the clues were there the whole time.</p>
+    <a class="scroll-cue ph-d" href="#trail"><span class="sc-line" aria-hidden="true"></span>Scroll to follow the trail</a>
   </div>
-</div>
+</section>
 
-<!-- ===== ABOUT ===== -->
-<section style="padding-top:44px">
-  <div class="wrap about-grid">
-    <div class="about-text ab-text reveal">
-      <!-- EDIT: the two paragraphs -->
-      <p>I help people see what their data is saying. The thread through all of my work is the same: <strong>taking something complicated and making it clear.</strong> In my day job, that means helping faculty choose and use the right tools. On my own time, it means turning data into pictures that answer a question at a glance, and building small interactive tools that make learning stick.</p>
-      <p>I am strongly influenced by the Financial Times Visual Vocabulary, a guide that sorts charts by the question each one answers. It inspired my <a href="gallery.html#credits">Chart Gallery</a>.</p>
-      <!-- EDIT: the two links -->
-      <div class="cta-row">
-        <a class="btn btn-primary" href="contact.html">Send me a message <span class="arr">&rarr;</span></a>
-        <a class="btn btn-ghost" href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
+<!-- ===== THE TRAIL =====
+     about-trail.js adds the drawing behind these chapters. -->
+<section class="ab-trail" id="trail" aria-label="My path">
+
+  <!-- 1. The lost years -->
+  <article class="ab-ch" data-side="left">
+    <p class="ab-when">1997 to 2014 &middot; Ohio and Florida</p>
+    <h2>What do I want to do?</h2>
+    <p>My first job was cleaning fish ponds. After that, I worked in restaurant kitchens in Ohio. Then I moved to Orlando, where I worked five different jobs, from a few months in market research to managing a retail warehouse. I earned a degree in marketing along the way.</p>
+    <p>I was good at parts of every job, but none of them felt like mine. I was still trying to find myself.</p>
+  </article>
+
+  <!-- 2. The clues (the two threads glow here) -->
+  <article class="ab-ch" data-side="right" data-phase="clues">
+    <h2>What did I keep coming back to?</h2>
+    <p data-clue="teach">The first clue was <span class="t-teach">training people</span>. At 19, with one year of kitchen experience, I was helping onboard cooks who had been cooking for more than 30 years. I could not teach them technique, but I could help them understand our culture and what was expected. I loved it.</p>
+    <p data-clue="data">The second clue was <span class="t-data">data</span>. I have loved Excel since an accounting class in high school, because it keeps things organized and gives everything a clear structure. In every job, I looked for something to measure. It gave me a starting point and a way to improve.</p>
+  </article>
+
+  <!-- 3. The turning point (the threads take on color here) -->
+  <article class="ab-ch" data-side="left" data-phase="turn">
+    <p class="ab-when">2014 &middot; North Carolina</p>
+    <h2>How do I become a basketball coach?</h2>
+    <p>In 2014, I moved to Charlotte. After my years in Orlando, I felt lost, and I did not know what to do in a new state. Basketball was the one thing I was sure I loved, so I set out to become a coach.</p>
+    <p>In my first month there, I asked a high school basketball coach how to get started. His answer surprised me: become a teacher. I had never pictured myself in a classroom, but I took his advice.</p>
+  </article>
+
+  <!-- 4. Teaching and coaching -->
+  <article class="ab-ch" data-side="right">
+    <p class="ab-when">2014 to 2021 &middot; North Carolina</p>
+    <h2>How do I help students see why this matters?</h2>
+    <p>I taught for seven years and covered eight different courses, from web design to AP Computer Science. I tried new things whenever I could. I taught personal finance before the state required it, and I worked with an energy company to build an electrical apprenticeship program that helped fill the need for local electricians. I was a finalist for my school's Teacher of the Year three times.</p>
+    <p>I also got to coach. From 2015 to 2018, I was a JV head coach and a varsity assistant. I reported our stats to the media and set up the video we used to track stats and review games. That work turned my love of basketball into a love of sports analytics.</p>
+    <p>For the first time, I knew I was in the right place.</p>
+  </article>
+
+  <!-- 5. Data -->
+  <article class="ab-ch" data-side="left">
+    <p class="ab-when">2021 to today &middot; Ohio</p>
+    <h2>What is the data trying to say?</h2>
+    <p>I came home to Ohio and moved into higher education. At a large university, I built dashboards, launched new programs, and became the main contact for data questions. I finished a master's degree in data analytics in 2025. Today I work at a liberal arts college, helping professors bring technology into their teaching.</p>
+    <p>The two clues finally came together. Every day, I get to <span class="t-teach">teach</span>, and I get to work with <span class="t-data">data</span>.</p>
+  </article>
+
+  <!-- 6. The end of the trail. The marker sits on the empty line just above the text. -->
+  <article class="ab-ch ab-end" data-side="center">
+    <span class="ab-summit" aria-hidden="true"></span>
+    <div class="wrap about-grid">
+      <div>
+        <h2>What will you discover?</h2>
+        <!-- EDIT: the closing paragraphs -->
+        <p class="ab-lead">I believe curiosity is a skill worth developing.</p>
+        <p>My background in education has shaped the way I approach data visualization. Both teaching and visualization require us to consider what someone already knows, what they need to understand, and how we can help them make meaningful connections.</p>
+        <p>I am particularly interested in helping analytical people feel more comfortable being creative and creative people feel more comfortable working with data. I believe there is something valuable at the intersection of those two worlds.</p>
+        <p>This website is an extension of that belief. It is a place to share my work, experiment with new ideas, and create resources that help others discover what they are capable of.</p>
+        <!-- EDIT: the two links -->
+        <div class="cta-row">
+          <a class="btn btn-primary" href="contact.html">Send me a message <span class="arr">&rarr;</span></a>
+          <a class="btn btn-ghost" href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+      </div>
+      <!-- EDIT: the photo -->
+      <div class="ab-photo">
+        <img src="images/profile/robert-headshot.jpg" alt="Robert Butts" width="800" height="768" loading="lazy">
       </div>
     </div>
-    <!-- EDIT: the photo -->
-    <div class="ab-photo reveal d1">
-      <img src="images/profile/robert-headshot.jpg" alt="Robert Butts" width="800" height="768">
-    </div>
-  </div>
+  </article>
+
 </section>
 
 </main>
@@ -127,7 +263,7 @@
           <a href="index.html">Home</a>
           <a href="work.html">Work</a>
           <a href="deep-dives.html">Deep dives</a>
-          <a href="gallery.html">Gallery</a>
+          <a href="gallery.html">Chart Gallery</a>
           <a href="practice.html">Practice</a>
           <a href="about.html">About</a>
           <a href="contact.html">Contact</a>
@@ -150,5 +286,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="about-trail.js" defer></script>
 </body>
 </html>
