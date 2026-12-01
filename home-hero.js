@@ -492,7 +492,11 @@
   var setButton = function () {
     if (!btn) return;
     btn.hidden = reduce;
-    btn.textContent = mode === 'final' ? 'Play again' : 'See all six projects \u2192';
+    /* at the end, "Play again" with a small replay arrow in front of it */
+    btn.innerHTML = mode === 'final'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+        '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Play again'
+      : 'See all six projects \u2192';
   };
   var remember = function () { try { sessionStorage.setItem('rb-home-seen', '1'); } catch (e) { /* storage blocked */ } };
   /* the message in the bar: which of its two parts are showing (index.html styles .say-a and .say-b) */

@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Robert Butts · Data Visualization Portfolio</title>
-<meta name="description" content="Robert Butts works where data visualization, creativity, and education meet. Explore interesting questions, discover new ways of seeing data, and build the skills to tell your own stories.">
+<meta name="description" content="Robert Butts works where data visualization, creativity, and education meet. Explore interesting questions, see data in new ways, and build the skills to tell your own stories.">
 <meta property="og:title" content="Robert Butts · Data Visualization Portfolio">
-<meta property="og:description" content="I am passionate about the intersection of data visualization, creativity, and education. This is a space to explore interesting questions, discover new ways of seeing data, and develop the skills to tell your own stories.">
+<meta property="og:description" content="Explore interesting questions. See data in new ways, and build the skills to tell your own stories.">
 <meta property="og:type" content="website">
 
 <!--
@@ -14,15 +14,17 @@
   HOME PAGE (index.html)
   One hero and nothing else (no footer on this page). The story:
   a large 3D cloud of data points turns slowly and leans toward the
-  mouse; the message in the black bar along the bottom appears in two
-  parts ("I am passionate about..." then "This is a space..."); the
+  mouse; the message along the bottom appears in two parts ("Explore
+  interesting questions." then "See data in new ways..."); the
   cloud falls flat onto a coordinate plane; after a short pause a
   shape for each of six favorite projects rises out of the plane's
   triangle grid, one at a time; at the end all six stand together,
   and each one is a link. Faint names of data sources drift behind
   the scene. The name is in the menu at the top (and in a heading
-  that screen readers announce), so the bar holds only the message,
-  in a serif (Cormorant Garamond), and a small text button.
+  that screen readers announce), so the bottom holds only the message,
+  centered: the first line in IBM Plex Mono with a blinking blue
+  cursor, the second in IBM Plex Sans, then a round button between
+  two fading lines.
   The animation is drawn by home-hero.js; the six shapes are in
   home-shapes.js.
 
@@ -37,7 +39,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <!-- old links to the About section on this page go to the About page -->
 <script>if (location.hash === '#about') location.replace('about.html');</script>
@@ -57,9 +59,9 @@
 <style>
 /* ===== Page styles for the home page only ===== */
 
-/* THE HERO: the whole screen. The 3D scene (home-hero.js) fills a near-black space; a black bar runs
-   along the bottom like the ground below a horizon, with the message across it in a serif and a small
-   text button at the end. The words use the site's own white and blue. */
+/* THE HERO: the whole screen. The 3D scene (home-hero.js) fills a near-black space; along the bottom,
+   below a faint line, the message sits centered with the button under it. The words use the site's
+   own white and blue. */
 :root{--bg:#05070B}
 .home-hero{position:relative; overflow:hidden; isolation:isolate; padding:0; min-height:100vh; min-height:100svh;
   display:flex; flex-direction:column; justify-content:flex-end}
@@ -68,16 +70,28 @@
 .hh-stage.on{opacity:1}
 .hh-stage canvas{display:block}
 
-/* the black bar: the message across it, and the button at the end */
-.hh-bottom{position:relative; z-index:2; min-height:21vh; display:flex; align-items:center; padding:clamp(24px, 3.6vh, 40px) 0;
-  background:#030406; border-top:1px solid rgba(255,255,255,.06)}
-.hh-row{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px 56px}
-.hh-say{flex:1 1 620px; min-width:0; margin:0; font-family:'Cormorant Garamond', Georgia, serif; font-weight:500;
-  font-size:clamp(21px, 2.3vw, 35px); line-height:1.14;   /* a step smaller than before, since the message is longer */ letter-spacing:-.005em; color:var(--text)}
-.hh-say span{display:block}
-.hh-say-b{margin-top:.14em; color:rgba(232,237,244,.62)}   /* the second part a step softer, so the first leads */
-.hh-btn{flex:none; display:inline-block; margin-bottom:.35em; padding:6px 0 3px; font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase;
-  color:var(--text); border-bottom:1px solid rgba(117,170,219,.45); transition:color .2s ease, border-color .2s ease, opacity .9s ease}
+/* the bottom of the hero: a faint line, the message centered below it, then the button between two
+   fading lines. The scene's floor shows through the top, then it darkens so the words read clearly. */
+.hh-bottom{position:relative; z-index:2; padding:0 0 clamp(28px, 4.4vh, 44px);
+  background:linear-gradient(to bottom, rgba(5,7,11,0) 0, rgba(5,7,11,.84) 70px, var(--bg) 170px)}
+.hh-row{display:flex; flex-direction:column; align-items:center; gap:22px; text-align:center; padding-top:clamp(22px, 3.2vh, 30px)}
+.hh-row::before{content:""; align-self:stretch; height:1px; margin-bottom:4px; background:rgba(255,255,255,.08)}   /* the faint line */
+.hh-say{margin:0; color:var(--text)}
+.hh-say > span{display:block}
+.hh-say-a{font-family:var(--mono); font-weight:500; font-size:clamp(22px, 2.25vw, 32px); line-height:1.25; letter-spacing:-.02em}
+.hh-say-b{max-width:760px; margin:16px auto 0; font-family:var(--body); font-size:clamp(16px, 1.25vw, 18px); line-height:1.55}
+/* the blinking blue cursor at the end of the first line */
+.hh-cur{display:inline-block; width:.58em; height:1.05em; margin-left:8px; vertical-align:-.16em; background:var(--blue); animation:hhBlink 1.1s steps(1) infinite}
+@keyframes hhBlink{ 50%{opacity:0} }
+/* the button, between two lines that fade out toward the edges */
+.hh-cta{align-self:stretch; display:flex; align-items:center; gap:28px; margin-top:4px; transition:opacity .9s ease}
+.hh-cta::before, .hh-cta::after{content:""; flex:1 1 0; height:1px; background:linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.12))}
+.hh-cta::after{background:linear-gradient(to left, rgba(255,255,255,0), rgba(255,255,255,.12))}
+.hh-cta:has(.hh-btn[hidden]){display:none}
+.hh-btn{flex:none; display:inline-flex; align-items:center; gap:12px; padding:12px 30px; border:1px solid rgba(232,237,244,.28); border-radius:999px;
+  background:none; font-family:var(--mono); font-weight:500; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--text); cursor:pointer;
+  transition:color .2s ease, border-color .2s ease}
+.hh-btn svg{flex:none; width:16px; height:16px}
 .hh-btn:hover, .hh-btn:focus-visible{color:var(--blue); border-color:var(--blue)}
 .hh-btn:focus-visible{outline:2px solid var(--blue); outline-offset:4px}
 .hh-btn[hidden]{display:none}
@@ -95,11 +109,11 @@
 
 /* the message tells the story with the scene: on a first visit (.hh-tell) each part rises in when
    home-hero.js says so (.say-a, then .say-b), and the button comes with the first part */
-.hh-say span{transition:opacity .9s ease, transform 1s cubic-bezier(.2,.8,.2,1)}
-.hh-tell .hh-say span{opacity:0; transform:translateY(16px)}
-.hh-tell .hh-btn{opacity:0; pointer-events:none}
+.hh-say > span{transition:opacity .9s ease, transform 1s cubic-bezier(.2,.8,.2,1)}
+.hh-tell .hh-say > span{opacity:0; transform:translateY(16px)}
+.hh-tell .hh-cta{opacity:0; pointer-events:none}
 .hh-tell.say-a .hh-say-a, .hh-tell.say-b .hh-say-b{opacity:1; transform:none}
-.hh-tell.say-a .hh-btn{opacity:1; pointer-events:auto}
+.hh-tell.say-a .hh-cta{opacity:1; pointer-events:auto}
 /* otherwise the bar fades up once as the page opens */
 .js-anim:not(.hh-tell) .hh-row{opacity:0; transform:translateY(12px)}
 .js-anim.loaded:not(.hh-tell) .hh-row{opacity:1; transform:none; transition:opacity .7s ease .2s, transform .7s cubic-bezier(.2,.8,.2,1) .2s}
@@ -136,13 +150,12 @@
 @media (max-width:999px){
   .home-hero.has-h3d{padding-top:calc(66px + min(110vw, 430px))}
   .home-hero.has-h3d.is-final{padding-top:calc(66px + min(150vw, 600px))}   /* more room when all six stand together */
-  .hh-row{flex-direction:column; align-items:flex-start}
-  .hh-say{flex:none; width:100%}
+  .hh-cta{gap:16px}
   .has-h3d .hp-name{font-size:.66rem; letter-spacing:.06em}
 }
 @media (prefers-reduced-motion:reduce){
-  .hh-stage, .has-h3d .hp, .hh-btn, .hh-src, .hh-say span{transition:none}
-  .hh-src i{animation:none}
+  .hh-stage, .has-h3d .hp, .hh-btn, .hh-cta, .hh-src, .hh-say > span{transition:none}
+  .hh-src i, .hh-cur{animation:none}
 }
 </style>
 </head>
@@ -205,16 +218,19 @@
   </div>
   <div class="hh-stage" data-homehero aria-hidden="true"></div>
 
-  <!-- THE BAR along the bottom. EDIT: the message, in its two parts (they appear one after the other).
+  <!-- THE MESSAGE along the bottom. EDIT: its two parts (they appear one after the other): the first line,
+       typed in the code font with a blinking cursor, and the line below it.
        The heading is hidden on screen (the name is in the menu) but screen readers announce it. -->
   <div class="hh-bottom">
     <div class="wrap hh-row">
       <h1 class="sr-only" id="homeTitle">Robert Butts</h1>
       <p class="hh-say">
-        <span class="hh-say-a">I am passionate about the intersection of data visualization, creativity, and education.</span>
-        <span class="hh-say-b">This is a space to explore interesting questions, discover new ways of seeing data, and develop the skills to tell your own stories.</span>
+        <span class="hh-say-a">Explore interesting questions.<span class="hh-cur" aria-hidden="true"></span></span>
+        <span class="hh-say-b">See data in new ways, and build the skills to tell your own stories.</span>
       </p>
-      <button class="hh-btn" id="hhBtn" type="button" hidden>See all six projects &rarr;</button>
+      <div class="hh-cta">
+        <button class="hh-btn" id="hhBtn" type="button" hidden>See all six projects &rarr;</button>
+      </div>
     </div>
   </div>
 
