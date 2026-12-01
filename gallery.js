@@ -30,6 +30,11 @@
     return c.lesson ? 'images/gallery/lesson/' + c.key + '.png' : 'images/charts/' + c.key + '.png';
   }
   function chartUrl(c){ return 'chart.html?c=' + encodeURIComponent(c.key); }
+  /* Chart names inside sentences are lowercase, except the people they are named after */
+  var PROPER = /\b(venn|gantt|nightingale)\b/g;
+  function lower(name){
+    return name.toLowerCase().replace(PROPER, function(w){ return w.charAt(0).toUpperCase() + w.slice(1); });
+  }
   /* The install line under each R script, for example
      install.packages(c("tidyverse", "treemapify")) */
   function packageNote(pk){
@@ -206,7 +211,7 @@
       '<div class="c-title"><div><p class="c-fam">' + f.num + ' · ' + esc(f.name) + ' · ' + esc(f.ask) + '</p><h1>' + esc(c.name) + '</h1></div>' +
       '<div><p class="c-serves">' + esc(c.hint) + '</p>' +
       '<div class="c-tags"><span class="c-tag">' + esc(c.level) + '</span><span class="c-tag">' + esc(c.rarity) + '</span>' + alsoTags + '</div></div></div>' +
-      '<figure class="c-plate"><img src="' + imgFor(c) + '" alt="Example ' + esc(c.name.toLowerCase()) + ' answering the question: ' + esc(question) + '" width="1800" height="1200">' +
+      '<figure class="c-plate"><img src="' + imgFor(c) + '" alt="Example ' + esc(lower(c.name)) + ' answering the question: ' + esc(question) + '" width="1800" height="1200">' +
       '<figcaption><q>' + esc(question) + '</q><span>' + (L ? 'Drawn from the sample data below' : 'Lesson chart') + '</span></figcaption></figure>' +
       '</div></div>';
 
@@ -229,7 +234,7 @@
       var maxRows = 10;
       var rows = L.rows.slice(0, maxRows);
       var sheet = '<div class="sheet"><div class="sheet-top">' + esc(c.key) + '.csv</div><div class="sheet-scroll"><table>' +
-        '<caption class="sr-only">Sample data for the ' + esc(c.name.toLowerCase()) + '</caption>' +
+        '<caption class="sr-only">Sample data for the ' + esc(lower(c.name)) + '</caption>' +
         '<thead><tr><th class="rn" scope="col"></th>' + L.columns.map(function(col, i){ return '<th scope="col">' + letters.charAt(i) + '</th>'; }).join('') + '</tr></thead><tbody>' +
         '<tr class="hd"><td class="rn">1</td>' + L.columns.map(function(col){ return '<td data-type="' + col.type + '">' + esc(col.name) + '</td>'; }).join('') + '</tr>' +
         rows.map(function(r, ri){
@@ -264,7 +269,7 @@
       /* real-world examples */
       var ex = '';
       if(c.ohio){
-        ex += '<article class="c-mine"><div class="c-mine-plate"><img src="images/gallery/ohio/' + c.key + '.png" alt="My ' + esc(c.name.toLowerCase()) + ' of Ohio school data: ' + esc(c.ohio.question) + '" loading="lazy"></div>' +
+        ex += '<article class="c-mine"><div class="c-mine-plate"><img src="images/gallery/ohio/' + c.key + '.png" alt="My ' + esc(lower(c.name)) + ' of Ohio school data: ' + esc(c.ohio.question) + '" loading="lazy"></div>' +
           '<div class="c-mine-body"><p class="c-kicker">My version · Ohio public schools</p><h3>' + esc(c.ohio.question) + '</h3>' +
           '<dl><div><dt>Data used</dt><dd>' + esc(c.ohio.data) + '</dd></div><div><dt>Keep in mind</dt><dd>' + esc(c.ohio.note) + '</dd></div></dl></div></article>';
       }
@@ -274,7 +279,7 @@
           '<p class="by">' + [e.maker, e.year, e.source ? '<i>' + esc(e.source) + '</i>' : ''].filter(Boolean).map(function(x, i){ return i < 2 ? esc(x) : x; }).join(' · ') + '</p><p>' + esc(e.note) + '</p>' +
           '<span class="go">Open at ' + esc(e.site) + ' <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></span></a>';
       });
-      ex += '<a class="c-famous ask" href="contact.html"><p class="c-kicker">Your turn</p><h3>Know a great ' + esc(c.name.toLowerCase()) + '?</h3>' +
+      ex += '<a class="c-famous ask" href="contact.html"><p class="c-kicker">Your turn</p><h3>Know a great ' + esc(lower(c.name)) + '?</h3>' +
         '<p>Send me a link. The best real-world examples get added here, with credit.</p><span class="go">Suggest an example <span aria-hidden="true">&rarr;</span></span></a></div>';
       /* The note names only what this chart's section holds: an Ohio version, famous examples, or both */
       var nFamous = (c.famous || []).length;
@@ -302,7 +307,7 @@
     var next = G.charts[(c.index + 1) % G.charts.length];
     html += '<nav class="c-pn" aria-label="More charts"><a href="' + chartUrl(prev) + '"><span>&larr; Previous</span><b>' + esc(prev.name) + '</b></a>' +
       '<a class="next" href="' + chartUrl(next) + '"><span>Next &rarr;</span><b>' + esc(next.name) + '</b></a></nav>' +
-      '<div class="c-quiz"><p><b>Think you know it?</b> Spot the ' + esc(c.name.toLowerCase()) + ' among its cousins in the Chart Field Guide.</p>' +
+      '<div class="c-quiz"><p><b>Think you know it?</b> Spot the ' + esc(lower(c.name)) + ' among its cousins in the Chart Field Guide.</p>' +
       '<a class="btn btn-ghost" href="chart-field-guide.html">Quiz yourself <span class="arr">&rarr;</span></a></div>' +
       '<p class="c-foot-credit">Chart families from the Financial Times Visual Vocabulary. <a href="gallery.html#credits">Read the credits</a>.</p>' +
       '</div>';

@@ -1,7 +1,7 @@
 /* ============================================================
    GALLERY HERO (strands.js)
    A map of the Chart Gallery in 3D. A glowing nucleus sits in the
-   middle, and one strand grows out of it for each of the 62 charts,
+   middle, and one strand grows out of it for each of the 66 charts,
    gathered in nine bundles, one per chart family, in the colors the
    gallery already gives each family. How far a strand reaches shows
    how often you see that chart: common charts stay close to the

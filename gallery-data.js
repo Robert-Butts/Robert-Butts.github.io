@@ -40,7 +40,7 @@ window.GALLERY = {
    "color": "green",
    "ask": "How spread out?",
    "about": "These charts show the shape and spread of values.",
-   "count": 9
+   "count": 10
   },
   {
    "key": "change",
@@ -48,7 +48,7 @@ window.GALLERY = {
    "color": "amber",
    "ask": "What changed?",
    "about": "These charts show how values move across periods.",
-   "count": 8
+   "count": 9
   },
   {
    "key": "magnitude",
@@ -64,7 +64,7 @@ window.GALLERY = {
    "color": "orange",
    "ask": "What are the pieces?",
    "about": "These charts show how a total divides into parts.",
-   "count": 8
+   "count": 9
   },
   {
    "key": "spatial",
@@ -80,7 +80,7 @@ window.GALLERY = {
    "color": "teal",
    "ask": "How does it move?",
    "about": "These charts show movement between stages, places, or groups.",
-   "count": 5
+   "count": 6
   }
  ],
  "charts": [
@@ -12726,6 +12726,125 @@ window.GALLERY = {
    "stories": []
   },
   {
+   "key": "span",
+   "name": "Span Chart",
+   "family": "distribution",
+   "alt": [],
+   "level": "Beginner",
+   "rarity": "Uncommon",
+   "serves": "Showing the low-to-high range of a value for each of several groups.",
+   "needs": [
+    "One category field",
+    "A low and a high value per category",
+    "Floating bars from low to high",
+    "A shared number axis"
+   ],
+   "steps": [
+    "Find the low and the high value for each category.",
+    "Draw a bar that starts at the low value and ends at the high value.",
+    "Sort the categories so similar ranges sit together.",
+    "Label the ends of each bar."
+   ],
+   "watch": "One unusual value can stretch a bar, and a bar says nothing about where most values sit inside it.",
+   "pairs": "Salary ranges, daily high and low temperatures, and price ranges.",
+   "question": "What range of starting salaries do graduates report in each major?",
+   "hint": "Bars float in the air, each starting at its low and ending at its high.",
+   "lesson": {
+    "question": "What range of starting salaries do graduates report in each major?",
+    "shape": "One row per category with two numbers: the low end and the high end. Each row becomes one floating bar.",
+    "columns": [
+     {
+      "name": "major",
+      "type": "category",
+      "desc": "One bar per major"
+     },
+     {
+      "name": "low",
+      "type": "number",
+      "desc": "Lowest starting salary reported, in dollars"
+     },
+     {
+      "name": "high",
+      "type": "number",
+      "desc": "Highest starting salary reported, in dollars"
+     }
+    ],
+    "rows": [
+     [
+      "Art",
+      28000,
+      54000
+     ],
+     [
+      "Psychology",
+      32000,
+      55000
+     ],
+     [
+      "Biology",
+      34000,
+      62000
+     ],
+     [
+      "Education",
+      38000,
+      52000
+     ],
+     [
+      "Marketing",
+      40000,
+      68000
+     ],
+     [
+      "Accounting",
+      48000,
+      70000
+     ],
+     [
+      "Economics",
+      45000,
+      80000
+     ],
+     [
+      "Nursing",
+      58000,
+      82000
+     ],
+     [
+      "Computer Science",
+      52000,
+      98000
+     ],
+     [
+      "Mechanical Engineering",
+      60000,
+      88000
+     ]
+    ],
+    "code": "# Span Chart\n# Question: What range of starting salaries do graduates report in each major?\n# Put this script and span.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\ndf <- read_csv(\"span.csv\", show_col_types = FALSE) |>\n  # sort by the middle of each range, so majors with similar salaries sit together\n  mutate(major = fct_reorder(major, (low + high) / 2))\n\nk <- function(x) paste0(\"$\", x / 1000, \"K\")\n\np <- ggplot(df, aes(y = major)) +\n  geom_linerange(aes(xmin = low, xmax = high), linewidth = 7, color = \"#7FD18C\") +\n  geom_text(aes(x = low, label = k(low)), hjust = 1.25, color = ink, family = font, size = 4) +\n  geom_text(aes(x = high, label = k(high)), hjust = -0.25, color = ink, family = font, size = 4) +\n  scale_x_continuous(labels = k, limits = c(20000, 106000), breaks = seq(20000, 100000, 20000)) +\n  labs(x = \"Starting salary\", y = NULL,\n       caption = \"Each bar runs from the lowest to the highest starting salary reported. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid.major.y = element_blank(), plot.caption = element_text(color = ink, hjust = 0),\n        plot.caption.position = \"plot\")\n\nggsave(\"span.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": {
+    "question": "How much does spending per student on each purpose vary across Ohio's districts?",
+    "data": "FY25 Expanded List, the 607 traditional districts.",
+    "note": "Each bar covers the middle 80% of districts (the 10th to the 90th percentile) instead of the lowest and highest, so a few extreme districts do not stretch the bars. The dot is the median district."
+   },
+   "famous": [
+    {
+     "title": "New York City weather chart",
+     "maker": "The New York Times; posted by Edward Tufte",
+     "year": "2004",
+     "source": "The New York Times, January 4, 2004",
+     "site": "edwardtufte.com",
+     "note": "The Times' yearly weather review shows each day's high and low temperatures for 2003, along with those of a normal year and the records. Tufte points out that readers can see averages, variation, and the change of seasons at a glance.",
+     "url": "https://www.edwardtufte.com/notebook/new-york-city-weather-chart/"
+    }
+   ],
+   "stories": []
+  },
+  {
    "key": "line",
    "name": "Line Chart",
    "family": "change",
@@ -15953,6 +16072,118 @@ window.GALLERY = {
    "stories": []
   },
   {
+   "key": "rose",
+   "name": "Nightingale Rose Chart",
+   "family": "change",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Rare",
+   "serves": "Showing a value that repeats through a cycle, such as the months of a year.",
+   "needs": [
+    "A cycle of periods, such as months",
+    "One number per period",
+    "Equal-angle wedges around a circle",
+    "A square root scale so area matches the number"
+   ],
+   "steps": [
+    "Give each period an equal slice of the circle.",
+    "Size each wedge so its area, not its length, matches the value.",
+    "Keep the periods in order around the circle.",
+    "Label the periods around the edge."
+   ],
+   "watch": "If a wedge's length grows with the value instead of its area, the big periods look far bigger than they are.",
+   "pairs": "Seasonal patterns, monthly counts, and other cycles.",
+   "question": "How many students visited the tutoring center in each month of the school year?",
+   "hint": "Wedges fan out around a circle, one per month, like the petals of a rose.",
+   "lesson": {
+    "question": "How many students visited the tutoring center in each month of the school year?",
+    "shape": "One row per month, in order, with one number. R keeps the file's order around the circle and uses a square root scale, so each wedge's area matches its number.",
+    "columns": [
+     {
+      "name": "month",
+      "type": "time",
+      "desc": "One wedge each, kept in the file's order"
+     },
+     {
+      "name": "visits",
+      "type": "number",
+      "desc": "Visits that month. It sets the wedge's area"
+     }
+    ],
+    "rows": [
+     [
+      "Aug",
+      420
+     ],
+     [
+      "Sep",
+      1310
+     ],
+     [
+      "Oct",
+      1640
+     ],
+     [
+      "Nov",
+      1580
+     ],
+     [
+      "Dec",
+      1120
+     ],
+     [
+      "Jan",
+      640
+     ],
+     [
+      "Feb",
+      1290
+     ],
+     [
+      "Mar",
+      1210
+     ],
+     [
+      "Apr",
+      1720
+     ],
+     [
+      "May",
+      860
+     ],
+     [
+      "Jun",
+      180
+     ],
+     [
+      "Jul",
+      140
+     ]
+    ],
+    "code": "# Nightingale Rose Chart\n# Question: How many students visited the tutoring center in each month of the school year?\n# Put this script and rose.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\ndf <- read_csv(\"rose.csv\", show_col_types = FALSE) |>\n  mutate(month = fct_inorder(month))   # keep the school-year order from the file\n\np <- ggplot(df, aes(x = month, y = visits)) +\n  geom_col(width = 1, fill = \"#F0B95A\", color = \"#161B23\", linewidth = 0.9, alpha = 0.92) +\n  # The square root scale makes each wedge's AREA match its number. Without it,\n  # a month with twice the visits would look four times as big.\n  scale_y_sqrt(breaks = c(250, 500, 1000, 1500), labels = scales::comma) +\n  coord_polar(start = -pi / 12) +   # turn the circle so the first month sits at the top\n  labs(x = NULL, y = NULL,\n       caption = \"Wedge area shows visits, so the radius uses a square root scale. Sample values.\") +\n  theme_gallery() +\n  theme(axis.text.x = element_text(size = 14, color = \"#E8EDF4\"),\n        axis.text.y = element_text(size = 11),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"rose.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": {
+    "question": "How does spending per student divide among nine purposes in districts and community schools?",
+    "data": "FY25 Expanded List, the 607 traditional districts and 320 brick and mortar community schools, each type's dollars divided by its students.",
+    "note": "Adapted: Nightingale's wedges were months, but these are kinds of spending, so their order around the circle carries no meaning. Many community schools pay a management company, and those fees are reported as administration."
+   },
+   "famous": [
+    {
+     "title": "Diagram of the causes of mortality in the army in the East",
+     "maker": "Florence Nightingale",
+     "year": "1858",
+     "source": "",
+     "site": "The Scientist",
+     "note": "Nightingale showed that far more British soldiers in the Crimean War died of disease than of wounds. Each wedge is one month, and two roses compare the year before and the year after a sanitation effort began in March 1855.",
+     "url": "https://www.the-scientist.com/diagrammatic-war-1858-70702"
+    }
+   ],
+   "stories": []
+  },
+  {
    "key": "bar",
    "name": "Bar Chart",
    "family": "magnitude",
@@ -17612,6 +17843,142 @@ window.GALLERY = {
      "site": "Observable",
      "note": "Click any arc to zoom into that part of the hierarchy, then click the center to zoom back out. Zooming solves the sunburst's biggest problem: tiny outer labels.",
      "url": "https://observablehq.com/@d3/zoomable-sunburst"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "circlepack",
+   "name": "Circle Packing",
+   "family": "part",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Uncommon",
+   "serves": "Showing parts of a whole in nested levels, when seeing the groups matters more than exact sizes.",
+   "needs": [
+    "A whole divided into parts",
+    "One number per smallest part",
+    "A parent group for each part",
+    "Circles sized by area"
+   ],
+   "steps": [
+    "Size each small circle's area by its value.",
+    "Pack the circles of each group inside one bigger circle.",
+    "Nest the group circles inside one circle for the whole.",
+    "Label the circles that are big enough to read."
+   ],
+   "watch": "Packing leaves empty space, so a group's circle looks bigger than its parts add up to. Compare the small circles with each other.",
+   "pairs": "Treemaps, sunbursts, and budgets or enrollments with groups inside groups.",
+   "question": "How do the departments in each college compare in size?",
+   "hint": "Bubbles packed inside bigger bubbles, one level inside another.",
+   "lesson": {
+    "question": "How do the departments in each college compare in size?",
+    "shape": "One row per smallest part (here, a department), with its parent group (the college) in its own column. It is the same table as the treemap lesson. R builds the levels from these two columns.",
+    "columns": [
+     {
+      "name": "college",
+      "type": "category",
+      "desc": "The groups; each gets its own circle"
+     },
+     {
+      "name": "department",
+      "type": "category",
+      "desc": "One small circle each"
+     },
+     {
+      "name": "students",
+      "type": "number",
+      "desc": "The area of each small circle"
+     }
+    ],
+    "rows": [
+     [
+      "Arts and Humanities",
+      "English",
+      210
+     ],
+     [
+      "Arts and Humanities",
+      "History",
+      190
+     ],
+     [
+      "Arts and Humanities",
+      "Art",
+      150
+     ],
+     [
+      "Arts and Humanities",
+      "Music",
+      110
+     ],
+     [
+      "Business",
+      "Accounting",
+      320
+     ],
+     [
+      "Business",
+      "Finance",
+      280
+     ],
+     [
+      "Business",
+      "Marketing",
+      240
+     ],
+     [
+      "Health",
+      "Nursing",
+      380
+     ],
+     [
+      "Health",
+      "Public Health",
+      160
+     ],
+     [
+      "Sciences",
+      "Biology",
+      410
+     ],
+     [
+      "Sciences",
+      "Chemistry",
+      220
+     ],
+     [
+      "Sciences",
+      "Mathematics",
+      180
+     ],
+     [
+      "Sciences",
+      "Physics",
+      130
+     ]
+    ],
+    "code": "# Circle Packing\n# Question: How is total enrollment divided across colleges and their departments?\n# Put this script and circlepack.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: tidygraph, ggraph. Run install.packages(c(\"tidygraph\", \"ggraph\")) once.\n\nlibrary(tidyverse)\nlibrary(tidygraph)\nlibrary(ggraph)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\npal <- c(\"Arts and Humanities\" = \"#B79CFF\", \"Business\" = \"#F0B95A\",\n         \"Health\" = \"#46D6D1\", \"Sciences\" = \"#7FD18C\", \"All students\" = \"#1E2530\")\n\ndf <- read_csv(\"circlepack.csv\", show_col_types = FALSE)\n\n# Circle packing needs a hierarchy: one link from the whole to each college,\n# and one link from each college to each of its departments\nedges <- bind_rows(\n  df |> distinct(college) |> transmute(from = \"All students\", to = college),\n  df |> transmute(from = college, to = department)\n)\n\n# One row per circle. Only departments carry a number; R adds them up for the bigger circles\nnodes <- tibble(name = unique(c(edges$from, edges$to))) |>\n  left_join(df |> select(name = department, students), by = \"name\") |>\n  mutate(students = replace_na(students, 0),\n         longest  = map_int(str_split(name, \" \"), ~ max(nchar(.x))),   # longest word, for label size\n         college  = case_when(name %in% df$college    ~ name,\n                              name %in% df$department ~ df$college[match(name, df$department)],\n                              TRUE                    ~ \"All students\"))\n\ng <- tbl_graph(nodes = nodes, edges = edges)\n\nset.seed(4)   # the packing starts from a random order; this keeps the picture the same each run\np <- ggraph(g, layout = \"circlepack\", weight = students) +\n  # depth 0 is the whole, 1 a college, 2 a department; colleges are drawn faint so departments stand out\n  geom_node_circle(aes(fill = college, alpha = factor(depth)), color = \"#161B23\", linewidth = 0.8) +\n  # labels grow with the circle and shrink for long words, so every name fits inside its circle\n  geom_node_text(aes(filter = leaf, label = paste0(str_wrap(name, 8), \"\\n\", students),\n                     size = r / pmax(longest, 6)),\n                 color = \"#161B23\", family = font, lineheight = 0.85) +\n  # the legend names the colleges; \"All students\" is the big circle behind them\n  scale_fill_manual(values = pal, breaks = setdiff(names(pal), \"All students\")) +\n  scale_size(range = c(2.8, 4.6), guide = \"none\") +\n  scale_alpha_manual(values = c(\"0\" = 1, \"1\" = 0.28, \"2\" = 1), guide = \"none\") +\n  coord_fixed(clip = \"off\") +\n  labs(caption = \"Each department's circle area shows its students. Sample values, not real data.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(), axis.title = element_blank(),\n        legend.position = \"right\", legend.text = element_text(size = 14),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"circlepack.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "tidygraph",
+     "ggraph"
+    ]
+   },
+   "ohio": {
+    "question": "How are Ohio's operating dollars divided among school types and organizations?",
+    "data": "FY25 Expanded List, the 999 organizations that reported operating spending.",
+    "note": "Each small circle's area shows one organization's operating dollars. Four organizations that reported $0 are left out. Packing leaves gaps, so compare the small circles with each other."
+   },
+   "famous": [
+    {
+     "title": "Zoomable circle packing",
+     "maker": "Mike Bostock",
+     "year": "",
+     "source": "D3 gallery",
+     "site": "Observable",
+     "note": "An interactive example from the gallery of D3, the web charting library Bostock created. Click a circle to zoom into that level of the hierarchy, and click again to zoom back out.",
+     "url": "https://observablehq.com/@d3/zoomable-circle-packing"
     }
    ],
    "stories": []
@@ -29244,6 +29611,207 @@ window.GALLERY = {
      "site": "Darwin Correspondence Project",
      "note": "In a notebook on how species change, Darwin sketched a small branching tree under the words \"I think.\" The branches show how species are related through shared ancestors. Branches that end in a short crossbar are species that died out.",
      "url": "https://darwinproject.ac.uk/darwin-s-species-notebooks-i-think"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "arc",
+   "name": "Arc Diagram",
+   "family": "flow",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Rare",
+   "serves": "Showing connections among items placed in a meaningful order along one line.",
+   "needs": [
+    "Items in a chosen order",
+    "Pairs of items that connect",
+    "Optional strength for each link",
+    "Arcs drawn above one line"
+   ],
+   "steps": [
+    "Choose an order for the items, such as group, size, or time.",
+    "Place the items along one line.",
+    "Draw an arc between each connected pair.",
+    "Make stronger links thicker and color the arcs by group."
+   ],
+   "watch": "The order changes the picture. A poor order fills the chart with long, crossing arcs.",
+   "pairs": "Network diagrams, sequences, and patterns that repeat over time.",
+   "question": "Which faculty members write papers together, and do they stay within their own groups?",
+   "hint": "Dots sit in a row, and arches link the pairs that connect.",
+   "lesson": {
+    "question": "Which faculty members write papers together, and do they stay within their own groups?",
+    "shape": "An edge list: one row per pair of people who have written together, with the number of papers they share. It is the same table as the network diagram lesson. R places the people in a row and draws one arc per row.",
+    "columns": [
+     {
+      "name": "author_1",
+      "type": "id",
+      "desc": "One person in the pair"
+     },
+     {
+      "name": "author_2",
+      "type": "id",
+      "desc": "The other person in the pair"
+     },
+     {
+      "name": "papers",
+      "type": "number",
+      "desc": "Papers they wrote together. It sets the arc's thickness"
+     }
+    ],
+    "rows": [
+     [
+      "Alvarez",
+      "Brooks",
+      6
+     ],
+     [
+      "Alvarez",
+      "Chen",
+      4
+     ],
+     [
+      "Brooks",
+      "Chen",
+      3
+     ],
+     [
+      "Brooks",
+      "Dubois",
+      2
+     ],
+     [
+      "Chen",
+      "Dubois",
+      5
+     ],
+     [
+      "Dubois",
+      "Evans",
+      3
+     ],
+     [
+      "Alvarez",
+      "Evans",
+      2
+     ],
+     [
+      "Foster",
+      "Garcia",
+      5
+     ],
+     [
+      "Foster",
+      "Hughes",
+      3
+     ],
+     [
+      "Garcia",
+      "Hughes",
+      4
+     ],
+     [
+      "Garcia",
+      "Ito",
+      2
+     ],
+     [
+      "Hughes",
+      "Jensen",
+      3
+     ],
+     [
+      "Ito",
+      "Jensen",
+      4
+     ],
+     [
+      "Kim",
+      "Lopez",
+      5
+     ],
+     [
+      "Kim",
+      "Morgan",
+      3
+     ],
+     [
+      "Lopez",
+      "Morgan",
+      2
+     ],
+     [
+      "Lopez",
+      "Novak",
+      4
+     ],
+     [
+      "Morgan",
+      "Owens",
+      3
+     ],
+     [
+      "Novak",
+      "Owens",
+      2
+     ],
+     [
+      "Patel",
+      "Alvarez",
+      2
+     ],
+     [
+      "Patel",
+      "Garcia",
+      3
+     ],
+     [
+      "Patel",
+      "Evans",
+      1
+     ],
+     [
+      "Quinn",
+      "Hughes",
+      2
+     ],
+     [
+      "Quinn",
+      "Kim",
+      2
+     ],
+     [
+      "Quinn",
+      "Jensen",
+      1
+     ],
+     [
+      "Chen",
+      "Novak",
+      1
+     ]
+    ],
+    "code": "# Arc Diagram\n# Question: Which faculty members write papers together?\n# Put this script and arc.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: tidygraph, ggraph. Run install.packages(c(\"tidygraph\", \"ggraph\")) once.\n\nlibrary(tidyverse)\nlibrary(tidygraph)\nlibrary(ggraph)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\npal <- c(\"1\" = \"#75AADB\", \"2\" = \"#7FD18C\", \"3\" = \"#B79CFF\", \"4\" = \"#F0B95A\")\n\nedges <- read_csv(\"arc.csv\", show_col_types = FALSE)\n\n# Same steps as the network diagram: total papers per person, and clusters of\n# people who mostly write with each other\nset.seed(7)   # the cluster search can start in different places; this keeps it the same each run\ng <- as_tbl_graph(edges, directed = FALSE) |>\n  activate(nodes) |>\n  mutate(total_papers = centrality_degree(weights = papers),\n         cluster = as.character(group_louvain(weights = papers))) |>\n  # The order along the line is a choice. Putting each cluster side by side keeps most arcs short\n  arrange(cluster, desc(total_papers)) |>\n  activate(edges) |>\n  # An arc inside one cluster takes that cluster's color; an arc between clusters stays gray\n  mutate(same = .N()$cluster[from] == .N()$cluster[to],\n         group = if_else(same, .N()$cluster[from], NA_character_))\n\np <- ggraph(g, layout = \"linear\") +\n  geom_edge_arc(aes(edge_width = papers, edge_colour = group), fold = TRUE, alpha = 0.75) +\n  geom_node_point(aes(size = total_papers, color = cluster)) +\n  geom_node_text(aes(label = name), angle = 90, hjust = 1, nudge_y = -0.45,\n                 color = \"#E8EDF4\", family = font, size = 4.4) +\n  scale_edge_width(range = c(0.5, 3.5), guide = \"none\") +\n  scale_edge_colour_manual(values = pal, na.value = \"#5A6575\", guide = \"none\") +\n  scale_size_area(max_size = 9, guide = \"none\") +\n  scale_color_manual(values = pal, guide = \"none\") +\n  scale_y_continuous(expand = expansion(add = c(1.5, 0.3))) +\n  labs(caption = \"Arc width shows shared papers. Gray arcs link people in different groups. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(), axis.title = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"arc.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "tidygraph",
+     "ggraph"
+    ]
+   },
+   "ohio": {
+    "question": "Which of Ohio's 20 largest districts is each district's closest match in spending mix?",
+    "data": "FY25 Expanded List, the 20 largest traditional districts, ordered by number of students.",
+    "note": "Spending mix is the share of operating spending in nine categories, each put on the same scale, as in the tree diagram. Each district gets one arc, to its closest match. A thick arc means the match goes both ways."
+   },
+   "famous": [
+    {
+     "title": "The Shape of Song",
+     "maker": "Martin Wattenberg",
+     "year": "2001",
+     "source": "",
+     "site": "bewitched.com",
+     "note": "Wattenberg invented the arc diagram to see the form of music. Each translucent arc links two passages of a piece that repeat, so the song's structure appears as a pattern of arches.",
+     "url": "https://www.bewitched.com/song.html"
     }
    ],
    "stories": []

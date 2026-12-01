@@ -890,6 +890,16 @@ const recipes = [
     hint: "Each dot is an average, and the line through it shows how sure we can be."
   },
   {
+    key: "span", name: "Span Chart", family: "Distribution", difficulty: "Beginner", rarity: "Uncommon",
+    ingredients: ["One category field", "A low and a high value per category", "Floating bars from low to high", "A shared number axis"],
+    serves: "Showing the low-to-high range of a value for each of several groups.",
+    method: ["Find the low and the high value for each category.", "Draw a bar that starts at the low value and ends at the high value.", "Sort the categories so similar ranges sit together.", "Label the ends of each bar."],
+    burn: "One unusual value can stretch a bar, and a bar says nothing about where most values sit inside it.",
+    pairs: "Salary ranges, daily high and low temperatures, and price ranges.",
+    example: "What range of starting salaries do graduates report in each major?",
+    hint: "Bars float in the air, each starting at its low and ending at its high."
+  },
+  {
     key: "column", name: "Column Chart", family: "Magnitude", difficulty: "Beginner", rarity: "Common", alt: ["Change over Time"],
     ingredients: ["One category or time period", "One number per column", "Vertical bars", "A zero baseline"],
     serves: "Comparing values with vertical bars, especially across a few periods.",
@@ -950,6 +960,16 @@ const recipes = [
     hint: "Bars float across a calendar, each starting and ending on its own dates."
   },
   {
+    key: "rose", name: "Nightingale Rose Chart", family: "Change over Time", difficulty: "Intermediate", rarity: "Rare",
+    ingredients: ["A cycle of periods, such as months", "One number per period", "Equal-angle wedges around a circle", "A square root scale so area matches the number"],
+    serves: "Showing a value that repeats through a cycle, such as the months of a year.",
+    method: ["Give each period an equal slice of the circle.", "Size each wedge so its area, not its length, matches the value.", "Keep the periods in order around the circle.", "Label the periods around the edge."],
+    burn: "If a wedge's length grows with the value instead of its area, the big periods look far bigger than they are.",
+    pairs: "Seasonal patterns, monthly counts, and other cycles.",
+    example: "How many students visited the tutoring center in each month of the school year?",
+    hint: "Wedges fan out around a circle, one per month, like the petals of a rose."
+  },
+  {
     key: "donut", name: "Donut Chart", family: "Part-to-whole", difficulty: "Beginner", rarity: "Common",
     ingredients: ["One whole to divide", "A few categories", "One number or percent", "A hole in the middle for a label"],
     serves: "A pie chart with center space for a headline number.",
@@ -1008,6 +1028,16 @@ const recipes = [
     pairs: "Membership overlap questions.",
     example: "How many students are in honors, athletics, or both?",
     hint: "Overlapping circles where the shared space is the point."
+  },
+  {
+    key: "circlepack", name: "Circle Packing", family: "Part-to-whole", difficulty: "Intermediate", rarity: "Uncommon",
+    ingredients: ["A whole divided into parts", "One number per smallest part", "A parent group for each part", "Circles sized by area"],
+    serves: "Showing parts of a whole in nested levels, when seeing the groups matters more than exact sizes.",
+    method: ["Size each small circle's area by its value.", "Pack the circles of each group inside one bigger circle.", "Nest the group circles inside one circle for the whole.", "Label the circles that are big enough to read."],
+    burn: "Packing leaves empty space, so a group's circle looks bigger than its parts add up to. Compare the small circles with each other.",
+    pairs: "Treemaps, sunbursts, and budgets or enrollments with groups inside groups.",
+    example: "How do the departments in each college compare in size?",
+    hint: "Bubbles packed inside bigger bubbles, one level inside another."
   },
   {
     key: "groupedbar", name: "Grouped Bar Chart", family: "Magnitude", difficulty: "Intermediate", rarity: "Common",
@@ -1178,14 +1208,30 @@ const recipes = [
     pairs: "Clustering, grouping programs or survey answers, and organization charts.",
     example: "Which programs are most alike across cost, size, retention, and rating?",
     hint: "Branches split from one trunk, and the closest relatives join first."
+  },
+  {
+    key: "arc", name: "Arc Diagram", family: "Flow", difficulty: "Intermediate", rarity: "Rare",
+    ingredients: ["Items in a chosen order", "Pairs of items that connect", "Optional strength for each link", "Arcs drawn above one line"],
+    serves: "Showing connections among items placed in a meaningful order along one line.",
+    method: ["Choose an order for the items, such as group, size, or time.", "Place the items along one line.", "Draw an arc between each connected pair.", "Make stronger links thicker and color the arcs by group."],
+    burn: "The order changes the picture. A poor order fills the chart with long, crossing arcs.",
+    pairs: "Network diagrams, sequences, and patterns that repeat over time.",
+    example: "Which faculty members write papers together, and do they stay within their own groups?",
+    hint: "Dots sit in a row, and arches link the pairs that connect."
   }
 ];
+
+/* Chart names inside sentences are lowercase, except the people they are named after */
+const PROPER_NAMES = /\b(venn|gantt|nightingale)\b/g;
+function lowerName(name) {
+  return name.toLowerCase().replace(PROPER_NAMES, w => w.charAt(0).toUpperCase() + w.slice(1));
+}
 
 /* ---------- Icons ---------- */
 /* Every chart type now has a real image in images/charts/. If you ever add a
    chart without an image, leave its key out of this list and the drawn glyph
    will appear instead. */
-const CHART_IMG = new Set(['bar','line','scatter','histogram','box','heatmap','smallmult','stacked','pie','area','dot','choropleth','orderedbar','orderedcol','orderedsymbol','dotstrip','slope','lollipop','bump','divergingbar','divergingstacked','spine','surplusline','bubble','connectedscatter','colline','violin','poppyramid','barcode','cumcurve','beeswarm','column','candlestick','fan','calheatmap','streamgraph','donut','treemap','waffle','marimekko','sunburst','venn','groupedbar','propsymbol','pictogram','radar','bullet','parallel','propsymbolmap','dotdensity','flowmap','contour','cartogram','eqcartogram','sankey','waterfall','chord','network','density','errorbars','gantt','tree']);
+const CHART_IMG = new Set(['bar','line','scatter','histogram','box','heatmap','smallmult','stacked','pie','area','dot','choropleth','orderedbar','orderedcol','orderedsymbol','dotstrip','slope','lollipop','bump','divergingbar','divergingstacked','spine','surplusline','bubble','connectedscatter','colline','violin','poppyramid','barcode','cumcurve','beeswarm','column','candlestick','fan','calheatmap','streamgraph','donut','treemap','waffle','marimekko','sunburst','venn','groupedbar','propsymbol','pictogram','radar','bullet','parallel','propsymbolmap','dotdensity','flowmap','contour','cartogram','eqcartogram','sankey','waterfall','chord','network','density','errorbars','gantt','tree','circlepack','arc','rose','span']);
 function chartArt(key, name) {
   const fb = `<span class="art-fallback">${chartIcon(key)}</span>`;
   if (!CHART_IMG.has(key)) return `<span class="art-wrap noimg">${fb}</span>`;
@@ -1266,7 +1312,11 @@ function chartIcon(key) {
     density: `<path d="M6 48 C16 48 18 20 28 20 C38 20 40 48 52 48 Z" ${gl} fill-opacity="0.85"/><path d="M24 48 C34 48 38 10 48 10 C58 10 60 48 70 48 Z" ${g} fill-opacity="0.75"/><line x1="4" y1="48" x2="72" y2="48" ${s}/>`,
     errorbars: [[18,26,10],[38,18,6],[58,30,14]].map(p=>`<line x1="${p[0]}" y1="${p[1]-p[2]}" x2="${p[0]}" y2="${p[1]+p[2]}" ${gs}/><line x1="${p[0]-5}" y1="${p[1]-p[2]}" x2="${p[0]+5}" y2="${p[1]-p[2]}" ${gs}/><line x1="${p[0]-5}" y1="${p[1]+p[2]}" x2="${p[0]+5}" y2="${p[1]+p[2]}" ${gs}/><circle cx="${p[0]}" cy="${p[1]}" r="4" ${gd}/>`).join('') + `<line x1="6" y1="48" x2="72" y2="48" ${s}/>`,
     gantt: `<rect x="8" y="8" width="20" height="6" ${gl}/><rect x="18" y="17" width="24" height="6" ${g}/><rect x="34" y="26" width="18" height="6" ${g}/><rect x="44" y="35" width="18" height="6" ${gd}/><path d="M68 41 L71 44 L68 47 L65 44 Z" ${gd}/><line x1="6" y1="4" x2="6" y2="50" ${s}/>`,
-    tree: `<path d="M62 10 H50 V20 H62 M50 15 H20 V35 H44 M62 30 H44 V40 H62 M20 25 H10" ${s}/>` + [[10,g],[20,gl],[30,gd],[40,g]].map(p=>`<circle cx="64" cy="${p[0]}" r="3.5" ${p[1]}/>`).join('')
+    tree: `<path d="M62 10 H50 V20 H62 M50 15 H20 V35 H44 M62 30 H44 V40 H62 M20 25 H10" ${s}/>` + [[10,g],[20,gl],[30,gd],[40,g]].map(p=>`<circle cx="64" cy="${p[0]}" r="3.5" ${p[1]}/>`).join(''),
+    circlepack: `<circle cx="38" cy="27" r="23" fill="none" stroke="#2E3845" stroke-width="2"/><circle cx="29" cy="23" r="12" ${gl} fill-opacity="0.45"/><circle cx="25" cy="21" r="5" ${g}/><circle cx="34" cy="26" r="4" ${gd}/><circle cx="28" cy="30" r="3" ${g}/><circle cx="48" cy="34" r="9" ${gl} fill-opacity="0.45"/><circle cx="46" cy="33" r="4" ${g}/><circle cx="51" cy="37" r="3" ${gd}/><circle cx="48" cy="15" r="5" ${g}/>`,
+    arc: `<line x1="6" y1="44" x2="70" y2="44" ${s}/><path d="M12 44 A10 10 0 0 1 32 44" ${gs}/><path d="M22 44 A16 16 0 0 1 54 44" ${gs}/><path d="M42 44 A9 9 0 0 1 60 44" ${gs}/>` + [12,22,32,42,54,60].map(x=>`<circle cx="${x}" cy="44" r="3" ${gd}/>`).join(''),
+    rose: [14,21,11,18,9,16,12,22].map((r,i)=>{const a1=(i*45-90)*Math.PI/180, a2=((i+1)*45-90)*Math.PI/180; return `<path d="M38 27 L${(38+r*Math.cos(a1)).toFixed(1)} ${(27+r*Math.sin(a1)).toFixed(1)} A${r} ${r} 0 0 1 ${(38+r*Math.cos(a2)).toFixed(1)} ${(27+r*Math.sin(a2)).toFixed(1)} Z" ${i%2?g:gl} stroke="#161B23" stroke-width="1"/>`;}).join(''),
+    span: [[10,20,46],[19,30,62],[28,14,38],[37,36,66],[46,24,52]].map(p=>`<rect x="${p[1]}" y="${p[0]-3}" width="${p[2]-p[1]}" height="6" ${g}/>`).join('') + `<line x1="8" y1="4" x2="8" y2="50" ${s}/>`
   };
   return `<svg viewBox="0 0 76 54" role="img" aria-label="Example sketch">${icons[key] || ''}</svg>`;
 }
@@ -1536,6 +1586,18 @@ const scenarios = [
     prepOptions: ["Use it as is", "Filter to a subset first", "Group and summarize", "Reshape from wide to long"],
     prepWhy: "The question asks about one project, but the table holds tasks from every project. Keep only the fall redesign rows. Each row already has a start date and an end date, so nothing else needs to change.",
     prepHint: "The question names one project. Does the table hold only that project?"
+  },
+  {
+    key: "span",
+    goal: "What range of starting salaries did last year's graduates report in each major?",
+    cols: ["grad_id", "major", "salary", "employer_state"],
+    rows: [["G-301", "Nursing", "64000", "OH"], ["G-302", "Art", "31000", "OH"], ["G-303", "Nursing", "79000", "PA"], ["G-304", "Computer Science", "88000", "CA"], ["G-305", "Art", "47000", "NY"], ["G-306", "Computer Science", "56000", "OH"]],
+    note: "Preview of 1,240 rows. One row per graduate.",
+    distractors: ["pie", "line", "choropleth"],
+    prep: "Group and summarize",
+    prepOptions: ["Use it as is", "Group and summarize", "Calculate a rate or percent", "Join another table"],
+    prepWhy: "A span chart needs one low and one high value per major, so find the smallest and the largest salary within each major first. The employer_state column is not part of this question.",
+    prepHint: "The chart needs two numbers per major, but the data has one row per graduate."
   }
 ];
 
@@ -1844,7 +1906,7 @@ function homeRecipe(ing) {
     r.key !== state.current.key &&
     r.ingredients.some(x => x.toLowerCase() === ing.toLowerCase())
   );
-  return owner ? owner.name.toLowerCase() : null;
+  return owner ? lowerName(owner.name) : null;
 }
 
 function renderBuildFeedback(allRight, wrongPicks, missed) {
@@ -1852,7 +1914,7 @@ function renderBuildFeedback(allRight, wrongPicks, missed) {
   if (allRight) {
     fb.className = 'feedback show good';
     fb.innerHTML = '<strong>Well spotted.</strong> Those are exactly the traits a ' +
-      state.current.name.toLowerCase() + ' needs. ' + state.current.serves;
+      lowerName(state.current.name) + ' needs. ' + state.current.serves;
     return;
   }
   fb.className = 'feedback show bad';
@@ -1903,7 +1965,7 @@ function answerPrepChart(key) {
   recordDecision(state.chartRight, { key: state.current.key, correct: state.chartRight });
   renderScore();
   const fb = document.getElementById('feedback');
-  const name = state.current.name.toLowerCase();
+  const name = lowerName(state.current.name);
   if (state.chartRight) {
     fb.className = 'feedback show good';
     fb.innerHTML = '<strong>Right call.</strong> A ' + name + ' fits this goal. Now plan the prep.';
@@ -1997,7 +2059,7 @@ function answerSortCat(btn) {
     ? ' It also makes appearances under ' + state.current.alt.join(' and ') + '.'
     : '';
   const intro = right ? '<strong>Well sorted.</strong> ' : '<strong>Check the guide.</strong> ';
-  fb.innerHTML = intro + 'The ' + state.current.name.toLowerCase() + ' lives under ' +
+  fb.innerHTML = intro + 'The ' + lowerName(state.current.name) + ' lives under ' +
     state.current.family + '. ' + CATEGORY_INFO[state.current.family] + altNote;
   renderRecipeCard(state.current);
   document.getElementById('hint-btn').disabled = true;
@@ -2035,13 +2097,13 @@ function renderFeedback(correct, chosenKey) {
   const fb = document.getElementById('feedback');
   if (correct) {
     fb.className = 'feedback show good';
-    fb.innerHTML = '<strong>Nice spotting.</strong> The ' + state.current.name.toLowerCase() +
+    fb.innerHTML = '<strong>Nice spotting.</strong> The ' + lowerName(state.current.name) +
       ' is the right match for these traits. ' + state.current.serves;
   } else {
     const chosen = recipes.find(r => r.key === chosenKey);
     fb.className = 'feedback show bad';
-    fb.innerHTML = '<strong>Not quite.</strong> The right chart is the ' + state.current.name.toLowerCase() +
-      '. A ' + chosen.name.toLowerCase() + ' needs different traits: ' +
+    fb.innerHTML = '<strong>Not quite.</strong> The right chart is the ' + lowerName(state.current.name) +
+      '. A ' + lowerName(chosen.name) + ' needs different traits: ' +
       chosen.ingredients.slice(0, 2).map(i => i.toLowerCase()).join(' and ') +
       '. That does not match these traits.';
   }
