@@ -12,21 +12,30 @@
 <!--
   ============================================================
   ABOUT PAGE (about.html)
-  A walk down a trail. The page opens on a faint scribble cloud
-  (the messy early years). As you scroll, two threads are drawn
-  down the page: amber for teaching and blue for data. They start
-  tangled and gray, glow at the "clues" chapter, take on color at
-  the coach chapter, run side by side, and join into one line at
-  the end, under a night sky. Faint topographic lines sit behind.
-  The drawing is done by about-trail.js.
+  A walk down a trail. The page opens on a compass whose needle
+  cannot settle. As you scroll, two threads are drawn down the
+  page: amber for teaching and blue for data. In the early years
+  the page is covered in fog, with only a small clear circle around
+  the front of the trail, like walking with a lantern. The threads
+  are gray and tangled, and dead ends branch off into the fog.
+  In Orlando the fog thickens and the trail walks in circles. The
+  threads glow at the "clues" chapter. At the coach chapter, a
+  small compass on the trail settles, the threads take on color,
+  and the fog lifts onto an open meadow, where the rest of the
+  route shows ahead as a dotted line. The threads join into one
+  line at the end, under a night sky. The drawing is done by
+  about-trail.js.
 
   EDIT the text: each chapter is an <article class="ab-ch"> below.
     - The first line (.ab-when) is the years and place.
     - The heading is the question for that part of the story.
     - data-side="left" or "right" picks the side of the trail.
       Keep them alternating.
-    - data-phase marks the two chapters the drawing listens to:
-      "clues" (the threads glow) and "turn" (they take on color).
+    - data-phase marks the chapters the drawing listens to:
+      "fog" (the fog begins), "wild" (thicker fog, walking in
+      circles), "clues" (the threads glow), "turn" (the compass
+      settles and the threads take on color), and "meadow" (the
+      fog is gone and the route ahead shows).
     - In the clues chapter, the paragraph marked data-clue="teach"
       makes the amber thread glow, and data-clue="data" makes the
       blue one glow.
@@ -46,10 +55,10 @@
 <style>
 /* ===== Page styles for this page only ===== */
 
-/* THE OPENING: the page title over the scribble cloud */
+/* THE OPENING: the page title beside the compass */
 .ab-hero{position:relative; overflow:hidden; isolation:isolate; min-height:100vh; min-height:100svh; display:flex; align-items:center; padding:66px 0 0}
-.ab-scribble{position:absolute; inset:0; z-index:-1; pointer-events:none}
-.ab-scribble canvas{display:block; width:100%; height:100%; will-change:transform, opacity}
+.ab-compass{position:absolute; inset:0; z-index:-1; pointer-events:none}
+.ab-compass canvas{display:block; width:100%; height:100%; will-change:transform, opacity}
 .ab-hero::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:linear-gradient(to right, rgba(14,17,22,.78), rgba(14,17,22,0) 60%)}   /* keeps the title clear of the lines */
 .ab-hero .wrap{width:100%}
@@ -72,6 +81,15 @@
 .ab-halo{fill:var(--text); opacity:0; transition:opacity 1.2s ease}
 .ab-halo.on{opacity:.09}
 .ab-head{transition:opacity .3s ease}
+/* the fog over the early years (a canvas fixed to the screen, under the text) */
+.ab-fog{position:fixed; left:0; top:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:0; transition:opacity .4s ease}
+.ab-fog.on{opacity:1}
+/* the dotted route ahead, once the fog lifts */
+.ab-ahead{opacity:0; transition:opacity 1.6s ease}
+.ab-ahead.on{opacity:1}
+/* the small compass on the coach chapter's marker */
+.ab-cm-ring{fill:var(--bg); stroke:#3A4553; stroke-width:1.5; transition:stroke .6s ease}
+.ab-cmark.on .ab-cm-ring{stroke:var(--text)}
 .ab-star.tw{animation:abTwinkle var(--d, 3s) ease-in-out var(--dl, 0s) infinite alternate}
 @keyframes abTwinkle{ from{opacity:var(--o, .5)} to{opacity:.08} }
 
@@ -157,11 +175,10 @@
 <main id="main">
 
 <!-- ===== THE OPENING =====
-     The scribble cloud is drawn by about-trail.js. EDIT: the title and the line below it. -->
+     The compass is drawn by about-trail.js. EDIT: the title and the line below it. -->
 <section class="page-head ab-hero" aria-labelledby="abTitle">
-  <div class="ab-scribble" data-scribble aria-hidden="true"></div>
+  <div class="ab-compass" data-compass aria-hidden="true"></div>
   <div class="wrap">
-    <p class="eyebrow ph-a">About</p>
     <h1 class="ph-b" id="abTitle">I did not start with a map.</h1>
     <p class="ph-lead ph-c">It took me years to figure out what I wanted to do. Looking back, the clues were there the whole time.</p>
     <a class="scroll-cue ph-d" href="#trail"><span class="sc-line" aria-hidden="true"></span>Scroll to follow the trail</a>
@@ -172,31 +189,38 @@
      about-trail.js adds the drawing behind these chapters. -->
 <section class="ab-trail" id="trail" aria-label="My path">
 
-  <!-- 1. The lost years -->
-  <article class="ab-ch" data-side="left">
-    <p class="ab-when">1997 to 2014 &middot; Ohio and Florida</p>
+  <!-- 1. Ohio: the fog begins -->
+  <article class="ab-ch" data-side="left" data-phase="fog">
+    <p class="ab-when">1997 to 2011 &middot; Ohio</p>
     <h2>What do I want to do?</h2>
-    <p>My first job was cleaning fish ponds. After that, I worked in restaurant kitchens in Ohio. Then I moved to Orlando, where I worked five different jobs, from a few months in market research to managing a retail warehouse. I earned a degree in marketing along the way.</p>
-    <p>I was good at parts of every job, but none of them felt like mine. I was still trying to find myself.</p>
+    <p>My first job was cleaning fish ponds. When I graduated from high school, I had no idea what I wanted to do, so I did not go to college right away. I started working in a restaurant. I loved the work, but I burned out. Then I worked full time and went to school full time while I earned my undergraduate degree in marketing.</p>
   </article>
 
-  <!-- 2. The clues (the two threads glow here) -->
-  <article class="ab-ch" data-side="right" data-phase="clues">
+  <!-- 2. Orlando: thicker fog, walking in circles -->
+  <article class="ab-ch" data-side="right" data-phase="wild">
+    <p class="ab-when">2011 to 2014 &middot; Orlando, Florida</p>
+    <h2>Where am I going?</h2>
+    <p>After I graduated from college, I moved 1,000 miles away. I worked five different jobs and tried to figure myself out. I learned a lot about myself. I did not learn what I wanted to do, but I confirmed what I did not want to do.</p>
+    <p>I was good at parts of every job, but none of them felt like mine.</p>
+  </article>
+
+  <!-- 3. The clues (the two threads glow here) -->
+  <article class="ab-ch" data-side="left" data-phase="clues">
     <h2>What did I keep coming back to?</h2>
     <p data-clue="teach">The first clue was <span class="t-teach">training people</span>. At 19, with one year of kitchen experience, I was helping onboard cooks who had been cooking for more than 30 years. I could not teach them technique, but I could help them understand our culture and what was expected. I loved it.</p>
     <p data-clue="data">The second clue was <span class="t-data">data</span>. I have loved Excel since an accounting class in high school, because it keeps things organized and gives everything a clear structure. In every job, I looked for something to measure. It gave me a starting point and a way to improve.</p>
   </article>
 
-  <!-- 3. The turning point (the threads take on color here) -->
-  <article class="ab-ch" data-side="left" data-phase="turn">
+  <!-- 4. The turning point (the compass settles, the threads take on color, and the fog lifts) -->
+  <article class="ab-ch" data-side="right" data-phase="turn">
     <p class="ab-when">2014 &middot; North Carolina</p>
     <h2>How do I become a basketball coach?</h2>
-    <p>In 2014, I moved to Charlotte. After my years in Orlando, I felt lost, and I did not know what to do in a new state. Basketball was the one thing I was sure I loved, so I set out to become a coach.</p>
+    <p>In 2014, I moved to Charlotte. I was almost 30, and after my years in Orlando, I still did not know what I wanted to do. Basketball was the one thing I was sure I loved, so I set out to become a coach.</p>
     <p>In my first month there, I asked a high school basketball coach how to get started. His answer surprised me: become a teacher. I had never pictured myself in a classroom, but I took his advice.</p>
   </article>
 
-  <!-- 4. Teaching and coaching -->
-  <article class="ab-ch" data-side="right">
+  <!-- 5. Teaching and coaching: the open meadow -->
+  <article class="ab-ch" data-side="left" data-phase="meadow">
     <p class="ab-when">2014 to 2021 &middot; North Carolina</p>
     <h2>How do I help students see why this matters?</h2>
     <p>I taught for seven years and covered eight different courses, from web design to AP Computer Science. I tried new things whenever I could. I taught personal finance before the state required it, and I worked with an energy company to build an electrical apprenticeship program that helped fill the need for local electricians. I was a finalist for my school's Teacher of the Year three times.</p>
@@ -204,15 +228,15 @@
     <p>For the first time, I knew I was in the right place.</p>
   </article>
 
-  <!-- 5. Data -->
-  <article class="ab-ch" data-side="left">
+  <!-- 6. Data -->
+  <article class="ab-ch" data-side="right">
     <p class="ab-when">2021 to today &middot; Ohio</p>
     <h2>What is the data trying to say?</h2>
     <p>I came home to Ohio and moved into higher education. At a large university, I built dashboards, launched new programs, and became the main contact for data questions. I finished a master's degree in data analytics in 2025. Today I work at a liberal arts college, helping professors bring technology into their teaching.</p>
     <p>The two clues finally came together. Every day, I get to <span class="t-teach">teach</span>, and I get to work with <span class="t-data">data</span>.</p>
   </article>
 
-  <!-- 6. The end of the trail. The marker sits on the empty line just above the text. -->
+  <!-- 7. The end of the trail. The marker sits on the empty line just above the text. -->
   <article class="ab-ch ab-end" data-side="center">
     <span class="ab-summit" aria-hidden="true"></span>
     <div class="wrap about-grid">
