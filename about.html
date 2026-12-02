@@ -12,35 +12,21 @@
 <!--
   ============================================================
   ABOUT PAGE (about.html)
-  A walk down a trail. The page opens on a compass whose needle
-  cannot settle. As you scroll, two threads are drawn down the
-  page: amber for teaching and blue for data. In the early years
-  the page is covered in fog, with only a small clear circle around
-  the front of the trail, like walking with a lantern. The threads
-  are gray and tangled, and dead ends branch off into the fog.
-  In Orlando the fog thickens and the trail walks in circles. The
-  threads glow at the "clues" chapter. At the coach chapter, a
-  small compass on the trail settles, the threads take on color,
-  and the fog lifts onto an open meadow, where the rest of the
-  route shows ahead as a dotted line. The threads join into one
-  line at the end, under a night sky. The drawing is done by
-  about-trail.js.
-
-  EDIT the text: each chapter is an <article class="ab-ch"> below.
-    - The first line (.ab-when) is the years and place.
-    - The heading is the question for that part of the story.
-    - data-side="left" or "right" picks the side of the trail.
-      Keep them alternating.
-    - data-phase marks the chapters the drawing listens to:
-      "fog" (the fog begins), "wild" (thicker fog, walking in
-      circles), "clues" (the threads glow), "turn" (the compass
-      settles and the threads take on color), and "meadow" (the
-      fog is gone and the route ahead shows).
-    - In the clues chapter, the paragraph marked data-clue="teach"
-      makes the amber thread glow, and data-clue="data" makes the
-      blue one glow.
-  The trail is built from wherever the chapters sit, so the text
-  can be changed freely.
+  A walk down a trail, in two parts.
+    1. THE JOURNEY (section#journey): the title sits inside heavy
+       fog. The early years follow as a very squiggly gray line.
+       On larger screens the view moves at an angle as you scroll,
+       into two large dead ends. At the coach conversation the
+       tangled line goes into one point and two clean lines come
+       out the other side, amber for teaching and blue for data,
+       and the fog opens.
+    2. THE MEADOW (section#trail): the two clean lines run down
+       the page past the teaching and data chapters, with the
+       route ahead shown as a dotted line, and join at the end
+       under a night sky.
+  The drawing is done by about-trail.js. It measures where the
+  text sits and builds around it, so the text can change freely.
+  Notes for editing sit above each part below.
 
   Contact goes through the form on contact.html, so no email
   address appears on the site.
@@ -55,60 +41,77 @@
 <style>
 /* ===== Page styles for this page only ===== */
 
-/* THE OPENING: the page title beside the compass */
-.ab-hero{position:relative; overflow:hidden; isolation:isolate; min-height:100vh; min-height:100svh; display:flex; align-items:center; padding:66px 0 0}
-.ab-compass{position:absolute; inset:0; z-index:-1; pointer-events:none}
-.ab-compass canvas{display:block; width:100%; height:100%; will-change:transform, opacity}
-.ab-hero::before{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:linear-gradient(to right, rgba(14,17,22,.78), rgba(14,17,22,0) 60%)}   /* keeps the title clear of the lines */
-.ab-hero .wrap{width:100%}
-.ab-hero .wrap > *{max-width:min(560px, 48vw)}
-.ab-hero h1{max-width:14ch}
+/* THE JOURNEY: the fog-filled opening and the early years.
+   Without JavaScript it reads as plain text. about-trail.js adds the class "live", which turns it into a
+   walk: a screen-sized stage stays in place while a larger world moves behind it as the page scrolls. */
+.ab-journey{position:relative; background:#1B232D}
+.ab-journey:not(.live){padding:140px 0 90px}
+.ab-journey.live{padding:0}
+.ab-journey:not(.live) .ab-front{max-width:1180px; margin:0 auto; padding:0 28px}
+.ab-journey:not(.live) .ab-ch{margin-top:90px; max-width:620px}
+.ab-journey .ab-ch{width:auto; margin-bottom:0}
+.ab-journey.live .ab-stage{position:sticky; top:0; height:100vh; overflow:hidden; background:var(--stage, #1B232D)}
+.ab-back, .ab-journey.live .ab-front{position:absolute; left:0; top:0}
+.ab-back{z-index:0; pointer-events:none; will-change:transform}
+.ab-front{z-index:2}
+.ab-journey.live .ab-front{will-change:transform}
+.ab-journey.live .ab-front > *{position:absolute; margin:0}
+.ab-back svg{display:block; overflow:visible}
+.ab-fogc{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none}
+.ab-fogc.back{z-index:1}
+.ab-fogc.front{z-index:3}
+/* a soft dark clearing behind each block of text, so it reads clearly through the fog */
+.ab-journey .ab-open, .ab-journey .ab-ch{isolation:isolate}
+.ab-journey.live .ab-open::before, .ab-journey.live .ab-ch::before{content:""; position:absolute; inset:-70px -90px; z-index:-1; pointer-events:none;
+  background:radial-gradient(closest-side, rgba(14,17,22,.84), rgba(14,17,22,.62) 52%, rgba(14,17,22,0))}
+.ab-open h1{font-family:var(--display); font-weight:600; font-size:clamp(2.4rem, 5.4vw, 4.2rem); line-height:1.03; letter-spacing:-.025em; color:var(--text); max-width:14ch}
+.ab-open .ab-sub{margin-top:22px; font-size:clamp(1.02rem, 1.5vw, 1.18rem); line-height:1.65; color:#C3CEDA; max-width:44ch}
+.ab-open .scroll-cue{margin-top:34px}
+/* pieces read in from the fog, and fade back into it once the walk has passed them */
+.js-anim .ab-journey.live .ab-ch{opacity:0; transform:translateY(18px); transition:opacity 1s ease, transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.js-anim .ab-journey.live .ab-ch.in{opacity:1; transform:none}
+.ab-journey.live .ab-open{transition:opacity 1s ease}
+.js-anim .ab-journey.live .ab-ch.in.past, .ab-journey.live .ab-open.past{opacity:0}
 
-/* THE TRAIL: the drawing sits behind the chapters */
+/* THE TRAIL BELOW: the meadow. The drawing sits behind the chapters. */
 .ab-trail{position:relative; padding:clamp(90px, 14vh, 160px) 0 0; overflow:hidden;
   background:linear-gradient(to bottom, transparent calc(100% - 1300px), #06080C calc(100% - 200px))}   /* night falls toward the end */
 .ab-layer{position:absolute; left:0; top:0; pointer-events:none; overflow:visible}
 .ab-topo{z-index:0}
 .ab-stars{z-index:0}
-.ab-path{z-index:1; will-change:transform}
+.ab-path{z-index:1}
 .ab-trail > .ab-ch{position:relative; z-index:2}
 
-/* the markers on the trail, and the dot at the front of each thread */
+/* the markers on the trail, and the dot at the front of each line */
 .ab-pin{fill:var(--bg); stroke:#3A4553; stroke-width:1.5; transition:fill .5s ease, stroke .5s ease}
-.ab-pin.on{fill:#8B97A7; stroke:#8B97A7}
-.ab-pin.on.lit{fill:var(--text); stroke:var(--text)}
+.ab-pin.on{fill:var(--text); stroke:var(--text)}
 .ab-halo{fill:var(--text); opacity:0; transition:opacity 1.2s ease}
 .ab-halo.on{opacity:.09}
 .ab-head{transition:opacity .3s ease}
-/* the fog over the early years (a canvas fixed to the screen, under the text) */
-.ab-fog{position:fixed; left:0; top:0; width:100%; height:100%; z-index:1; pointer-events:none; opacity:0; transition:opacity .4s ease}
-.ab-fog.on{opacity:1}
-/* the dotted route ahead, once the fog lifts */
-.ab-ahead{opacity:0; transition:opacity 1.6s ease}
-.ab-ahead.on{opacity:1}
-/* the small compass on the coach chapter's marker */
-.ab-cm-ring{fill:var(--bg); stroke:#3A4553; stroke-width:1.5; transition:stroke .6s ease}
-.ab-cmark.on .ab-cm-ring{stroke:var(--text)}
 .ab-star.tw{animation:abTwinkle var(--d, 3s) ease-in-out var(--dl, 0s) infinite alternate}
 @keyframes abTwinkle{ from{opacity:var(--o, .5)} to{opacity:.08} }
+/* the dotted route ahead */
+.ab-ahead{opacity:0; transition:opacity 1.6s ease}
+.ab-ahead.on{opacity:1}
 
 /* THE CHAPTERS: one on each side of the trail, taking turns */
 .ab-ch{--gap:72px; width:min(440px, calc(50% - var(--gap) - 28px)); margin-bottom:clamp(170px, 34vh, 360px)}
 .ab-ch[data-side="left"]{margin-left:auto; margin-right:calc(50% + var(--gap))}
 .ab-ch[data-side="right"]{margin-left:calc(50% + var(--gap)); margin-right:auto}
 .ab-when{font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); line-height:1.5; margin-bottom:14px}
+.ab-journey .ab-when{color:#A4B0BF}
 .ab-ch h2{font-family:var(--display); font-weight:600; font-size:clamp(1.85rem, 3.3vw, 2.7rem); line-height:1.06; letter-spacing:-.025em; color:var(--text)}
 .ab-ch p:not(.ab-when){margin-top:18px; color:#B4C2D2; font-size:1.06rem; line-height:1.75}
+.ab-journey .ab-ch p:not(.ab-when){color:#C6D0DC}
 .ab-ch p:not(.ab-when) + p{margin-top:14px}
 .ab-ch .t-teach{color:var(--amber); font-weight:600}
 .ab-ch .t-data{color:var(--blue); font-weight:600}
 
-/* chapters rise in as the trail reaches them (only when motion is allowed) */
-.js-anim .ab-ch{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
-.js-anim .ab-ch.in{opacity:1; transform:none}
+/* chapters below rise in as the trail reaches them (only when motion is allowed) */
+.js-anim .ab-trail .ab-ch{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
+.js-anim .ab-trail .ab-ch.in{opacity:1; transform:none}
 
-/* THE END: under the night sky, where the two threads meet */
+/* THE END: under the night sky, where the two lines meet */
 .ab-trail > .ab-end{width:auto; margin:0; padding:0 0 clamp(90px, 12vh, 140px)}
 .ab-summit{display:block; height:1px; margin-bottom:clamp(70px, 10vh, 110px)}
 .ab-end .about-grid{align-items:start}
@@ -120,10 +123,9 @@
 
 /* phones: the trail runs down the left edge, and every chapter sits to its right */
 @media (max-width:759px){
-  .ab-hero{align-items:flex-end; padding-bottom:max(7svh, 34px)}
-  .ab-hero::before{background:linear-gradient(to top, rgba(14,17,22,.9) 0%, rgba(14,17,22,.7) 38%, rgba(14,17,22,0) 70%)}
-  .ab-hero .wrap > *{max-width:none}
   .ab-ch, .ab-ch[data-side="left"], .ab-ch[data-side="right"]{width:auto; margin-left:54px; margin-right:20px; margin-bottom:clamp(120px, 22vh, 220px)}
+  .ab-journey.live .ab-ch, .ab-journey.live .ab-open{margin:0}
+  .ab-journey.live .ab-open::before, .ab-journey.live .ab-ch::before{inset:-40px -24px}
   .ab-ch p:not(.ab-when){font-size:1rem; line-height:1.7}
   .ab-trail > .ab-end{margin-left:54px; margin-right:20px}
   .ab-end .wrap{padding:0}
@@ -174,53 +176,67 @@
 
 <main id="main">
 
-<!-- ===== THE OPENING =====
-     The compass is drawn by about-trail.js. EDIT: the title and the line below it. -->
-<section class="page-head ab-hero" aria-labelledby="abTitle">
-  <div class="ab-compass" data-compass aria-hidden="true"></div>
-  <div class="wrap">
-    <h1 class="ph-b" id="abTitle">I did not start with a map.</h1>
-    <p class="ph-lead ph-c">It took me years to figure out what I wanted to do. Looking back, the clues were there the whole time.</p>
-    <a class="scroll-cue ph-d" href="#trail"><span class="sc-line" aria-hidden="true"></span>Scroll to follow the trail</a>
+<!-- ===== THE JOURNEY: the fog and the early years =====
+     about-trail.js turns this part into a walk through fog. On larger screens the view moves at an
+     angle as you scroll: down and to the right into a dead end, then down and to the left into a
+     second one, then toward the coach conversation. There, the tangled line goes in and two clean
+     lines come out (amber for teaching, blue for data), and the fog opens. On phones, and for anyone
+     whose device asks for reduced motion, it scrolls straight down.
+     EDIT the text freely. data-leg tells the drawing which part of the walk each piece belongs to:
+     "open" (the title), 1 (the first dead end), 2 (the second dead end), 3 (the clues), and
+     "focus" (the turning point). In the clues, data-clue="teach" and data-clue="data" mark the two
+     paragraphs whose colors glow along the line. -->
+<section class="ab-journey" id="journey" aria-labelledby="abTitle">
+  <div class="ab-stage">
+    <div class="ab-front">
+
+      <header class="ab-open" data-leg="open">
+        <h1 id="abTitle">I did not start with a map.</h1>
+        <p class="ab-sub">It took me years to figure out what I wanted to do. Looking back, the clues were there the whole time.</p>
+        <a class="scroll-cue" href="#ohio"><span class="sc-line" aria-hidden="true"></span>Scroll to follow the trail</a>
+      </header>
+
+      <!-- 1. Ohio: the first dead end -->
+      <article class="ab-ch" id="ohio" data-leg="1">
+        <p class="ab-when">1997 to 2011 &middot; Ohio</p>
+        <h2>What do I want to do?</h2>
+        <p>My first job was cleaning fish ponds. When I graduated from high school, I had no idea what I wanted to do, so I did not go to college right away. I started working in a restaurant. I loved the work, but I burned out. Then I worked full time and went to school full time while I earned my undergraduate degree in marketing.</p>
+      </article>
+
+      <!-- 2. Orlando: the second dead end -->
+      <article class="ab-ch" data-leg="2">
+        <p class="ab-when">2011 to 2014 &middot; Orlando, Florida</p>
+        <h2>Where am I going?</h2>
+        <p>After I graduated from college, I moved 1,000 miles away. I worked five different jobs and tried to figure myself out. I learned a lot about myself. I did not learn what I wanted to do, but I confirmed what I did not want to do.</p>
+        <p>I was good at parts of every job, but none of them felt like mine.</p>
+      </article>
+
+      <!-- 3. The clues (each line glows in its own color here) -->
+      <article class="ab-ch" data-leg="3">
+        <h2>What did I keep coming back to?</h2>
+        <p data-clue="teach">The first clue was <span class="t-teach">training people</span>. At 19, with one year of kitchen experience, I was helping onboard cooks who had been cooking for more than 30 years. I could not teach them technique, but I could help them understand our culture and what was expected. I loved it.</p>
+        <p data-clue="data">The second clue was <span class="t-data">data</span>. I have loved Excel since an accounting class in high school, because it keeps things organized and gives everything a clear structure. In every job, I looked for something to measure. It gave me a starting point and a way to improve.</p>
+      </article>
+
+      <!-- 4. The turning point: the tangled line goes in, two clean lines come out, and the fog opens -->
+      <article class="ab-ch" data-leg="focus">
+        <p class="ab-when">2014 &middot; North Carolina</p>
+        <h2>How do I become a basketball coach?</h2>
+        <p>In 2014, I moved to Charlotte. I was almost 30, and after my years in Orlando, I still did not know what I wanted to do. Basketball was the one thing I was sure I loved, so I set out to become a coach.</p>
+        <p>In my first month there, I asked a high school basketball coach how to get started. His answer surprised me: become a teacher. I had never pictured myself in a classroom, but I took his advice.</p>
+      </article>
+
+    </div>
   </div>
 </section>
 
-<!-- ===== THE TRAIL =====
-     about-trail.js adds the drawing behind these chapters. -->
-<section class="ab-trail" id="trail" aria-label="My path">
-
-  <!-- 1. Ohio: the fog begins -->
-  <article class="ab-ch" data-side="left" data-phase="fog">
-    <p class="ab-when">1997 to 2011 &middot; Ohio</p>
-    <h2>What do I want to do?</h2>
-    <p>My first job was cleaning fish ponds. When I graduated from high school, I had no idea what I wanted to do, so I did not go to college right away. I started working in a restaurant. I loved the work, but I burned out. Then I worked full time and went to school full time while I earned my undergraduate degree in marketing.</p>
-  </article>
-
-  <!-- 2. Orlando: thicker fog, walking in circles -->
-  <article class="ab-ch" data-side="right" data-phase="wild">
-    <p class="ab-when">2011 to 2014 &middot; Orlando, Florida</p>
-    <h2>Where am I going?</h2>
-    <p>After I graduated from college, I moved 1,000 miles away. I worked five different jobs and tried to figure myself out. I learned a lot about myself. I did not learn what I wanted to do, but I confirmed what I did not want to do.</p>
-    <p>I was good at parts of every job, but none of them felt like mine.</p>
-  </article>
-
-  <!-- 3. The clues (the two threads glow here) -->
-  <article class="ab-ch" data-side="left" data-phase="clues">
-    <h2>What did I keep coming back to?</h2>
-    <p data-clue="teach">The first clue was <span class="t-teach">training people</span>. At 19, with one year of kitchen experience, I was helping onboard cooks who had been cooking for more than 30 years. I could not teach them technique, but I could help them understand our culture and what was expected. I loved it.</p>
-    <p data-clue="data">The second clue was <span class="t-data">data</span>. I have loved Excel since an accounting class in high school, because it keeps things organized and gives everything a clear structure. In every job, I looked for something to measure. It gave me a starting point and a way to improve.</p>
-  </article>
-
-  <!-- 4. The turning point (the compass settles, the threads take on color, and the fog lifts) -->
-  <article class="ab-ch" data-side="right" data-phase="turn">
-    <p class="ab-when">2014 &middot; North Carolina</p>
-    <h2>How do I become a basketball coach?</h2>
-    <p>In 2014, I moved to Charlotte. I was almost 30, and after my years in Orlando, I still did not know what I wanted to do. Basketball was the one thing I was sure I loved, so I set out to become a coach.</p>
-    <p>In my first month there, I asked a high school basketball coach how to get started. His answer surprised me: become a teacher. I had never pictured myself in a classroom, but I took his advice.</p>
-  </article>
+<!-- ===== THE MEADOW: the rest of the trail =====
+     about-trail.js draws the two clean lines down the page behind these chapters, with the route
+     ahead shown as a dotted line. data-side="left" or "right" picks the side of the trail. -->
+<section class="ab-trail" id="trail" aria-label="The rest of my path">
 
   <!-- 5. Teaching and coaching: the open meadow -->
-  <article class="ab-ch" data-side="left" data-phase="meadow">
+  <article class="ab-ch" data-side="left">
     <p class="ab-when">2014 to 2021 &middot; North Carolina</p>
     <h2>How do I help students see why this matters?</h2>
     <p>I taught for seven years and covered eight different courses, from web design to AP Computer Science. I tried new things whenever I could. I taught personal finance before the state required it, and I worked with an energy company to build an electrical apprenticeship program that helped fill the need for local electricians. I was a finalist for my school's Teacher of the Year three times.</p>
