@@ -142,7 +142,7 @@
         note.className = 'g-note';
         note.style.gridColumn = 'span ' + empty;
         note.innerHTML = '<p class="g-note-ask">' + esc(f.ask) + '</p><p>' + esc(f.about) + '</p>' +
-          '<a href="chart-field-guide.html">Quiz yourself on ' + esc(f.name) + ' charts <span aria-hidden="true">&rarr;</span></a>';
+          '<a href="chart-sense.html?family=' + encodeURIComponent(f.key) + '">Practice ' + esc(f.name) + ' charts in Chart Sense <span aria-hidden="true">&rarr;</span></a>';
         wall.appendChild(note);
       });
     }
@@ -307,8 +307,8 @@
     var next = G.charts[(c.index + 1) % G.charts.length];
     html += '<nav class="c-pn" aria-label="More charts"><a href="' + chartUrl(prev) + '"><span>&larr; Previous</span><b>' + esc(prev.name) + '</b></a>' +
       '<a class="next" href="' + chartUrl(next) + '"><span>Next &rarr;</span><b>' + esc(next.name) + '</b></a></nav>' +
-      '<div class="c-quiz"><p><b>Think you know it?</b> Spot the ' + esc(lower(c.name)) + ' among its cousins in the Chart Field Guide.</p>' +
-      '<a class="btn btn-ghost" href="chart-field-guide.html">Quiz yourself <span class="arr">&rarr;</span></a></div>' +
+      '<div class="c-quiz"><p><b>Think you know it?</b> Practice the ' + esc(lower(c.name)) + ' from every angle in Chart Sense: name it, know its traits, and pick it for the right question.</p>' +
+      '<a class="btn btn-ghost" href="chart-sense.html?chart=' + encodeURIComponent(c.key) + '">Practice this chart <span class="arr">&rarr;</span></a></div>' +
       '<p class="c-foot-credit">Chart families from the Financial Times Visual Vocabulary. <a href="gallery.html#credits">Read the credits</a>.</p>' +
       '</div>';
 

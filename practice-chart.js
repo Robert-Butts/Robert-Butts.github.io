@@ -67,7 +67,7 @@
 
   /* ---- the five shapes (x runs -1.7 to 1.7, y runs 0 to 3.6) ---- */
   var PAINT = {
-    /* Chart Field Guide: a small bar chart with a rising line */
+    /* Chart Sense: a small bar chart with a rising line */
     chart: function (x, y) {
       if (y < T && Math.abs(x) <= SW) return C.slate;
       if (near(x, y, 0.78, 1.95, 1.15, 2.6, 0.34) || near(x, y, 1.15, 2.6, 1.5, 3.2, 0.34)) return C.redPale;

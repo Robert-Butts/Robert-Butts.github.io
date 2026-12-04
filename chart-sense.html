@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chart Sense · Robert Butts</title>
+<meta name="description" content="Practice 66 chart types from every angle: name them, know their traits, and pick the right one for a question.">
+
+<!--
+  ============================================================
+  CHART SENSE (chart-sense.html)
+  The practice side of the charts. The Chart Gallery is where
+  people learn each chart; Chart Sense is where they practice.
+
+  Files:
+    chart-sense.html      this page: layout and styles
+    chart-sense.js        the games and the engine that runs them
+    chart-sense-data.js   Ready the Data scenarios and the glossary
+    gallery-data.js       the Chart Gallery's data. Every chart's
+                          name, traits, best use, common mistake,
+                          and example question come from here, so
+                          an edit in the Gallery shows up here too.
+    images/charts/<key>.png   the chart pictures
+
+  To add a new way to practice, add one entry to GAMES in
+  chart-sense.js. The start screen builds its cards from that list.
+
+  Most practice goes to the common charts. Each game of 12 rounds
+  draws about 8 common, 3 uncommon, and 1 rare chart, and charts a
+  player has not mastered yet come up more often. "Focus" in
+  Customize the deck changes this; MIX in chart-sense.js sets it.
+
+  Links into Chart Sense:
+    chart-sense.html?chart=slope       three questions about one chart
+    chart-sense.html?family=deviation  the deck set to one family
+  The old address, chart-field-guide.html, forwards here.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1116; --panel:#161B23; --panel-2:#1B212B; --deep:#12161D; --line:#232B36; --line-2:#2E3845;
+  --text:#E8EDF4; --muted:#A9B4C2; --faint:#8B97A7;
+  --good:#7FD18C; --bad:#F2716F;
+  --display:'Bricolage Grotesque', system-ui, sans-serif;
+  --body:'IBM Plex Sans', system-ui, sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, monospace;
+  --r:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0; min-width:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body); background:var(--bg); color:var(--text); line-height:1.55; min-height:100vh;
+  /* the site's triangle grid, very faint */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M0 .5H44M.5 0V44M0 44L44 0' stroke='%23ffffff' stroke-opacity='.028' fill='none'/%3E%3C/svg%3E")}
+button, select, input{font:inherit; color:inherit}
+button{cursor:pointer; background:none; border:0}
+a{color:inherit}
+img{display:block; max-width:100%}
+:focus-visible{outline:2px solid #75AADB; outline-offset:3px; border-radius:8px}
+.sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0}
+[hidden]{display:none !important}
+
+/* the slim bar back to the site (same on every game) */
+.rb-sitebar{position:sticky; top:0; z-index:55; display:flex; align-items:center; justify-content:space-between; gap:14px; height:50px; padding:0 20px; background:rgba(14,17,22,.92); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border-bottom:1px solid #232B36; font-family:var(--mono)}
+.rb-home{display:inline-flex; align-items:center; gap:9px; font-size:13.5px; font-weight:600; color:var(--text); text-decoration:none; letter-spacing:-.01em}
+.rb-home:hover .rb-name{color:#7FD18C}
+.rb-mark{width:24px; height:24px; display:grid; place-items:center; border:1.5px solid #2E3845; border-radius:7px; background:#161B23; flex:none}
+.rb-mark svg{width:13px; height:13px}
+.rb-all{font-size:12.5px; color:var(--faint); text-decoration:none; white-space:nowrap}
+.rb-all:hover{color:var(--text)}
+@media (max-width:480px){ .rb-name{display:none} }
+
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px}
+
+/* ---------- header ---------- */
+.cs-head{display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px 28px; padding:40px 0 26px}
+.cs-head h1{font-family:var(--display); font-weight:600; font-size:clamp(2rem, 3.6vw, 2.7rem); line-height:1.05; letter-spacing:-.02em}
+.cs-head .learn{display:inline-block; margin-top:8px; font-size:.92rem; color:var(--muted); text-decoration:none}
+.cs-head .learn:hover{color:var(--text)}
+.cs-head .learn b{font-weight:600; color:var(--text)}
+.tabs{display:flex; gap:4px; padding:4px; background:var(--panel); border:1px solid var(--line); border-radius:999px; overflow-x:auto}
+.tab{padding:8px 16px; border-radius:999px; font-size:.92rem; font-weight:500; color:var(--muted); white-space:nowrap}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--text); color:var(--bg)}
+.view{padding-bottom:80px}
+
+/* ---------- shared pieces ---------- */
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:10px 20px; border-radius:999px; font-weight:600; font-size:.95rem; text-decoration:none; transition:background .18s ease, border-color .18s ease, opacity .18s ease}
+.btn.primary{background:var(--text); color:var(--bg)}
+.btn.primary:hover:not(:disabled){background:#fff}
+.btn.ghost{border:1.5px solid var(--line-2); color:var(--text)}
+.btn.ghost:hover:not(:disabled){border-color:var(--faint)}
+.btn:disabled{opacity:.38; cursor:default}
+.btn.danger{border:1.5px solid rgba(242,113,111,.5); color:var(--bad)}
+.muted{color:var(--muted)}
+.dot{display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--fc, var(--faint)); flex:none}
+.fam{display:inline-flex; align-items:center; gap:7px; font-weight:600; color:var(--fc)}
+.fam::before{content:""; width:9px; height:9px; border-radius:50%; background:var(--fc)}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--r)}
+select, input[type="search"]{min-height:44px; padding:9px 14px; background:var(--panel-2); border:1px solid var(--line-2); border-radius:11px; font-size:16px}
+input[type="search"]{width:100%}
+input[type="search"]::placeholder{color:var(--faint)}
+
+/* a two-way switch (Pictures or Text only) */
+.seg{display:inline-flex; gap:4px; padding:4px; background:var(--panel); border:1px solid var(--line); border-radius:999px}
+.seg button{min-height:36px; padding:6px 14px; border-radius:999px; font-size:.88rem; font-weight:500; color:var(--muted); display:inline-flex; align-items:center; gap:7px}
+.seg button svg{width:15px; height:15px}
+.seg button[aria-pressed="true"]{background:var(--panel-2); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-2)}
+
+/* ---------- PLAY: how do you want to practice? ---------- */
+.start-top{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px 24px}
+.start h2{font-family:var(--display); font-weight:600; font-size:clamp(1.6rem, 2.8vw, 2.2rem); line-height:1.1; letter-spacing:-.015em}
+.view-pick{display:flex; align-items:center; gap:10px; font-size:.9rem; color:var(--muted)}
+.group{margin-top:28px}
+.group h3{font-family:var(--display); font-weight:600; font-size:1.2rem}
+.group .g-sub{color:var(--faint); font-size:.92rem; margin-top:2px}
+.modes{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:16px; margin-top:14px}
+.mode{display:flex; flex-direction:column; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:18px; overflow:hidden;
+  transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease}
+.mode:hover:not(:disabled){transform:translateY(-4px); border-color:var(--line-2); box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.mode:disabled{opacity:.5; cursor:default}
+.mode-body{display:block; padding:16px 18px 18px}
+.m-t{display:block; font-family:var(--display); font-weight:600; font-size:1.22rem; line-height:1.2}
+.m-d{display:block; color:var(--muted); font-size:.93rem; margin-top:5px}
+.m-meta{display:block; margin-top:10px; font-size:.84rem; color:var(--faint)}
+.m-meta b{color:var(--text); font-weight:600}
+
+/* the small moving preview at the top of each card */
+.pv{position:relative; display:block; height:150px; background:var(--deep); border-bottom:1px solid var(--line); overflow:hidden}
+.pv img{border-radius:7px}
+.pv-pad{position:absolute; inset:0; padding:16px; display:grid; align-items:center}
+.pv .chipx{display:block; padding:6px 9px; border:1.5px solid var(--line-2); border-radius:9px; font-size:.74rem; font-weight:500; color:var(--muted); background:var(--panel); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+@keyframes pvok{0%,44%{border-color:var(--line-2); background:var(--panel); color:var(--muted)} 52%,92%{border-color:var(--good); background:rgba(127,209,140,.14); color:var(--text)} 100%{border-color:var(--line-2)}}
+@keyframes pvin{0%,6%{opacity:0; transform:translateY(6px)} 14%,92%{opacity:1; transform:none} 100%{opacity:0}}
+@keyframes pvglow{0%,48%{border-color:var(--line-2); box-shadow:none} 56%,92%{border-color:var(--fc); box-shadow:0 0 0 1px var(--fc)} 100%{border-color:var(--line-2)}}
+/* Name it */
+.pv-name .pv-pad{grid-template-columns:1.2fr 1fr; gap:12px}
+.pv-name .pic-s{position:relative; border:1px solid var(--line-2); border-radius:8px; overflow:hidden}
+.pv-name .q{position:absolute; inset:0; display:grid; place-items:center; font-family:var(--display); font-weight:700; font-size:2rem; background:rgba(18,22,29,.55); animation:pvq 5s ease infinite}
+@keyframes pvq{0%,38%{opacity:1} 48%,92%{opacity:0} 100%{opacity:1}}
+.pv-name .chips{display:grid; gap:6px}
+.pv-name .ok{animation:pvok 5s ease infinite}
+/* Know its traits */
+.pv-traits .pv-pad{grid-template-columns:1.25fr 1fr; gap:12px}
+.pv-traits .list{display:grid; gap:6px}
+.pv-traits .list .chipx{white-space:normal; line-height:1.25; padding:5px 8px}
+.pv-traits .list .chipx{animation:pvin 5s ease infinite}
+.pv-traits .list .chipx:nth-child(2){animation-delay:.35s} .pv-traits .list .chipx:nth-child(3){animation-delay:.7s}
+.pv-traits .thumb{border:1.5px solid var(--line-2); border-radius:9px; overflow:hidden; animation:pvglow 5s ease infinite; animation-delay:.4s}
+/* Answer the question */
+.pv-question .pv-pad{grid-template-rows:auto auto; gap:10px; align-content:center}
+.pv-question .pv-say{display:block; font-family:var(--display); font-weight:600; font-size:.98rem; line-height:1.25; color:var(--text)}
+.pv-question .row3{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px}
+.pv-question .row3 span{display:block; border:1.5px solid var(--line-2); border-radius:8px; overflow:hidden}
+.pv-question .row3 .ok{animation:pvglow 5s ease infinite}
+/* Know the terms */
+.pv-terms .pv-pad{grid-template-rows:auto auto; gap:10px; align-content:center}
+.pv-terms .def{font-size:.86rem; line-height:1.4; color:var(--muted); padding:10px 12px; background:var(--panel); border:1px solid var(--line-2); border-radius:10px}
+.pv-terms .chips{display:flex; gap:6px}
+.pv-terms .ok{animation:pvok 5s ease infinite}
+/* The full test: twelve rounds filling with family colors */
+.pv-full .pv-pad{grid-template-rows:auto auto; gap:14px; align-content:center; justify-items:center}
+.pv-full .angles{display:flex; gap:8px}
+.pv-full .angles .chipx{animation:pvok 6s ease infinite}
+.pv-full .angles .chipx:nth-child(2){animation-delay:2s} .pv-full .angles .chipx:nth-child(3){animation-delay:4s}
+.pv-full .dots{display:flex; gap:8px}
+.pv-full .dots i{width:12px; height:12px; border-radius:50%; background:var(--line-2); animation:pvdot 6s ease infinite}
+@keyframes pvdot{0%,5%{background:var(--line-2)} 12%,90%{background:var(--fc)} 100%{background:var(--line-2)}}
+/* Ready the Data */
+.pv-prep svg{position:absolute; inset:0; width:100%; height:100%}
+.pv-prep .row{animation:pvrow 5s ease infinite}
+.pv-prep .row:nth-child(2){animation-delay:.15s} .pv-prep .row:nth-child(3){animation-delay:.3s}
+.pv-prep .row:nth-child(4){animation-delay:.45s} .pv-prep .row:nth-child(5){animation-delay:.6s}
+@keyframes pvrow{0%,8%{opacity:.35} 16%,30%{opacity:1} 40%,100%{opacity:.35}}
+.pv-prep .bar{transform-box:fill-box; transform-origin:0 50%; animation:pvbar 5s cubic-bezier(.2,.8,.2,1) infinite}
+.pv-prep .bar:nth-of-type(2){animation-delay:.12s} .pv-prep .bar:nth-of-type(3){animation-delay:.24s} .pv-prep .bar:nth-of-type(4){animation-delay:.36s}
+@keyframes pvbar{0%,38%{transform:scaleX(0)} 58%,92%{transform:scaleX(1)} 100%{transform:scaleX(0)}}
+.pv-prep .arrow{animation:pvarrow 5s ease infinite}
+@keyframes pvarrow{0%,28%{opacity:.25} 36%,92%{opacity:1} 100%{opacity:.25}}
+/* Sort the Families */
+.pv-sort .card{position:absolute; left:50%; top:10px; width:92px; margin-left:-46px; padding:4px; background:var(--panel); border:1px solid var(--line-2); border-radius:9px;
+  animation:pvdrop 4.6s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes pvdrop{0%,18%{transform:translate(0,0) scale(1); opacity:1} 50%,80%{transform:translate(-86px,58px) scale(.6); opacity:1} 92%{opacity:0} 100%{transform:translate(0,0) scale(1); opacity:0}}
+.pv-sort .bins{position:absolute; left:12px; right:12px; bottom:12px; display:grid; grid-template-columns:repeat(3, 1fr); gap:8px}
+.pv-sort .bin{height:44px; border:1.5px solid var(--fc); border-radius:9px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:5px; font-size:.7rem; font-weight:600; color:var(--fc)}
+.pv-sort .bin.land{animation:pvland 4.6s ease infinite}
+@keyframes pvland{0%,46%{background:transparent} 54%,82%{background:rgba(183,156,255,.18)} 100%{background:transparent}}
+
+/* customize the deck */
+.custom{margin-top:26px; border:1px solid var(--line); border-radius:var(--r); background:var(--panel)}
+.custom summary{cursor:pointer; padding:14px 18px; font-weight:600; list-style:none; display:flex; align-items:center; gap:10px}
+.custom summary::-webkit-details-marker{display:none}
+.custom summary::before{content:""; width:8px; height:8px; border-right:2px solid var(--faint); border-bottom:2px solid var(--faint); transform:rotate(-45deg); transition:transform .2s ease}
+.custom[open] summary::before{transform:rotate(45deg)}
+.custom summary .muted{font-weight:400; font-size:.9rem}
+.custom-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; padding:4px 18px 18px}
+.custom label.f{display:grid; gap:6px; font-size:.86rem; color:var(--muted)}
+
+/* ---------- PLAY: a round ---------- */
+.hud{display:flex; align-items:center; gap:14px 22px; flex-wrap:wrap; padding:12px 16px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r)}
+.hud-back{display:inline-flex; align-items:center; gap:7px; min-height:36px; padding:0 12px 0 8px; border-radius:999px; color:var(--muted); font-size:.9rem}
+.hud-back:hover{color:var(--text); background:var(--panel-2)}
+.hud-mode{font-weight:600}
+.track{list-style:none; display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin-left:auto}
+.track li{width:12px; height:12px; border-radius:50%; background:var(--line-2); transition:transform .25s ease, background .25s ease}
+.track li.now{background:transparent; box-shadow:0 0 0 2px var(--text)}
+.track li.right{background:var(--fc)}
+.track li.half{background:transparent; box-shadow:inset 0 0 0 2px var(--fc)}
+.track li.miss{background:transparent; box-shadow:inset 0 0 0 2px var(--faint); opacity:.6}
+.hud-score{display:flex; gap:16px; font-size:.86rem; color:var(--faint)}
+.hud-score b{color:var(--text); font-size:1.02rem; margin-right:4px}
+
+.stage{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:28px; margin-top:22px; align-items:start}
+.stage.solo{grid-template-columns:minmax(0, 760px)}
+.pic{position:relative; aspect-ratio:3 / 2; background:var(--deep); border:1px solid var(--line); border-radius:16px; overflow:hidden; transition:border-color .4s ease, box-shadow .4s ease}
+.pic img{position:absolute; inset:0; width:100%; height:100%; object-fit:contain}
+.pic.done{border-color:var(--fc); box-shadow:0 0 0 1px var(--fc), 0 20px 60px -20px var(--fc)}
+.pic-tag{position:absolute; left:14px; bottom:14px; padding:6px 12px; border-radius:999px; background:rgba(14,17,22,.88); border:1px solid var(--fc); font-weight:600; font-size:.9rem}
+.spec-name{font-family:var(--display); font-weight:600; font-size:1.5rem; margin-top:16px; line-height:1.2}
+.spec-meta{color:var(--faint); font-size:.9rem; margin-top:2px}
+/* a card of words: a question, a description, or a list of field marks */
+.say{padding:26px 28px; background:var(--panel); border:1px solid var(--line); border-radius:16px}
+.say .s-lead{font-size:.88rem; color:var(--faint); margin-bottom:8px}
+.say .s-big{font-family:var(--display); font-weight:600; font-size:clamp(1.35rem, 2.4vw, 1.8rem); line-height:1.3}
+.say ul{list-style:none; display:grid; gap:10px; margin-top:4px}
+.say li{display:flex; gap:12px; align-items:flex-start; font-size:1.08rem; font-weight:500}
+.say li::before{content:""; flex:none; width:8px; height:8px; margin-top:10px; border-radius:50%; background:var(--faint)}
+.done .say, .say.done{border-color:var(--fc)}
+.goal{font-family:var(--display); font-weight:600; font-size:1.35rem; line-height:1.3}
+.data-table{width:100%; border-collapse:collapse; margin-top:16px; font-family:var(--mono); font-size:.8rem; background:var(--panel); border:1px solid var(--line)}
+.data-table th{text-align:left; font-weight:500; color:var(--muted); padding:9px 12px; border-bottom:1px solid var(--line-2); background:var(--panel-2)}
+.data-table td{padding:8px 12px; border-bottom:1px solid var(--line); white-space:nowrap}
+.tbl{overflow-x:auto; border-radius:12px; border:1px solid var(--line)}
+.tbl .data-table{margin:0; border:0}
+.note{font-size:.86rem; color:var(--faint); margin-top:10px}
+
+.ask-n{font-size:.88rem; color:var(--faint)}
+.ask-q{font-family:var(--display); font-weight:600; font-size:clamp(1.35rem, 2.2vw, 1.7rem); line-height:1.2; margin-top:4px}
+.ask-q2{font-family:var(--display); font-weight:600; font-size:1.2rem; line-height:1.25; margin-top:24px}
+.opts{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:16px}
+.opts.list{grid-template-columns:1fr}
+.opt{min-height:52px; text-align:left; padding:12px 16px; border:1.5px solid var(--line-2); border-radius:12px; background:var(--panel); font-weight:500; font-size:.98rem;
+  display:flex; align-items:center; gap:10px; transition:border-color .18s ease, background .18s ease, opacity .18s ease}
+.opt:hover:not(:disabled){border-color:var(--faint)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good); background:rgba(127,209,140,.12)}
+.opt.wrong{border-color:var(--bad); background:rgba(242,113,111,.12)}
+.opt.out{opacity:.42}
+.opt.pic-opt{flex-direction:column; align-items:stretch; padding:8px 8px 10px; gap:8px}
+.opt.pic-opt img{width:100%; aspect-ratio:3 / 2; object-fit:cover; border-radius:8px; background:var(--deep)}
+.opt.pic-opt span{padding:0 4px}
+.clues{list-style:none; display:grid; gap:8px; margin-top:18px}
+.clues li{display:flex; gap:10px; align-items:flex-start; padding:10px 14px; background:var(--panel-2); border-radius:10px; font-size:.95rem; animation:rise .35s ease}
+.clues li::before{content:""; flex:none; width:6px; height:6px; margin-top:9px; border-radius:50%; background:var(--faint)}
+@keyframes rise{from{opacity:0; transform:translateY(-4px)} to{opacity:1; transform:none}}
+.fb{margin-top:16px; font-size:.98rem; color:var(--muted)}
+.fb:empty{display:none}
+.fb b{color:var(--text)}
+.fb .good{color:var(--good)} .fb .bad{color:var(--bad)}
+.acts{display:flex; flex-wrap:wrap; gap:10px; margin-top:20px}
+
+/* the short card after each answer, and in the side panel */
+.card{margin-top:26px; padding:24px; animation:rise .4s ease}
+.c-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; flex-wrap:wrap}
+.c-name{font-family:var(--display); font-weight:600; font-size:1.5rem; line-height:1.15}
+.c-meta{display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin-top:4px; font-size:.9rem; color:var(--faint)}
+.c-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px 26px; margin-top:18px}
+.c-grid h4{font-size:.84rem; font-weight:600; color:var(--faint); margin-bottom:6px}
+.c-grid p, .c-grid li{font-size:.94rem}
+.c-grid ul{padding-left:18px; display:grid; gap:4px}
+.c-grid .burn{color:#F6A3A1}
+.lesson{display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:8px 14px; border:1.5px solid var(--line-2); border-radius:999px; font-size:.88rem; font-weight:600; text-decoration:none; white-space:nowrap}
+.lesson:hover{border-color:var(--fc)}
+
+/* ---------- PLAY: results ---------- */
+.results h2{font-family:var(--display); font-weight:600; font-size:clamp(1.8rem, 3.2vw, 2.5rem); line-height:1.1}
+.tiles{display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:14px; margin-top:22px}
+.tile{display:flex; flex-direction:column; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:13px; overflow:hidden; transition:transform .2s ease, border-color .2s ease}
+.tile:hover{transform:translateY(-3px); border-color:var(--fc)}
+.tile img{width:100%; aspect-ratio:3 / 2; object-fit:cover; background:var(--deep); border-bottom:1px solid var(--line)}
+.tile .t-body{padding:10px 12px 12px; display:grid; gap:3px}
+.tile .t-name{font-weight:600; font-size:.94rem; line-height:1.25}
+.tile .t-meta{font-size:.8rem; color:var(--faint); display:flex; align-items:center; gap:6px}
+.tile .t-res{display:inline-flex; align-items:center; gap:5px; font-size:.8rem; font-weight:600}
+.tile .t-res.right{color:var(--good)} .tile .t-res.miss{color:var(--bad)} .tile .t-res.half{color:var(--fc)}
+.tile .t-res svg{width:14px; height:14px}
+
+/* the side panel with one chart's short card */
+.drawer{margin:0 0 0 auto; height:100vh; max-height:none; max-width:100vw; width:min(600px, 100vw); overflow-y:auto; border:0; border-left:1px solid var(--line); background:var(--panel); color:var(--text); padding:0}
+.drawer::backdrop{background:rgba(6,8,11,.6); backdrop-filter:blur(2px)}
+.drawer[open]{animation:drin .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes drin{from{transform:translateX(40px); opacity:0} to{transform:none; opacity:1}}
+.dr-close{position:sticky; top:12px; float:right; margin:12px 12px 0 0; width:44px; height:44px; display:grid; place-items:center; border-radius:50%; background:var(--panel-2); border:1px solid var(--line-2); z-index:2}
+.dr-close svg{width:18px; height:18px}
+.dr-body{padding:24px}
+.dr-body .pic{margin-bottom:20px}
+.dr-body .card{margin:0; padding:0; border:0; background:none}
+.dr-body .c-grid{grid-template-columns:1fr}
+.dr-acts{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+
+/* ---------- GLOSSARY ---------- */
+.gl-top{display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:14px 24px}
+.gl-intro{color:var(--muted); max-width:70ch}
+.gl-tools{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:10px; margin-top:18px}
+.terms{display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:14px; margin-top:20px}
+.term{padding:18px}
+.term h3{font-family:var(--display); font-weight:600; font-size:1.18rem}
+.term .t-shelf{font-size:.84rem; color:var(--faint); margin-top:2px}
+.term h4{font-size:.82rem; font-weight:600; color:var(--faint); margin-top:12px}
+.term p{font-size:.93rem; margin-top:3px}
+.empty{padding:40px 0; color:var(--muted)}
+
+/* ---------- PROGRESS ---------- */
+.pg-stats{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px}
+.pg-stat{padding:18px 20px}
+.pg-stat .big{font-family:var(--display); font-weight:600; font-size:2.2rem; line-height:1.05}
+.pg-stat .lbl{color:var(--faint); font-size:.88rem; margin-top:4px}
+.pg-sec{margin-top:30px}
+.pg-sec h3{font-family:var(--display); font-weight:600; font-size:1.35rem}
+.pg-sec .sub{color:var(--muted); font-size:.94rem; margin-top:2px}
+/* how many charts you know from each angle */
+.angles{display:grid; gap:12px; margin-top:16px; padding:20px}
+.a-row{display:grid; grid-template-columns:190px minmax(0, 1fr) auto; align-items:center; gap:16px; font-size:.94rem}
+.a-row .a-bar{height:14px; border-radius:7px; background:rgba(255,255,255,.06); overflow:hidden}
+.a-row .a-bar i{display:block; height:100%; border-radius:7px; background:var(--text)}
+.a-row.all .a-bar i{background:linear-gradient(90deg, #75AADB, #7FD18C)}
+.a-row .a-n{text-align:right; color:var(--faint); white-space:nowrap}
+.a-row .a-n b{color:var(--text)}
+/* every chart, three checks each */
+.unit{display:grid; gap:10px; margin-top:18px; padding:20px}
+.u-row{display:grid; grid-template-columns:170px minmax(0, 1fr) 70px; align-items:center; gap:14px}
+.u-lab{display:flex; align-items:center; gap:9px; font-size:.92rem; font-weight:500}
+.u-sq{display:flex; flex-wrap:wrap; gap:6px}
+.u-sq button{width:30px; height:24px; padding:3px; display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; border-radius:6px; background:rgba(255,255,255,.045); border:1.5px solid transparent; transition:transform .15s ease}
+.u-sq button:hover{transform:scale(1.15)}
+.u-sq button.seen{border-color:var(--fc)}
+.u-sq button i{border-radius:2px; background:rgba(255,255,255,.07)}
+.u-sq button i.on{background:var(--fc)}
+.u-sq button.all{background:var(--fc)}
+.u-sq button.all i{background:transparent}
+.u-sq button.less{width:24px; height:20px; align-self:center}
+.u-n{font-size:.86rem; color:var(--faint); text-align:right}
+.legend{display:flex; flex-wrap:wrap; gap:8px 20px; font-size:.86rem; color:var(--muted); margin-top:6px}
+.legend span{display:inline-flex; align-items:center; gap:8px}
+.legend .k{width:30px; height:20px; padding:3px; display:inline-grid; grid-template-columns:repeat(3, 1fr); gap:2px; border-radius:5px; background:rgba(255,255,255,.045)}
+.legend .k i{border-radius:2px; background:rgba(255,255,255,.07)}
+.legend .k i.on{background:#B79CFF}
+.rows{margin-top:12px; border-top:1px solid var(--line)}
+.srow{display:grid; grid-template-columns:minmax(0, 1fr) auto 60px; gap:14px; align-items:center; padding:11px 2px; border-bottom:1px solid var(--line); font-size:.94rem}
+.srow .d{color:var(--faint); font-size:.86rem}
+.srow .p{text-align:right; font-weight:600}
+.srow .p.low{color:var(--bad)}
+.srow button{text-align:left; text-decoration:underline; text-decoration-color:var(--line-2); text-underline-offset:3px}
+.reset{margin-top:30px}
+
+.cs-foot{border-top:1px solid var(--line); padding:22px 0 40px; font-size:.86rem; color:var(--faint)}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 980px){
+  .stage{grid-template-columns:1fr}
+  .c-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .pg-stats{grid-template-columns:repeat(2, minmax(0, 1fr))}
+}
+@media (max-width: 640px){
+  .wrap{padding:0 16px}
+  .cs-head{padding:26px 0 18px}
+  .modes{grid-template-columns:1fr}
+  .custom-grid{grid-template-columns:1fr}
+  .track{margin-left:0; width:100%; justify-content:space-between}
+  .hud-score{width:100%; justify-content:space-between}
+  .opts{grid-template-columns:1fr}
+  .opts.pics{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .c-grid{grid-template-columns:1fr}
+  .say{padding:20px}
+  .a-row{grid-template-columns:1fr auto; gap:6px 10px}
+  .a-row .a-bar{grid-column:1 / -1; grid-row:2}
+  .u-row{grid-template-columns:1fr auto; gap:6px 10px}
+  .u-sq{grid-column:1 / -1; grid-row:2}
+  .tiles{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .gl-tools{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important}
+  .pv-name .q{opacity:0}
+  .pv .ok{border-color:var(--good) !important; background:rgba(127,209,140,.14) !important; color:var(--text) !important}
+  .pv-traits .thumb, .pv-question .row3 .ok{border-color:var(--fc); box-shadow:0 0 0 1px var(--fc)}
+  .pv-full .dots i{background:var(--fc)}
+  .pv-sort .card{transform:translate(-86px,58px) scale(.6)}
+  .pv-sort .bin.land{background:rgba(183,156,255,.18)}
+}
+</style>
+</head>
+<body>
+<div class="rb-sitebar">
+  <a class="rb-home" href="index.html" aria-label="Robert Butts, main site"><span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span></a>
+  <a class="rb-all" href="practice.html">all practice tools &rarr;</a>
+</div>
+
+<div class="wrap">
+  <header class="cs-head">
+    <div>
+      <h1>Chart Sense</h1>
+      <a class="learn" href="gallery.html">Learn every chart in the <b>Chart Gallery</b> &rarr;</a>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Chart Sense views">
+      <button class="tab" role="tab" id="tab-play" aria-selected="true" aria-controls="view-play">Play</button>
+      <button class="tab" role="tab" id="tab-glossary" aria-selected="false" aria-controls="view-glossary">Glossary</button>
+      <button class="tab" role="tab" id="tab-progress" aria-selected="false" aria-controls="view-progress">Progress</button>
+    </nav>
+  </header>
+
+  <!-- ===== PLAY ===== -->
+  <main class="view" id="view-play" role="tabpanel" aria-labelledby="tab-play">
+
+    <!-- how do you want to practice? (the cards are built from GAMES in chart-sense.js) -->
+    <section class="start" id="scr-start">
+      <div class="start-top">
+        <h2>How do you want to practice?</h2>
+        <div class="view-pick">
+          <span id="view-label">Show charts as</span>
+          <div class="seg" role="group" aria-labelledby="view-label">
+            <button type="button" data-view="pictures" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 11l3-3.5 2 2 3-3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Pictures</button>
+            <button type="button" data-view="text" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Text only</button>
+          </div>
+        </div>
+      </div>
+      <div id="groups"></div>
+
+      <details class="custom" id="custom">
+        <summary>Customize the deck <span class="muted" id="custom-sum"></span></summary>
+        <div class="custom-grid">
+          <label class="f">Family
+            <select id="f-family"><option value="all">All families</option></select>
+          </label>
+          <label class="f">Difficulty
+            <select id="f-level"><option value="all">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+          </label>
+          <label class="f">Focus
+            <select id="f-focus">
+              <option value="mostly">Mostly common charts</option>
+              <option value="Common">Common charts only</option>
+              <option value="all">All charts equally</option>
+              <option value="Uncommon">Uncommon charts only</option>
+              <option value="Rare">Rare charts only</option>
+            </select>
+          </label>
+        </div>
+      </details>
+    </section>
+
+    <!-- a round -->
+    <section class="round" id="scr-round" hidden>
+      <div class="hud">
+        <button class="hud-back" type="button" id="back-btn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Ways to practice</button>
+        <span class="hud-mode" id="hud-mode"></span>
+        <ol class="track" id="track" aria-label="Rounds"></ol>
+        <div class="hud-score"><span><b id="hud-score">0</b>score</span><span><b id="hud-streak">0</b>streak</span><span><b id="hud-best">0</b>best</span></div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="spec" id="spec"></div>
+        <div class="ask" id="ask">
+          <p class="ask-n" id="ask-n"></p>
+          <div id="steps"></div>
+          <ul class="clues" id="clues" hidden></ul>
+          <div class="fb" id="fb" aria-live="polite"></div>
+          <div class="acts">
+            <button class="btn ghost" type="button" id="clue-btn">Show a clue</button>
+            <button class="btn primary" type="button" id="next-btn" disabled>Next round</button>
+          </div>
+        </div>
+      </div>
+      <article class="card panel" id="card" hidden></article>
+    </section>
+
+    <!-- results -->
+    <section class="results" id="scr-results" hidden>
+      <h2 id="res-title" tabindex="-1"></h2>
+      <p class="muted" id="res-sub" style="margin-top:6px"></p>
+      <div class="tiles" id="res-tiles"></div>
+      <div class="acts" style="margin-top:26px">
+        <button class="btn primary" type="button" id="again-btn">Play again</button>
+        <button class="btn ghost" type="button" id="other-btn">Choose another way to practice</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== GLOSSARY ===== -->
+  <section class="view" id="view-glossary" role="tabpanel" aria-labelledby="tab-glossary" hidden>
+    <div class="gl-top">
+      <p class="gl-intro">Every term sits in one of six sections. The Nine Families section holds the nine chart categories from the Financial Times Visual Vocabulary, a widely used guide for choosing the right chart.</p>
+      <button class="btn primary" type="button" id="gl-play">Practice these terms</button>
+    </div>
+    <div class="gl-tools">
+      <input type="search" id="gl-q" placeholder="Search terms, definitions, or examples" aria-label="Search the glossary">
+      <select id="gl-shelf" aria-label="Section">
+        <option value="all">All sections</option><option>Data Types</option><option>The Dataset</option><option>Prep Work</option>
+        <option>Reading the Numbers</option><option>Chart Parts</option><option>The Nine Families</option>
+      </select>
+    </div>
+    <div class="terms" id="gl-grid"></div>
+  </section>
+
+  <!-- ===== PROGRESS ===== -->
+  <section class="view" id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+    <div id="pg-body"></div>
+  </section>
+
+  <footer class="cs-foot">Your scores and progress are saved in this browser on this device. A private window forgets them when it closes.</footer>
+</div>
+
+<!-- the side panel with one chart's short card -->
+<dialog class="drawer" id="drawer" aria-label="Chart card">
+  <button class="dr-close" type="button" id="dr-close" aria-label="Close"><svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="dr-body" id="dr-body"></div>
+</dialog>
+
+<script src="gallery-data.js"></script>
+<script src="chart-sense-data.js"></script>
+<script src="chart-sense.js"></script>
+</body>
+</html>
