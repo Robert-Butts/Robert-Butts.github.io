@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Is Ohio's messaging on charter schools slanted? · Robert Butts</title>
+<meta name="description" content="A deep dive that tests claims about Ohio's charter schools, from both sides, against their sources and the state's own spending data.">
+<meta property="og:title" content="Is Ohio's messaging on charter schools slanted?">
+<meta property="og:description" content="Nine claims about Ohio's charter schools, from both sides, tested against their sources and public data.">
+<meta property="og:image" content="https://robert-butts.github.io/ohio-charters/share.jpg">
+<meta property="og:type" content="article">
+
+<!--
+  ============================================================
+  OHIO CHARTER SCHOOLS DEEP DIVE (ohio-charters/index.html)
+  Lives at robert-butts.github.io/ohio-charters/
+  charts.js in this folder draws every chart. All of the chart
+  numbers are at the top of charts.js, each with its source.
+  The text on this page (scorecard, trail, cards) is written
+  here, so a change to a number may need a change in both.
+
+  To add a chart: copy a <figure class="oc-fig"> block, give its
+  <div class="oc-chart"> a data-chart name, and add a function
+  with that name to CH in charts.js.
+
+  Sources were checked on December 7, 2026. Two links describe
+  earlier work, and say so: the Dayton Daily News story (an
+  earlier Fordham study) and Fordham's 2020 reply to Dyer.
+  figures.csv in this folder holds every number on the page.
+  ============================================================
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+/* ===== Page styles for this deep dive only ===== */
+.oc-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:22px; font-family:var(--mono); font-size:.78rem; color:var(--muted); letter-spacing:.02em}
+.oc-meta b{color:var(--text); font-weight:500}
+
+/* the opening dot field */
+.oc-hero{position:relative; margin:34px 0 0; user-select:none}
+.oc-hero canvas{display:block; width:100%; height:clamp(320px, 40vw, 470px)}
+.oc-hlab{position:absolute; left:0; top:0; max-width:260px; font-family:var(--mono); font-size:.76rem; line-height:1.45; color:var(--muted);
+  opacity:0; transition:opacity .8s ease; pointer-events:none; will-change:transform}
+.oc-hlab b{display:block; font-family:var(--body); font-weight:600; font-size:1.08rem; color:var(--text); margin-bottom:2px}
+.oc-hlab b::before{content:""; display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:1px; background:var(--green)}
+.oc-hlab[data-lab="on"] b::before{background:var(--violet)}
+.lab-on .oc-hlab{opacity:1}
+.lab-stack .oc-hlab{position:static; display:block; max-width:none; margin-top:12px}
+.lab-stack canvas{height:clamp(260px, 72vw, 340px)}
+.oc-hero figcaption{font-size:.86rem; color:var(--muted); margin-top:14px; max-width:70ch}
+.oc-head .scroll-cue{margin-top:26px}
+
+/* section headings */
+.oc-sec{padding-top:clamp(56px, 7vw, 96px); padding-bottom:0}
+.oc-sec:last-of-type{padding-bottom:clamp(56px, 7vw, 96px)}
+.oc-h2{font-family:var(--display); font-weight:600; font-size:clamp(1.7rem, 2.8vw, 2.3rem); letter-spacing:-.015em; line-height:1.15; margin-bottom:12px; max-width:30ch}
+.oc-sub{color:var(--muted); max-width:66ch; margin-bottom:28px}
+.oc-sub a, .oc-note a, .oc-prose a{color:var(--text); text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--line-2)}
+.oc-sub a:hover, .oc-note a:hover, .oc-prose a:hover{text-decoration-color:var(--blue)}
+
+/* the short answer */
+.oc-answer{font-family:var(--display); font-weight:600; font-size:clamp(1.9rem, 3.6vw, 2.9rem); line-height:1.08; letter-spacing:-.025em; max-width:22ch; margin:6px 0 18px}
+.oc-answer em{font-style:normal; color:var(--amber)}
+.oc-prose{color:var(--muted); max-width:66ch}
+.oc-prose + .oc-prose{margin-top:14px}
+
+/* verdict chips */
+.v{display:inline-flex; align-items:center; gap:7px; padding:5px 12px 5px 10px; border-radius:999px; font-size:.8rem; font-weight:600; line-height:1.2; white-space:nowrap;
+  --vc:var(--muted); color:var(--vc); background:color-mix(in srgb, var(--vc) 13%, transparent); border:1px solid color-mix(in srgb, var(--vc) 32%, transparent)}
+.v::before{content:""; width:9px; height:9px; border-radius:50%; flex:none; background:var(--vc)}
+.v-holds{--vc:var(--green)}
+.v-limits{--vc:var(--teal)} .v-limits::before{background:linear-gradient(90deg, var(--vc) 50%, transparent 50%); box-shadow:inset 0 0 0 1.5px var(--vc)}
+.v-context{--vc:var(--amber)} .v-context::before{border-radius:2px; transform:rotate(45deg); width:8px; height:8px}
+.v-over{--vc:var(--red)} .v-over::before{border-radius:1px; width:9px; height:3px}
+.v-test{--vc:#9AA6B6} .v-test::before{background:none; box-shadow:inset 0 0 0 1.5px var(--vc)}
+
+/* the scorecard */
+.oc-score-top{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin:40px 0 16px}
+.oc-score-top h3{font-family:var(--display); font-weight:600; font-size:1.3rem}
+.oc-filter{display:flex; flex-wrap:wrap; gap:8px}
+.oc-filter button{font-family:var(--mono); font-size:.74rem; padding:7px 13px; border-radius:999px; border:1px solid var(--line-2); color:var(--muted); background:var(--panel); transition:border-color .18s ease, color .18s ease}
+.oc-filter button:hover{color:var(--text); border-color:var(--blue)}
+.oc-filter button[aria-pressed="true"]{color:#0E1116; background:var(--blue); border-color:var(--blue); font-weight:600}
+.oc-filter button span{opacity:.7; margin-left:4px}
+.oc-score{list-style:none; display:grid; gap:12px; counter-reset:claim}
+.oc-score li{display:grid; grid-template-columns:150px minmax(0, 1fr) 210px; gap:8px 26px; align-items:start; background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--radius); padding:20px 24px; counter-increment:claim; transition:border-color .2s ease}
+.oc-score li:hover{border-color:var(--line-2)}
+.oc-who{grid-row:1 / span 2; font-family:var(--mono); font-size:.74rem; color:var(--muted); line-height:1.5; padding-top:3px}
+.oc-who::before{content:counter(claim, decimal-leading-zero); display:block; color:var(--faint); margin-bottom:4px}
+.oc-claim{font-family:var(--display); font-weight:500; font-size:1.08rem; line-height:1.35; color:var(--text)}
+.oc-why{grid-column:2; color:var(--muted); font-size:.93rem; line-height:1.55}
+.oc-vbox{grid-column:3; grid-row:1 / span 2; display:flex; flex-direction:column; align-items:flex-start; gap:12px}
+.oc-go{font-family:var(--mono); font-size:.74rem; color:var(--text); display:inline-flex; gap:7px; align-items:center}
+.oc-go:hover{color:var(--blue)}
+.oc-go .arr{transition:transform .18s ease}
+.oc-go:hover .arr{transform:translateY(2px)}
+.oc-score[data-who="fordham"] li:not([data-who~="fordham"]),
+.oc-score[data-who="odew"] li:not([data-who~="odew"]),
+.oc-score[data-who="dyer"] li:not([data-who~="dyer"]){display:none}
+.oc-key{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+.oc-fair{margin-top:22px; color:var(--muted); max-width:70ch; font-size:.96rem}
+
+/* the caveat trail */
+.oc-trail{border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); overflow:hidden}
+.ot-row{display:grid; grid-template-columns:minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)); border-top:1px solid var(--line)}
+.ot-row:first-child{border-top:0}
+.ot-row > *{padding:15px 18px}
+.ot-q{font-size:.95rem; color:var(--text); line-height:1.45; display:flex; align-items:center}
+.ot-c{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:6px; border-left:1px solid var(--line)}
+.ot-head{background:rgba(255,255,255,.02)}
+.ot-head .ot-c{align-items:center}
+.ot-head b{font-family:var(--display); font-weight:600; font-size:1.02rem; color:var(--text)}
+.ot-head small{font-family:var(--mono); font-size:.7rem; color:var(--muted); line-height:1.4}
+.ot-head a{color:inherit; text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--line-2)}
+.ot-key{font-family:var(--mono); font-size:.72rem; color:var(--muted); display:flex; flex-direction:column; gap:6px; align-items:flex-start; justify-content:center}
+.ot-key span{display:inline-flex; align-items:center; gap:8px}
+.ot-key .mk{width:12px; height:12px; border-width:1.5px}
+.mk{display:inline-block; width:20px; height:20px; border-radius:50%; border:2px solid var(--green); flex:none}
+.mk.full{background:var(--green)}
+.mk.part{background:linear-gradient(90deg, var(--green) 50%, transparent 50%)}
+.mk.none{border-color:var(--red); border-style:dashed}
+.ot-n{font-size:.76rem; color:var(--muted); line-height:1.4; max-width:22ch}
+.ot-foot{background:rgba(255,255,255,.02)}
+.ot-foot .ot-q{font-family:var(--mono); font-size:.74rem; color:var(--muted)}
+.ot-tally{font-family:var(--display); font-weight:600; font-size:1.25rem; color:var(--text)}
+.ot-tally small{display:block; font-family:var(--mono); font-weight:400; font-size:.7rem; color:var(--muted)}
+.js-anim .oc-trail .ot-c .mk{transform:scale(0); transition:transform .5s cubic-bezier(.3,1.5,.5,1); transition-delay:calc(var(--c, 0) * .5s + var(--r, 0) * .06s)}
+.js-anim .oc-trail.on .ot-c .mk{transform:none}
+
+/* who is speaking */
+.oc-stakes{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px}
+.oc-stake{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px 24px 22px; display:flex; flex-direction:column; gap:14px}
+.oc-stake h3{font-family:var(--display); font-weight:600; font-size:1.3rem; line-height:1.2}
+.os-role{font-size:.88rem; color:var(--muted); margin-top:-8px}
+.os-stats{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px}
+.os-stats div{background:var(--panel-2); border-radius:10px; padding:10px 12px}
+.os-stats b{display:block; font-family:var(--body); font-weight:600; font-size:1.3rem; color:var(--text); line-height:1.2}
+.os-stats span{font-size:.76rem; color:var(--muted); line-height:1.35; display:block}
+.oc-stake ul{list-style:none; display:grid; gap:9px}
+.oc-stake li{position:relative; padding-left:16px; font-size:.92rem; color:var(--muted); line-height:1.5}
+.oc-stake li::before{content:""; position:absolute; left:0; top:.62em; width:6px; height:6px; border-radius:50%; background:var(--line-2)}
+.oc-stake li a{color:var(--text); text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--line-2)}
+.os-disc{margin-top:auto; padding-top:6px}
+
+/* chart cards */
+.oc-figs{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px}
+.oc-fig{margin:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px 20px; display:flex; flex-direction:column; min-width:0}
+.oc-fig.wide{grid-column:1 / -1}
+.oc-fig h3{font-family:var(--display); font-weight:600; font-size:clamp(1.12rem, 1.6vw, 1.3rem); line-height:1.25; letter-spacing:-.005em}
+.oc-desc{font-family:var(--mono); font-size:.72rem; color:var(--muted); line-height:1.5; margin-top:6px; letter-spacing:.01em}
+.oc-chart{margin-top:18px; min-height:60px}
+.oc-chart svg{display:block; overflow:visible}
+.oc-note{font-size:.9rem; color:var(--muted); line-height:1.55; margin-top:14px}
+.oc-note b{color:var(--text); font-weight:600}
+.oc-src{font-family:var(--mono); font-size:.7rem; color:var(--faint); margin-top:auto; padding-top:14px; line-height:1.6}
+.oc-src a{color:var(--muted); text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--line-2)}
+.oc-src a:hover{color:var(--blue)}
+.oc-legend{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:14px; font-size:.82rem; color:var(--muted)}
+.oc-legend span{display:inline-flex; align-items:center; gap:7px}
+.oc-legend i{width:11px; height:11px; border-radius:3px; display:inline-block}
+.oc-legend i.dt{border-radius:50%}
+.oc-flag{display:inline-block; font-family:var(--mono); font-size:.68rem; color:var(--amber); border:1px solid rgba(240,185,90,.35); border-radius:999px; padding:2px 9px; margin-left:8px; vertical-align:2px; white-space:nowrap}
+
+/* text inside the charts */
+.oc-chart text{font-family:var(--body); font-size:13px; fill:var(--text)}
+.oc-chart .mu{fill:var(--muted)}
+.oc-chart .tk{font-family:var(--mono); font-size:11px; fill:var(--muted)}
+.oc-chart .val{font-weight:600; font-size:13.5px}
+.oc-chart .val.sm{font-size:12px; font-weight:500}
+.oc-chart .big{font-family:var(--body); font-weight:600; font-size:30px}
+.oc-chart .hd{font-family:var(--display); font-weight:600; font-size:15px}
+.oc-chart .hd.sm{font-size:13.5px; fill:var(--muted)}
+.oc-chart .in{font-weight:600; font-size:12.5px; fill:#0E1116}
+.oc-chart .in.lt{fill:var(--text)}
+.oc-chart [data-tv]{cursor:default}
+.oc-chart [data-tv]:hover{filter:brightness(1.15)}
+
+/* chart motion: once, when the chart scrolls into view (none for reduced motion) */
+.js-anim .oc-chart .gr{transform:scaleX(0); transform-box:fill-box; transform-origin:left center; transition:transform .9s cubic-bezier(.2,.8,.2,1); transition-delay:calc(var(--i, 0) * 90ms)}
+.js-anim .oc-chart .gr.gl{transform-origin:right center}
+.js-anim .oc-chart.on .gr{transform:none}
+.js-anim .oc-chart .u{opacity:0; transition:opacity .45s ease; transition-delay:calc(var(--i, 0) * 1.4ms)}
+.js-anim .oc-chart.on .u{opacity:1}
+.js-anim .oc-chart .dot{opacity:0; transition:opacity .5s ease; transition-delay:calc(.3s + var(--i, 0) * 120ms)}
+.js-anim .oc-chart.on .dot{opacity:1}
+.js-anim .oc-chart .ln{stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.2,1) .25s}
+.js-anim .oc-chart.on .ln{stroke-dashoffset:0}
+
+/* the tooltip */
+.oc-tip{position:fixed; left:0; top:0; z-index:200; pointer-events:none; max-width:270px; padding:8px 12px; border-radius:10px; background:#0B0E13;
+  border:1px solid var(--line-2); box-shadow:0 12px 30px rgba(0,0,0,.45); font-size:.8rem; line-height:1.4; opacity:0; transition:opacity .12s ease}
+.oc-tip.on{opacity:1}
+.oc-tip b{display:block; font-weight:600; font-size:.95rem; color:var(--text)}
+.oc-tip span{color:var(--muted)}
+
+/* the numbers behind a chart */
+.oc-tv{margin-top:14px}
+.oc-tv summary{font-family:var(--mono); font-size:.72rem; color:var(--muted); cursor:pointer; display:inline-flex; gap:8px; align-items:center; list-style:none}
+.oc-tv summary::-webkit-details-marker{display:none}
+.oc-tv summary::before{content:"+"; display:inline-grid; place-items:center; width:16px; height:16px; border-radius:4px; border:1px solid var(--line-2); font-size:.7rem}
+.oc-tv[open] summary::before{content:"\2212"}
+.oc-tv summary:hover{color:var(--text)}
+.oc-tv-wrap{overflow-x:auto; margin-top:10px}
+.oc-tv table{width:100%; border-collapse:collapse; font-size:.84rem}
+.oc-tv th, .oc-tv td{text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+.oc-tv th{font-family:var(--mono); font-size:.68rem; font-weight:500; color:var(--muted); letter-spacing:.03em}
+.oc-tv td{color:var(--text); font-variant-numeric:tabular-nums}
+
+/* the strongest case for charters */
+.oc-case{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px}
+.oc-case > div{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; border-top:3px solid var(--green)}
+.oc-case h3{font-family:var(--display); font-weight:600; font-size:1.15rem; line-height:1.3; margin-bottom:8px}
+.oc-case p{color:var(--muted); font-size:.94rem; line-height:1.55}
+.oc-open{margin-top:18px; border:1px dashed var(--line-2); border-radius:var(--radius); padding:20px 24px}
+.oc-open h3{font-family:var(--display); font-weight:600; font-size:1.1rem; margin-bottom:10px}
+.oc-open ul{list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px 22px}
+.oc-open li{color:var(--text); font-size:.94rem; line-height:1.45}
+.oc-open p{color:var(--muted); font-size:.88rem; margin-top:14px}
+.oc-open p a{color:var(--text); text-decoration:underline; text-underline-offset:2px; text-decoration-color:var(--line-2)}
+
+/* what comes next */
+.oc-road{list-style:none; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; counter-reset:road}
+.oc-road li{position:relative; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px 18px; counter-increment:road; display:flex; flex-direction:column; gap:8px}
+.oc-road li::before{content:counter(road); font-family:var(--display); font-weight:600; font-size:1.6rem; color:var(--line-2); line-height:1}
+.oc-road h3{font-family:var(--display); font-weight:600; font-size:1.06rem; line-height:1.3}
+.oc-road p{color:var(--muted); font-size:.9rem; line-height:1.5}
+.oc-road .files{font-family:var(--mono); font-size:.7rem; color:var(--faint); line-height:1.55; margin-top:auto; padding-top:4px}
+.st{position:absolute; top:18px; right:18px; font-family:var(--mono); font-size:.66rem; letter-spacing:.06em; padding:3px 9px; border-radius:999px; border:1px solid var(--line-2); color:var(--muted)}
+.st.started{color:var(--blue); border-color:rgba(117,170,219,.4)}
+
+/* how I tested the claims */
+.oc-method{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); gap:22px; align-items:start}
+.oc-method > div{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px 26px}
+.oc-method h3{font-family:var(--display); font-weight:600; font-size:1.2rem; margin-bottom:10px}
+.oc-method p{color:var(--muted); font-size:.95rem; line-height:1.6}
+.oc-method p + p{margin-top:12px}
+.oc-method ol{margin:4px 0 0 1.2em; color:var(--muted); font-size:.95rem; line-height:1.6; display:grid; gap:4px}
+.oc-defs{display:grid; gap:10px; margin-top:18px}
+.oc-defs div{display:grid; grid-template-columns:190px minmax(0, 1fr); gap:14px; align-items:center}
+.oc-defs dd{color:var(--muted); font-size:.9rem; line-height:1.45}
+.oc-notes{margin-top:18px; display:grid; gap:8px}
+.oc-notes li{color:var(--muted); font-size:.9rem; line-height:1.5; margin-left:1.1em}
+.oc-dl{display:inline-flex; align-items:center; gap:9px; margin-top:18px; font-family:var(--mono); font-size:.78rem; color:var(--text); padding:10px 16px; border-radius:999px; border:1px solid var(--line-2); background:var(--panel-2); transition:border-color .18s ease, color .18s ease}
+.oc-dl:hover{border-color:var(--green); color:var(--green)}
+
+/* sources */
+.oc-srcs{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px 34px}
+.oc-srcs h3{font-family:var(--display); font-weight:600; font-size:1.12rem; margin-bottom:10px}
+.oc-srcs ul{list-style:none; display:grid; gap:2px}
+.oc-srcs li a{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:2px 14px; padding:12px 14px; margin:0 -14px; border-radius:11px; transition:background .18s ease}
+.oc-srcs li a:hover, .oc-srcs li a:focus-visible{background:var(--panel)}
+.oc-srcs .tt{color:var(--text); font-weight:500; line-height:1.4}
+.oc-srcs .mt{grid-column:1; font-family:var(--mono); font-size:.7rem; color:var(--muted); line-height:1.5}
+.oc-srcs .nt{grid-column:1; font-size:.86rem; color:var(--muted); line-height:1.45}
+.oc-srcs .ar{grid-column:2; grid-row:1 / span 3; align-self:center; font-family:var(--mono); color:var(--faint); transition:color .18s ease, transform .18s ease}
+.oc-srcs li a:hover .ar{color:var(--blue); transform:translate(2px, -2px)}
+
+@media (max-width:980px){
+  .oc-stakes{grid-template-columns:1fr}
+  .oc-road{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  .oc-open ul{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .oc-score li{grid-template-columns:minmax(0, 1fr); gap:10px}
+  .oc-who, .oc-why, .oc-vbox{grid-column:1; grid-row:auto}
+  .oc-vbox{flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between}
+  .oc-who::before{display:inline; margin:0 10px 0 0}
+  .oc-figs, .oc-case, .oc-method, .oc-srcs{grid-template-columns:minmax(0, 1fr)}
+  .oc-fig.wide{grid-column:auto}
+}
+@media (max-width:700px){
+  .ot-row{grid-template-columns:repeat(3, minmax(0, 1fr))}
+  .ot-row > .ot-q, .ot-row > .ot-key{grid-column:1 / -1; padding-bottom:4px}
+  .ot-c{border-left:0; padding-top:6px}
+  .ot-head .ot-key{display:none}
+  .ot-row > *{padding:12px 12px}
+  .ot-n{font-size:.72rem}
+  .oc-road{grid-template-columns:minmax(0, 1fr)}
+  .oc-defs div{grid-template-columns:minmax(0, 1fr); gap:6px}
+  .oc-fig{padding:20px 18px 18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .oc-hlab, .oc-go .arr, .oc-srcs .ar{transition:none}
+}
+</style>
+<noscript><style>
+  .oc-hero canvas{display:none}
+  .oc-hlab{position:static; opacity:1; max-width:none; margin-bottom:14px}
+  .js-anim .oc-trail .ot-c .mk{transform:none}
+</style></noscript>
+</head>
+
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ===== NAV (keep identical on every page) ===== -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="../index.html" aria-label="Home">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Robert Butts
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a class="section-link" href="../work.html">Work</a>
+      <a class="section-link active" href="../deep-dives.html" aria-current="page">Deep dives</a>
+      <a class="section-link" href="../gallery.html">Chart Gallery</a>
+      <a class="section-link" href="../practice.html">Practice</a>
+      <a class="section-link" href="../about.html">About</a>
+      <a class="nav-cta" href="../contact.html">Get in touch</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu" aria-label="Menu">
+  <a href="../index.html">Home</a>
+  <a href="../work.html">Work</a>
+  <a href="../deep-dives.html">Deep dives</a>
+  <a href="../gallery.html">Chart Gallery</a>
+  <a href="../practice.html">Practice</a>
+  <a href="../about.html">About</a>
+  <a href="../contact.html">Get in touch</a>
+</div>
+
+<main id="main">
+
+<!-- ===== PAGE HEADER AND THE OPENING DOT FIELD ===== -->
+<div class="page-head oc-head">
+  <div class="wrap">
+    <h1 class="ph-b">Is Ohio's messaging on charter schools slanted?</h1>
+    <div class="oc-meta ph-c">
+      <span><b>Data</b> Ohio School Report Cards, FY13 to FY26</span>
+      <span><b>Sources</b> 16 public documents, linked below</span>
+      <span><b>Updated</b> December 2026</span>
+    </div>
+    <figure class="oc-hero ph-d" id="ocHero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="oc-hlab" data-lab="bm"><b>86,000 students</b>in brick-and-mortar charter schools</div>
+      <div class="oc-hlab" data-lab="on"><b>36,000 students</b>in online schools, left out of the study behind the headline</div>
+      <figcaption>Each dot stands for 250 of the 122,000 students in Ohio's community schools, the state's legal name for charter schools, in FY26.</figcaption>
+    </figure>
+    <a class="scroll-cue ph-d" href="#answer"><span class="sc-line" aria-hidden="true"></span>Scroll to the scorecard</a>
+  </div>
+</div>
+
+<!-- ===== THE SHORT ANSWER AND THE SCORECARD ===== -->
+<section class="oc-sec" id="answer">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">The short answer</h2>
+    <p class="oc-answer reveal">Slanted by what it leaves out, <em>not by false facts.</em></p>
+    <p class="oc-prose reveal">In November, Ohio's education department told charter schools that research keeps proving their value. The finding it passed along is real. But the newsletter left out who published it, every caveat that came with it, and about 30% of charter students.</p>
+    <p class="oc-prose reveal">Critics on the public school side use some of the same habits, so I tested their claims the same way. Here are nine claims from both sides.</p>
+
+    <div class="oc-score-top reveal">
+      <h3>Nine claims, tested</h3>
+      <div class="oc-filter" role="group" aria-label="Show claims from">
+        <button type="button" data-who="all" aria-pressed="true">Everyone<span>9</span></button>
+        <button type="button" data-who="fordham" aria-pressed="false">Fordham<span>4</span></button>
+        <button type="button" data-who="odew" aria-pressed="false">ODEW<span>3</span></button>
+        <button type="button" data-who="dyer" aria-pressed="false">Dyer<span>3</span></button>
+      </div>
+    </div>
+
+    <ol class="oc-score" data-who="all">
+      <li data-who="fordham odew">
+        <span class="oc-who">Fordham Institute, repeated by ODEW</span>
+        <p class="oc-claim">Students in brick-and-mortar charter schools gain 25 to 35 extra days of learning a year compared with similar district students.</p>
+        <p class="oc-why">The comparison is fair, but it measures test growth in grades 4 to 8 only. In 2024-25, 26% of the charters studied still trailed nearby district schools in English, and 40% in math.</p>
+        <div class="oc-vbox"><span class="v v-limits">Holds up, with limits</span><a class="oc-go" href="#study">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="fordham">
+        <span class="oc-who">Fordham Institute</span>
+        <p class="oc-claim">Funding and accountability reforms "helped fix" Ohio's charter schools. (The title of its October commentary.)</p>
+        <p class="oc-why">The study set aside 89 of 340 charters, including the online schools that enroll about 30% of charter students. The schools it measured improved. The whole sector was not measured.</p>
+        <div class="oc-vbox"><span class="v v-over">Overstated</span><a class="oc-go" href="#left-out">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="fordham">
+        <span class="oc-who">Fordham Institute</span>
+        <p class="oc-claim">Sponsors fell from 66 in 2013 to 18 today, and just over 100 charters closed from 2016 to 2022.</p>
+        <p class="oc-why">My spending files count 107 closures from FY16 to FY22. I have not checked the sponsor counts myself.</p>
+        <div class="oc-vbox"><span class="v v-holds">Holds up</span><a class="oc-go" href="#closures">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="fordham">
+        <span class="oc-who">Fordham Institute</span>
+        <p class="oc-claim">The support fund narrowed the funding gap for high-performing charters from about 30% to 10%.</p>
+        <p class="oc-why">That gap covers only the charters that qualified for the fund. In my FY26 data, community schools as a whole spend 17% less per pupil than districts, and online schools spend 40% less.</p>
+        <div class="oc-vbox"><span class="v v-context">Missing context</span><a class="oc-go" href="#money">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="odew">
+        <span class="oc-who">Ohio Department of Education and Workforce</span>
+        <p class="oc-claim">"Research continues to demonstrate" the benefits of Ohio's community schools.</p>
+        <p class="oc-why">It points to one report, credits it to Ohio State, and does not name the advocacy group that published it or any of the report's caveats.</p>
+        <div class="oc-vbox"><span class="v v-over">Overstated</span><a class="oc-go" href="#trail">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="odew">
+        <span class="oc-who">Ohio Department of Education and Workforce</span>
+        <p class="oc-claim">Many community schools perform better than comparable district schools.</p>
+        <p class="oc-why">The newsletter gives no figures for this. I plan to compare each charter with district buildings that have similar poverty rates.</p>
+        <div class="oc-vbox"><span class="v v-test">Not yet tested</span><a class="oc-go" href="#next">See the plan <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="dyer">
+        <span class="oc-who">Stephen Dyer</span>
+        <p class="oc-claim">Charter schools received two of every three failing grades on the latest state report card.</p>
+        <p class="oc-why">Report card grades follow poverty closely, and this count does not adjust for it. Studies that compare similar students show a more mixed picture.</p>
+        <div class="oc-vbox"><span class="v v-context">Missing context</span><a class="oc-go" href="#research">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="dyer">
+        <span class="oc-who">Stephen Dyer</span>
+        <p class="oc-claim">Charter students are about 7% of Ohio's students but receive 12% of the state's funding for schools.</p>
+        <p class="oc-why">Districts also collect local property taxes. Counting all operating spending, community schools had 6.30% of the money for 7.55% of the students.</p>
+        <div class="oc-vbox"><span class="v v-context">Missing context</span><a class="oc-go" href="#money">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+      <li data-who="dyer">
+        <span class="oc-who">Stephen Dyer</span>
+        <p class="oc-claim">Charter schools spend almost twice the share of their money on administration that districts do.</p>
+        <p class="oc-why">My data shows 27.9% for community schools and about 13% for districts. Fees paid to management companies count as administration, which raises the charter figure.</p>
+        <div class="oc-vbox"><span class="v v-limits">Holds up, with limits</span><a class="oc-go" href="#money">See the evidence <span class="arr" aria-hidden="true">&darr;</span></a></div>
+      </li>
+    </ol>
+    <div class="oc-key" aria-label="Verdicts, from strongest to weakest">
+      <span class="v v-holds">Holds up</span><span class="v v-limits">Holds up, with limits</span><span class="v v-context">Missing context</span><span class="v v-over">Overstated</span><span class="v v-test">Not yet tested</span>
+    </div>
+    <p class="oc-fair reveal">Fordham's own report is careful. It names its ties, compares students who are alike, and reports its weak spots. The problems grow as the finding travels.</p>
+  </div>
+</section>
+
+<!-- ===== HOW ONE REPORT BECAME "RESEARCH" ===== -->
+<section class="oc-sec" id="trail">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">How one report became "research"</h2>
+    <p class="oc-sub reveal">In four weeks, the finding moved from a Fordham report to a Fordham commentary to the state's newsletter. Here is what a reader would learn at each step.</p>
+
+    <div class="oc-trail reveal" role="table" aria-label="Which caveats each document includes">
+      <div class="ot-row ot-head" role="row">
+        <div class="ot-key" role="columnheader">
+          <span><i class="mk full"></i>Included</span>
+          <span><i class="mk part"></i>In part</span>
+          <span><i class="mk none"></i>Left out</span>
+        </div>
+        <div class="ot-c" role="columnheader"><b>The report</b><small><a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Fordham, Oct 13</a></small></div>
+        <div class="ot-c" role="columnheader"><b>The commentary</b><small><a href="https://fordhaminstitute.org/national/commentary/how-funding-and-accountability-reforms-helped-fix-charter-schools-ohio" target="_blank" rel="noopener">Fordham, Oct 15</a></small></div>
+        <div class="ot-c" role="columnheader"><b>The newsletter</b><small><a href="https://content.govdelivery.com/accounts/OHED/bulletins/4324b43" target="_blank" rel="noopener">ODEW, Nov 10</a></small></div>
+      </div>
+
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Names Fordham as the publisher</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:0" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:1; --r:0" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk part" style="--c:2; --r:0" role="img" aria-label="In part"></span><span class="ot-n">Only inside the report link's web address</span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Says the author is a Fordham research fellow</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:1" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:1; --r:1" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:1" role="img" aria-label="Left out"></span><span class="ot-n">Credits him to Ohio State only</span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Says Fordham's sister foundation sponsors charter schools</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:2" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:1; --r:2" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:2" role="img" aria-label="Left out"></span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Says Fordham pushed for the reforms it credits</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:3" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:1; --r:3" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:3" role="img" aria-label="Left out"></span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Says online and dropout recovery schools were left out</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:4" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk part" style="--c:1; --r:4" role="img" aria-label="In part"></span><span class="ot-n">Says brick-and-mortar, not who was left out</span></div>
+        <div class="ot-c" role="cell"><span class="mk part" style="--c:2; --r:4" role="img" aria-label="In part"></span><span class="ot-n">Says brick-and-mortar, not who was left out</span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Gives the share of charters that still trail district schools</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:5" role="img" aria-label="Included"></span><span class="ot-n">26% in English, 40% in math</span></div>
+        <div class="ot-c" role="cell"><span class="mk part" style="--c:1; --r:5" role="img" aria-label="In part"></span><span class="ot-n">Says quality still varies, with no numbers</span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:5" role="img" aria-label="Left out"></span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Reports the third grade reading gap (45% vs. 61%)</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:6" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:1; --r:6" role="img" aria-label="Included"></span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:6" role="img" aria-label="Left out"></span></div>
+      </div>
+      <div class="ot-row" role="row">
+        <div class="ot-q" role="rowheader">Treats the funding results as estimates, not proof</div>
+        <div class="ot-c" role="cell"><span class="mk full" style="--c:0; --r:7" role="img" aria-label="Included"></span><span class="ot-n">Calls them rough estimates</span></div>
+        <div class="ot-c" role="cell"><span class="mk part" style="--c:1; --r:7" role="img" aria-label="In part"></span><span class="ot-n">Cautious in one place, calls it firm evidence in another</span></div>
+        <div class="ot-c" role="cell"><span class="mk none" style="--c:2; --r:7" role="img" aria-label="Left out"></span></div>
+      </div>
+
+      <div class="ot-row ot-foot" role="row">
+        <div class="ot-q" role="rowheader">Of these 8 things a reader should know</div>
+        <div class="ot-c" role="cell"><span class="ot-tally">8 of 8</span></div>
+        <div class="ot-c" role="cell"><span class="ot-tally">5 of 8<small>3 more in part</small></span></div>
+        <div class="ot-c" role="cell"><span class="ot-tally">0 of 8<small>2 in part</small></span></div>
+      </div>
+    </div>
+    <p class="oc-note reveal">In fairness, the newsletter is written for people who run charter schools, and the same issue links to the state's list of schools at risk of closure.</p>
+  </div>
+</section>
+
+<!-- ===== WHO IS SPEAKING ===== -->
+<section class="oc-sec" id="stakes">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">Who is speaking</h2>
+    <p class="oc-sub reveal">Everyone in this debate has a stake. The question is whether readers are told about it.</p>
+    <div class="oc-stakes">
+      <article class="oc-stake reveal">
+        <h3>Thomas B. Fordham Institute</h3>
+        <p class="os-role">Education think tank in Ohio and Washington, D.C.</p>
+        <div class="os-stats">
+          <div><b>9</b><span>charter schools sponsored by its sister foundation</span></div>
+          <div><b>6,700</b><span>students in those schools, in 17 buildings</span></div>
+          <div><b>Up to 3%</b><span>of a school's state operating money can go to its sponsor</span></div>
+          <div><b>2</b><span>reforms it pushed for, now credited in its report</span></div>
+        </div>
+        <ul>
+          <li>The report grades the 2015 sponsor law (HB 2) and the support fund, which Fordham urged.</li>
+          <li>The author, Stephane Lavertu, is an Ohio State professor and a Fordham senior research fellow.</li>
+          <li>Its funder list includes the Walton Family Foundation and the American Federation for Children. The list is not dated.</li>
+          <li>The report page does not say whether outside experts reviewed it.</li>
+          <li>The concern is not new. In 2006, <a href="https://edweek.org/policy-politics/fordhams-connections-to-school-that-it-sponsors-spark-concerns/2006/12" target="_blank" rel="noopener">Education Week</a> reported worries about Fordham's ties to a school it sponsored.</li>
+        </ul>
+        <div class="os-disc"><span class="v v-holds">Disclosed in the report and commentary</span></div>
+      </article>
+      <article class="oc-stake reveal d1">
+        <h3>Ohio Department of Education and Workforce</h3>
+        <p class="os-role">The state agency that oversees Ohio's schools</p>
+        <div class="os-stats">
+          <div><b>$100M</b><span>five-year initiative to expand community schools</span></div>
+          <div><b>$20.7M</b><span>awarded in September 2026, one of three planned rounds</span></div>
+        </div>
+        <ul>
+          <li>Sponsors charter schools itself, through its Office of School Sponsorship.</li>
+          <li>Is handing out grants to grow high-performing community schools.</li>
+          <li>Writes this newsletter for the charter sector.</li>
+        </ul>
+        <div class="os-disc"><span class="v v-context">Not mentioned in the newsletter</span></div>
+      </article>
+      <article class="oc-stake reveal d2">
+        <h3>Stephen Dyer</h3>
+        <p class="os-role">Writer and analyst, and a frequent critic of Ohio's charter schools</p>
+        <ul>
+          <li>A former Democratic state representative.</li>
+          <li>An analyst with Innovation Ohio.</li>
+          <li>Writes the 10th Period newsletter.</li>
+          <li>His November post, republished on Diane Ravitch's blog, describes him only as someone who has followed charter schools for years.</li>
+        </ul>
+        <div class="os-disc"><span class="v v-context">Not mentioned in the November post</span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHAT THE STUDY FOUND ===== -->
+<section class="oc-sec" id="study">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">What the study actually found</h2>
+    <p class="oc-sub reveal">Lavertu compares charter students with similar students who live in the same district. That is the right test, and it found real progress. It also found weak spots that the headline skipped.</p>
+    <div class="oc-figs">
+      <figure class="oc-fig reveal">
+        <h3>Charter students moved from behind to ahead</h3>
+        <p class="oc-desc">Yearly test growth of brick-and-mortar charter students, grades 4 to 8, compared with similar district students (standard deviations)</p>
+        <div class="oc-chart" data-chart="growth"></div>
+        <p class="oc-note">Fordham translates the 2024-25 result into about <b>25 to 35 extra days of learning a year</b>.</p>
+        <p class="oc-src">Source: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Lavertu, Fordham Institute, 2026</a></p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>Many charters still trail nearby district schools</h3>
+        <p class="oc-desc">Share of the charters studied with lower growth than nearby district schools, 2024-25</p>
+        <div class="oc-chart" data-chart="lower"></div>
+        <p class="oc-note">In all, <b>40% of charters</b> had lower growth in at least one subject.</p>
+        <p class="oc-src">Source: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Lavertu, Fordham Institute, 2026</a></p>
+      </figure>
+      <figure class="oc-fig reveal">
+        <h3>Fewer charter third graders read at grade level</h3>
+        <p class="oc-desc">Third graders reading at grade level, 2024-25</p>
+        <div class="oc-chart" data-chart="third"></div>
+        <p class="oc-note">This compares all students, not similar ones, so it mixes school quality with who attends each school.</p>
+        <p class="oc-src">Source: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Lavertu, Fordham Institute, 2026</a></p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>The sponsor shake-up was real</h3>
+        <p class="oc-desc">Active charter school sponsors (one square per sponsor)</p>
+        <div class="oc-chart" data-chart="sponsors"></div>
+        <p class="oc-note">Just over 100 of nearly 400 charters closed from 2016 to 2022, mostly through sponsor action.</p>
+        <p class="oc-src">Sources: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Fordham report</a> and <a href="https://fordhaminstitute.org/national/commentary/how-funding-and-accountability-reforms-helped-fix-charter-schools-ohio" target="_blank" rel="noopener">commentary</a>, 2026</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHO THE STUDY LEFT OUT ===== -->
+<section class="oc-sec" id="left-out">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">Who the study left out</h2>
+    <p class="oc-sub reveal">The study measured 251 brick-and-mortar charters. It set aside online schools and dropout recovery schools, which serve very different students. That is a reasonable choice for a study. Calling the whole sector fixed is not.</p>
+    <div class="oc-figs">
+      <figure class="oc-fig wide reveal">
+        <h3>Online schools are 2% of charters but about 30% of charter students</h3>
+        <p class="oc-desc">Charter schools in Fordham's starting count, and community school students in FY26</p>
+        <div class="oc-chart" data-chart="leftout"></div>
+        <p class="oc-note">The two sides use different years: the school count is Fordham's for 2024-25, and enrollment is from my FY26 files. The growth results also cover grades 4 to 8 only. In CREDO's 2019 study, online schools enrolled 31% of Ohio charter students, so the share has held steady.</p>
+        <p class="oc-src">Sources: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Fordham report, 2026</a>; my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a>, FY26</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INDEPENDENT RESEARCH ===== -->
+<section class="oc-sec" id="research">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">What independent research says</h2>
+    <p class="oc-sub reveal">Stanford's CREDO center has studied Ohio's charters twice. Its results fit Fordham's finding about brick-and-mortar schools, and they cut against the idea that the whole sector is fixed. Both CREDO studies end in 2016-17, before Fordham's latest years.</p>
+    <div class="oc-figs">
+      <figure class="oc-fig wide reveal">
+        <h3>Online schools pulled the whole sector down</h3>
+        <p class="oc-desc">Days of learning a year, compared with similar students in district schools</p>
+        <div class="oc-chart" data-chart="credo"></div>
+        <p class="oc-note">This is why raw report card grades, like the two-thirds figure, are a weak test: they compare schools that serve very different students. In fairness to Fordham, it supported CREDO's 2014 study, which reported bad news for charters.</p>
+        <p class="oc-src">Sources: <a href="https://swap.stanford.edu/was/20160311035101mp_/http:/credo.stanford.edu/pdfs/OHPressReleaseFinal.pdf" target="_blank" rel="noopener">CREDO, 2014 (archived press release)</a>; <a href="https://credo.stanford.edu/wp-content/uploads/2021/08/oh_state_report_2019.pdf" target="_blank" rel="noopener">CREDO, 2019 full report</a></p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOLLOW THE MONEY ===== -->
+<section class="oc-sec" id="money">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">Follow the money</h2>
+    <p class="oc-sub reveal">These charts come from my own analysis of Ohio's school spending files. They test one money claim from Fordham and two from Dyer.</p>
+    <div class="oc-figs">
+      <figure class="oc-fig reveal">
+        <h3>Charters spend less per pupil, and online schools much less</h3>
+        <p class="oc-desc">Spending per pupil, FY26</p>
+        <div class="oc-chart" data-chart="spend"></div>
+        <p class="oc-src">Source: my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's per-pupil spending files</a>, FY26</p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>Which money you count flips the story</h3>
+        <p class="oc-desc">Community schools' share of the money compared with their share of students</p>
+        <div class="oc-chart" data-chart="share"></div>
+        <p class="oc-note">Dyer counts state funding only. Districts also raise local property taxes, which charter schools cannot. Counting all operating spending reverses the gap.</p>
+        <p class="oc-src">Sources: <a href="https://dianeravitch.net/2026/11/13/stephen-dyer-the-failure-of-charter-schools-in-ohio/" target="_blank" rel="noopener">Dyer, 2026</a>; my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a>, FY26</p>
+      </figure>
+      <figure class="oc-fig reveal">
+        <h3>The funding gap depends on the comparison</h3>
+        <p class="oc-desc">How much less per pupil than traditional districts</p>
+        <div class="oc-chart" data-chart="gap"></div>
+        <p class="oc-note">Fordham's figures cover only the high-performing charters that qualified for the support fund, and they describe funding. Mine cover whole sectors and describe spending. Both can be true at once.</p>
+        <p class="oc-src">Sources: <a href="https://fordhaminstitute.org/national/commentary/how-funding-and-accountability-reforms-helped-fix-charter-schools-ohio" target="_blank" rel="noopener">Fordham commentary, 2026</a>; my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's per-pupil spending files</a>, FY26</p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>More for administration, less for instruction</h3>
+        <p class="oc-desc">Share of community school spending, FY13 and FY26</p>
+        <div class="oc-chart" data-chart="mix"></div>
+        <p class="oc-note">Fees paid to management companies count as administration, so part of this rise may come from how the money is labeled. Dyer's claim that charters spend almost twice the district share holds up on these numbers, with that limit. Yearly figures are coming in a later update.</p>
+        <p class="oc-src">Source: my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a>, FY13 and FY26</p>
+      </figure>
+      <figure class="oc-fig reveal">
+        <h3>One in three charters qualified for the support fund</h3>
+        <p class="oc-desc">Charters that qualified for the Quality Community School Support Fund (about $1,000 to $3,000 per pupil), 2025-26</p>
+        <div class="oc-chart" data-chart="fund"></div>
+        <p class="oc-src">Source: <a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener">Fordham report, 2026</a></p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>Dyer says some fund money went to the lowest-performing charters <span class="oc-flag">Not yet checked</span></h3>
+        <p class="oc-desc">Support fund dollars since 2019-20, as Dyer reports them</p>
+        <div class="oc-chart" data-chart="dyerfund"></div>
+        <p class="oc-note">His headline says one in three charters on the state's lowest-performing list received the money, but his post does not show how he counted. Testing this is on my list.</p>
+        <p class="oc-src">Source: <a href="https://10thperiod.substack.com/p/1-out-of-every-3-lowest-performing" target="_blank" rel="noopener">Dyer, 10th Period, 2026</a></p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLOSURES AND TURNOVER ===== -->
+<section class="oc-sec" id="closures">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">Closures and turnover</h2>
+    <p class="oc-sub reveal">Closing weak schools is accountability at work, which is Fordham's point. It is also a disruption for every student who has to find a new school. Both are true.</p>
+    <div class="oc-figs">
+      <figure class="oc-fig wide reveal">
+        <h3>At least 188 of 534 community schools closed</h3>
+        <p class="oc-desc">Every community school in the spending files from 2012-13 to 2024-25 (one square per school)</p>
+        <div class="oc-chart" data-chart="closures"></div>
+        <p class="oc-note">The spending files miss some closures, so this count is a minimum. From FY16 to FY22, I count <b>107 closures</b>, which matches Fordham's figure of just over 100.</p>
+        <p class="oc-src">Source: my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a>, FY13 to FY26</p>
+      </figure>
+      <figure class="oc-fig reveal">
+        <h3>About one in three new schools closed within ten years</h3>
+        <p class="oc-desc">Schools that opened in 2013-14 or later still open, by years since opening</p>
+        <div class="oc-chart" data-chart="survival"></div>
+        <p class="oc-note">Only these three points are measured so far, so the lines between them are straight. Yearly figures are coming in a later update.</p>
+        <p class="oc-src">Source: my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a></p>
+      </figure>
+      <figure class="oc-fig reveal d1">
+        <h3>About 43,000 students were in a school's final year</h3>
+        <p class="oc-desc">Students enrolled at a community school during the year it closed, 2012-13 to 2024-25</p>
+        <div class="oc-chart" data-chart="finalyear"></div>
+        <p class="oc-note">ECOT, an online school and once Ohio's largest charter, closed in the middle of the 2017-18 school year.</p>
+        <p class="oc-src">Source: my analysis of <a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener">Ohio's spending files</a></p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== THE STRONGEST CASE FOR CHARTERS ===== -->
+<section class="oc-sec" id="case">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">The strongest case for charters</h2>
+    <p class="oc-sub reveal">I lean toward public schools, so I owe the other side its best arguments, stated fairly.</p>
+    <div class="oc-case">
+      <div class="reveal">
+        <h3>Comparing similar students is the right test.</h3>
+        <p>Fordham's study matches charter students with similar students in the same district. That is a better test than raw report card grades, which mostly show who attends a school.</p>
+      </div>
+      <div class="reveal d1">
+        <h3>Families choose these schools.</h3>
+        <p>Every charter student is there because a family picked the school. That choice deserves respect, even when test scores are only part of the reason.</p>
+      </div>
+      <div class="reveal">
+        <h3>Closing weak schools is accountability working.</h3>
+        <p>In 2024-25, 7% of below-average charters closed and none of the above-average ones did, according to Fordham's report. That year, the closures fell on the weaker schools.</p>
+      </div>
+      <div class="reveal d1">
+        <h3>Some students gain a great deal.</h3>
+        <p>CREDO found that Black students in poverty gained 47 extra days of learning in reading compared with similar Black students in district schools.</p>
+      </div>
+    </div>
+    <div class="oc-open reveal">
+      <h3>Still open on both sides</h3>
+      <ul>
+        <li>Which families choose charter schools, and why?</li>
+        <li>Which students leave them, and where do they go?</li>
+        <li>Do test scores capture what matters most to families?</li>
+      </ul>
+      <p>Local school leaders raised similar questions about an earlier Fordham study in the <a href="https://daytondailynews.com/local/study-ohio-charter-schools-had-higher-student-growth-critics-call-data-limited/34JAAQHVK5ARBFYAFVQBTNBJDY" target="_blank" rel="noopener">Dayton Daily News</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHAT COMES NEXT ===== -->
+<section class="oc-sec" id="next">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">What comes next</h2>
+    <p class="oc-sub reveal">Six analyses I plan to add, each built from files on Ohio's report card download site.</p>
+    <ol class="oc-road">
+      <li class="reveal"><span class="st">Planned</span>
+        <h3>Put back the students the study left out</h3>
+        <p>Show growth results that include online and dropout recovery schools.</p>
+        <span class="files">Community School Value Added Data · Dropout Recovery Schools Ratings</span></li>
+      <li class="reveal d1"><span class="st">Planned</span>
+        <h3>Test the claim about comparable district schools</h3>
+        <p>Compare each charter with district buildings in the same district that have similar poverty rates.</p>
+        <span class="files">Building Value Added Data · Building Details</span></li>
+      <li class="reveal d2"><span class="st">Planned</span>
+        <h3>Follow the support fund money</h3>
+        <p>Check which fund recipients were on the state's lowest-performing list, and test Dyer's figures.</p>
+        <span class="files">Community School Ratings · Community School Overview</span></li>
+      <li class="reveal"><span class="st started">Started</span>
+        <h3>Count the cost of closures and turnover</h3>
+        <p>Follow closures year by year, and what happened to growth in a school's final years.</p>
+        <span class="files">District and School Contact Information · Community School Value Added Data (closure sheet)</span></li>
+      <li class="reveal d1"><span class="st started">Started</span>
+        <h3>Show where the money goes, year by year</h3>
+        <p>Fill in administration and instruction spending for every year from FY13 to FY26.</p>
+        <span class="files">Expenditure Rankings · Yearly spending files, FY13 to FY26</span></li>
+      <li class="reveal d2"><span class="st started">Started</span>
+        <h3>Explain the funding gap claim</h3>
+        <p>Match Fordham's comparison group as closely as the public data allows.</p>
+        <span class="files">Per-pupil spending files · District School Choice Options Data</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== HOW I TESTED THE CLAIMS ===== -->
+<section class="oc-sec" id="methods">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">How I tested the claims</h2>
+    <div class="oc-method">
+      <div class="reveal">
+        <h3>My viewpoint</h3>
+        <p>I lean toward public schools, and I want to champion them. That is why I chose to test claims instead of only answering them. I hold both sides to the same standard, and I report findings that favor charter schools too.</p>
+        <p>I plan to ask someone who disagrees with me to review this page, and I will note any changes it leads to. If you see a mistake, please <a href="../contact.html" style="color:var(--text); text-decoration:underline; text-underline-offset:2px">tell me</a>.</p>
+        <a class="oc-dl" href="figures.csv" download>Download every figure on this page (CSV) <span aria-hidden="true">&darr;</span></a>
+      </div>
+      <div class="reveal d1">
+        <h3>The method</h3>
+        <ol>
+          <li>Find the original source for each claim.</li>
+          <li>Check each number against that source.</li>
+          <li>Check it against public data where I can.</li>
+          <li>Give it one of five verdicts.</li>
+        </ol>
+        <dl class="oc-defs">
+          <div><dt><span class="v v-holds">Holds up</span></dt><dd>The source and the data back it.</dd></div>
+          <div><dt><span class="v v-limits">Holds up, with limits</span></dt><dd>True for what was measured, but the claim reaches further.</dd></div>
+          <div><dt><span class="v v-context">Missing context</span></dt><dd>The number is right, but it leaves out something that changes its meaning.</dd></div>
+          <div><dt><span class="v v-over">Overstated</span></dt><dd>The claim goes beyond what the evidence shows.</dd></div>
+          <div><dt><span class="v v-test">Not yet tested</span></dt><dd>There are no figures to check yet.</dd></div>
+        </dl>
+        <ul class="oc-notes">
+          <li>"Community school" is Ohio's legal name for a charter school. This page uses both.</li>
+          <li>Spending figures come from my analysis of Ohio's yearly spending files, FY13 to FY26. Fees paid to management companies count as administration.</li>
+          <li>Closure counts are a minimum, because the spending files miss some closures.</li>
+          <li>Sources cover different years, and each chart says which.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SOURCES ===== -->
+<section class="oc-sec" id="sources">
+  <div class="wrap">
+    <h2 class="oc-h2 reveal">Sources</h2>
+    <p class="oc-sub reveal">Every chart lists its source under it. Here is everything in one place, so you can check my work.</p>
+    <div class="oc-srcs">
+      <div class="reveal">
+        <h3>The claims</h3>
+        <ul>
+          <li><a href="https://content.govdelivery.com/accounts/OHED/bulletins/4324b43" target="_blank" rel="noopener"><span class="tt">November Newsletter: Community Schools</span><span class="mt">Ohio Department of Education and Workforce · Nov 10, 2026</span><span class="nt">The newsletter that started this deep dive.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://fordhaminstitute.org/national/commentary/how-funding-and-accountability-reforms-helped-fix-charter-schools-ohio" target="_blank" rel="noopener"><span class="tt">How funding and accountability reforms helped fix charter schools in Ohio</span><span class="mt">Aaron Churchill and Chad L. Aldis, Fordham Institute · Oct 15, 2026</span><span class="nt">The commentary that summarizes the report.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://fordhaminstitute.org/ohio/research/ohio-charter-schools-turnaround-2007-2025-role-funding-and-accountability-their" target="_blank" rel="noopener"><span class="tt">Ohio Charter Schools' Turnaround, 2007-2025</span><span class="mt">Stephane Lavertu, Fordham Institute · Oct 13, 2026</span><span class="nt">The full report. A PDF is linked on the page.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://dianeravitch.net/2026/11/13/stephen-dyer-the-failure-of-charter-schools-in-ohio/" target="_blank" rel="noopener"><span class="tt">Stephen Dyer: The Failure of Charter Schools in Ohio</span><span class="mt">Diane Ravitch's blog · Nov 13, 2026</span><span class="nt">Dyer's claims about grades, funding, and administration.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://10thperiod.substack.com/p/1-out-of-every-3-lowest-performing" target="_blank" rel="noopener"><span class="tt">1 out of every 3 lowest performing Ohio Charter Schools got state bonuses for being "High Quality"</span><span class="mt">Stephen Dyer, 10th Period · Sep 25, 2026</span><span class="nt">Dyer's claim about support fund money.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+        </ul>
+      </div>
+      <div class="reveal d1">
+        <h3>The ties</h3>
+        <ul>
+          <li><a href="https://fordhaminstitute.org/ohio/sponsorship/sponsored-schools" target="_blank" rel="noopener"><span class="tt">Sponsored schools</span><span class="mt">Fordham Institute</span><span class="nt">The 9 schools its sister foundation sponsors.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://fordhaminstitute.org/about-us/funding-and-finances.html" target="_blank" rel="noopener"><span class="tt">Funding and finances</span><span class="mt">Fordham Institute</span><span class="nt">Its list of recent funders. The list is not dated.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://codes.ohio.gov/assets/laws/revised-code/authenticated/33/3314/3314.03/9-23-2026/3314.03-9-23-2026.pdf" target="_blank" rel="noopener"><span class="tt">Ohio Revised Code 3314.03</span><span class="mt">Ohio Laws (PDF)</span><span class="nt">Division (B) lets a school pay its sponsor up to 3% of its state operating money.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://education.ohio.gov/Topics/Community-Schools/Sponsor-Documents/Sponsors/Office-of-School-Sponsorship" target="_blank" rel="noopener"><span class="tt">Office of School Sponsorship</span><span class="mt">Ohio Department of Education and Workforce</span><span class="nt">The department's own sponsoring office.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://education.ohio.gov/Media/Media-Releases/2026-Media-Releases/Ohio-Awards-Over-$20-Million-in-Grants-to-Expand-H" target="_blank" rel="noopener"><span class="tt">Ohio Awards Over $20 Million in Grants to Expand High-Performing Community Schools</span><span class="mt">Ohio Department of Education and Workforce · Sep 11, 2026</span><span class="nt">One round of a five-year, $100 million initiative.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://edweek.org/policy-politics/fordhams-connections-to-school-that-it-sponsors-spark-concerns/2006/12" target="_blank" rel="noopener"><span class="tt">Fordham's Connections to School That It Sponsors Spark Concerns</span><span class="mt">Education Week · Dec 19, 2006</span><span class="nt">An older look at the same kind of tie.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <h3>Other research and responses</h3>
+        <ul>
+          <li><a href="https://credo.stanford.edu/reports/item/charter-school-performance-in-ohio-2/" target="_blank" rel="noopener"><span class="tt">Charter School Performance in Ohio (2019)</span><span class="mt">CREDO at Stanford University</span><span class="nt">Results by school type, from 2013-14 to 2016-17.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://swap.stanford.edu/was/20160311035101mp_/http:/credo.stanford.edu/pdfs/OHPressReleaseFinal.pdf" target="_blank" rel="noopener"><span class="tt">CREDO's 2014 Ohio study (press release)</span><span class="mt">CREDO at Stanford University, archived by Stanford</span><span class="nt">Results from 2007-08 to 2012-13.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://fordhaminstitute.org/ohio/commentary/point-point-response-stephen-dyers-evaluation-our-charter-school-report" target="_blank" rel="noopener"><span class="tt">A point-by-point response to Stephen Dyer's evaluation of our charter school report</span><span class="mt">Aaron Churchill, Fordham Institute · Nov 2, 2020</span><span class="nt">Fordham's answer to Dyer about an earlier report.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="https://daytondailynews.com/local/study-ohio-charter-schools-had-higher-student-growth-critics-call-data-limited/34JAAQHVK5ARBFYAFVQBTNBJDY" target="_blank" rel="noopener"><span class="tt">Study: Ohio charter schools had higher student growth; critics call data limited</span><span class="mt">Dayton Daily News</span><span class="nt">Local critics on an earlier Fordham study.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+        </ul>
+      </div>
+      <div class="reveal d1">
+        <h3>The data</h3>
+        <ul>
+          <li><a href="https://reportcard.education.ohio.gov/download" target="_blank" rel="noopener"><span class="tt">Ohio School Report Cards: data downloads</span><span class="mt">Ohio Department of Education and Workforce</span><span class="nt">Where every file in my analysis comes from.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          <li><a href="figures.csv" download><span class="tt">Every figure on this page (CSV)</span><span class="mt">This page</span><span class="nt">Each number, with its source and year.</span><span class="ar" aria-hidden="true">&darr;</span></a></li>
+          <!-- To add the download catalog Sheet, share it publicly first, then remove this comment's markers:
+          <li><a href="https://claude.ai/artifact/NpR26niiKa9rqEjoUaVeHk" target="_blank" rel="noopener"><span class="tt">Ohio Report Card Download Catalog</span><span class="mt">Robert Butts</span><span class="nt">All 1,382 download files in 174 report types, with descriptions.</span><span class="ar" aria-hidden="true">&#8599;</span></a></li>
+          -->
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CLOSING CALL TO ACTION ===== -->
+<section class="cta-band">
+  <div class="wrap">
+    <div class="cta-inner reveal">
+      <h2>See something I got wrong?</h2>
+      <p>I want this page to be fair to both sides. If you see a mistake or a missing piece, I would like to hear about it.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="../contact.html">Get in touch <span class="arr">&rarr;</span></a>
+        <a class="btn btn-ghost" href="../deep-dives.html">More deep dives</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== FOOTER (keep identical on every page) ===== -->
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="fb-name">
+          <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
+          <path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+          Robert Butts
+        </div>
+        <p>Data visualization and clear thinking, from a technologist in Ohio higher education.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h4>Site</h4>
+          <a href="../index.html">Home</a>
+          <a href="../work.html">Work</a>
+          <a href="../deep-dives.html">Deep dives</a>
+          <a href="../gallery.html">Chart Gallery</a>
+          <a href="../practice.html">Practice</a>
+          <a href="../about.html">About</a>
+          <a href="../contact.html">Contact</a>
+        </div>
+        <div class="foot-col">
+          <h4>Elsewhere</h4>
+          <a href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
+        </div>
+        <div class="foot-col">
+          <h4>Say hello</h4>
+          <a href="../contact.html">Send a message</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Robert Butts.</span>
+      <span>Charts, questions, and the occasional insight.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+<script src="charts.js"></script>
+</body>
+</html>

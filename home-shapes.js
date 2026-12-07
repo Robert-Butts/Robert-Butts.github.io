@@ -19,6 +19,8 @@
      ohio    the outline of Ohio with Dublin marked ................. Data-Driven Dublin
      brick   a LEGO-style brick with studs .......................... LEGO complexity analysis
      goose   a brant swimming, with its white neck ring ............. Helicopters and Pacific brant
+     split   a block of student dots with the online share pulled
+             away, as in the page's opening dot field ............... Is Ohio's messaging on charter schools slanted?
    ============================================================ */
 window.HOME_SHAPES = (function () {
   'use strict';
@@ -204,5 +206,17 @@ window.HOME_SHAPES = (function () {
     });
   };
 
-  return { S: S, H: H, make: { ball: ball, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose } };
+  /* ---- split: one square per group of students, about 70% green (brick-and-mortar charter schools) and,
+     pulled away to the right and up, about 30% violet (online schools, left out of the study) ---- */
+  var split = function () {
+    var GX0 = -5.6, GX1 = 1.6, VX0 = 4.0, VX1 = 6.4, P = 2 * S;    /* each unit is one square, one square apart */
+    var inUnit = function (v, v0) { var m = (v - v0) % P; return m >= 0 && m < S; };
+    return cut(6.4, function (x, y) {
+      if (x >= GX0 && x < GX1 && y >= S && y < S + 6 * P - S && inUnit(x, GX0) && inUnit(y, S)) return shade(COL.green, jitter(1.02, 0.12));
+      if (x >= VX0 && x < VX1 && y >= 2 * S && y < 2 * S + 6 * P - S && inUnit(x, VX0) && inUnit(y, 2 * S)) return shade(COL.violet, jitter(1.05, 0.1));
+      return null;
+    });
+  };
+
+  return { S: S, H: H, make: { ball: ball, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose, split: split } };
 })();
