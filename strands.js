@@ -223,7 +223,7 @@
     var s = strands[i];
     if (i !== labelFor) {
       labelFor = i;
-      label.href = 'chart.html?c=' + encodeURIComponent(s.c.key);
+      label.href = 'chart?c=' + encodeURIComponent(s.c.key);
       label.style.setProperty('--cc', 'var(--' + s.f.css + ')');
       label.innerHTML = '<b></b><span></span>';
       label.firstChild.textContent = s.c.name;
@@ -275,7 +275,7 @@
   });
   hero.addEventListener('click', function (e) {
     if (lastType === 'touch' || hover < 0 || e.target.closest('a, button, input')) return;
-    window.location.href = 'chart.html?c=' + encodeURIComponent(strands[hover].c.key);
+    window.location.href = 'chart?c=' + encodeURIComponent(strands[hover].c.key);
   });
 
   /* ---- one frame ------------------------------------------------- */

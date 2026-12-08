@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>recall() · An R Study Deck</title>
+<link rel="canonical" href="https://robert-butts.com/recall">
+<script>
+/* Clean address bar: someone who arrives through an old link ending in
+   .html sees the address without it. The page does not reload.
+   Same few lines as section 9 of site.js, which this page does not load. */
+(function(){
+  var path = location.pathname;
+  var clean = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  if(clean === path || !/^https?:$/.test(location.protocol) || !window.history || !history.replaceState) return;
+  try { history.replaceState(history.state, '', clean + location.search + location.hash); } catch(e){}
+})();
+</script>
 <meta name="description" content="A confidence-based flashcard study app for learning R and RStudio. 28 decks, 1,568 cards, spaced practice built in.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -299,7 +311,7 @@ body.no-gsap .glyph{opacity:.45}
 <header class="site">
   <div class="wrap nav">
     <div class="rb-left">
-      <a class="rb-home" href="index.html" aria-label="Robert Butts, main site">
+      <a class="rb-home" href="./" aria-label="Robert Butts, main site">
         <span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span>
       </a>
       <span class="rb-sep" aria-hidden="true">/</span>
@@ -310,7 +322,7 @@ body.no-gsap .glyph{opacity:.45}
       <a href="#decks">decks</a>
       <a href="#about">about</a>
     </nav>
-    <a class="rb-all" href="practice.html">all tools &rarr;</a>
+    <a class="rb-all" href="practice">all tools &rarr;</a>
   </div>
 </header>
 
@@ -443,7 +455,7 @@ body.no-gsap .glyph{opacity:.45}
 
 <footer>
   <div class="wrap">
-    <span>recall() · an R study deck · <a href="practice.html" style="color:inherit">more practice tools</a></span>
+    <span>recall() · an R study deck · <a href="practice" style="color:inherit">more practice tools</a></span>
     <span>keys: <kbd>space</kbd> flip · <kbd>1–4</kbd> grade · <kbd>esc</kbd> exit</span>
   </div>
 </footer>

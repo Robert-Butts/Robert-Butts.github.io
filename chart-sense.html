@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Chart Sense · Robert Butts</title>
+<link rel="canonical" href="https://robert-butts.com/chart-sense">
+<script>
+/* Clean address bar: someone who arrives through an old link ending in
+   .html sees the address without it. The page does not reload.
+   Same few lines as section 9 of site.js, which this page does not load. */
+(function(){
+  var path = location.pathname;
+  var clean = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  if(clean === path || !/^https?:$/.test(location.protocol) || !window.history || !history.replaceState) return;
+  try { history.replaceState(history.state, '', clean + location.search + location.hash); } catch(e){}
+})();
+</script>
 <meta name="description" content="Practice 66 chart types from every angle: name them, know their traits, and pick the right one for a question.">
 
 <!--
@@ -395,15 +407,15 @@ input[type="search"]::placeholder{color:var(--faint)}
 </head>
 <body>
 <div class="rb-sitebar">
-  <a class="rb-home" href="index.html" aria-label="Robert Butts, main site"><span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span></a>
-  <a class="rb-all" href="practice.html">all practice tools &rarr;</a>
+  <a class="rb-home" href="./" aria-label="Robert Butts, main site"><span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span></a>
+  <a class="rb-all" href="practice">all practice tools &rarr;</a>
 </div>
 
 <div class="wrap">
   <header class="cs-head">
     <div>
       <h1>Chart Sense</h1>
-      <a class="learn" href="gallery.html">Learn every chart in the <b>Chart Gallery</b> &rarr;</a>
+      <a class="learn" href="gallery">Learn every chart in the <b>Chart Gallery</b> &rarr;</a>
     </div>
     <nav class="tabs" role="tablist" aria-label="Chart Sense views">
       <button class="tab" role="tab" id="tab-play" aria-selected="true" aria-controls="view-play">Play</button>

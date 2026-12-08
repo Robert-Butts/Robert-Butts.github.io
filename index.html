@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Robert Butts · Data Visualization Portfolio</title>
+<link rel="canonical" href="https://robert-butts.com/">
 <meta name="description" content="Robert Butts explores interesting questions and helps people see data in new ways and build the skills to tell their own stories.">
 <meta property="og:title" content="Robert Butts · Data Visualization Portfolio">
 <meta property="og:description" content="I explore interesting questions. I help people see data in new ways and build the skills to tell their own stories.">
@@ -42,7 +43,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <!-- old links to the About section on this page go to the About page -->
-<script>if (location.hash === '#about') location.replace('about.html');</script>
+<script>if (location.hash === '#about') location.replace('about');</script>
 <!-- On a first visit with the 3D scene, the message in the bar starts hidden, and home-hero.js shows it in
      two parts as the story plays. Return visits, reduced motion, and devices without the scene see it at once.
      If the scene has not started after 5 seconds, the message shows anyway. -->
@@ -166,7 +167,7 @@
 <!-- ===== NAV (keep identical on every page) ===== -->
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="index.html" aria-label="Home" aria-current="page">
+    <a class="brand" href="./" aria-label="Home" aria-current="page">
       <span class="mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
           <path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
@@ -177,24 +178,24 @@
       Robert Butts
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a class="section-link" href="work.html">Work</a>
-      <a class="section-link" href="deep-dives.html">Deep dives</a>
-      <a class="section-link" href="gallery.html">Chart Gallery</a>
-      <a class="section-link" href="practice.html">Practice</a>
-      <a class="section-link" href="about.html">About</a>
-      <a class="nav-cta" href="contact.html">Get in touch</a>
+      <a class="section-link" href="work">Work</a>
+      <a class="section-link" href="deep-dives">Deep dives</a>
+      <a class="section-link" href="gallery">Chart Gallery</a>
+      <a class="section-link" href="practice">Practice</a>
+      <a class="section-link" href="about">About</a>
+      <a class="nav-cta" href="contact">Get in touch</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span></button>
   </div>
 </header>
 <div class="mobile-menu" id="mobileMenu" aria-label="Menu">
-  <a href="index.html">Home</a>
-  <a href="work.html">Work</a>
-  <a href="deep-dives.html">Deep dives</a>
-  <a href="gallery.html">Chart Gallery</a>
-  <a href="practice.html">Practice</a>
-  <a href="about.html">About</a>
-  <a href="contact.html">Get in touch</a>
+  <a href="./">Home</a>
+  <a href="work">Work</a>
+  <a href="deep-dives">Deep dives</a>
+  <a href="gallery">Chart Gallery</a>
+  <a href="practice">Practice</a>
+  <a href="about">About</a>
+  <a href="contact">Get in touch</a>
 </div>
 
 <main id="main">
@@ -242,23 +243,23 @@
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">01</span>NBA Game Explorer</span>
       <span class="hp-desc">Every 2024-25 NBA game, one scoring play at a time.</span></span>
     </a>
-    <a class="hp" href="deep-dives.html#school-money" data-shape="sankey" style="--pc:var(--green)">
+    <a class="hp" href="deep-dives#school-money" data-shape="sankey" style="--pc:var(--green)">
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">02</span>Where Ohio's school money goes</span>
       <span class="hp-desc">How Ohio's K-12 education dollars are spent, compared by school type. In progress.</span></span>
     </a>
-    <a class="hp" href="gallery.html" data-shape="bars" style="--pc:var(--violet)">
+    <a class="hp" href="gallery" data-shape="bars" style="--pc:var(--violet)">
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">03</span>The Chart Gallery</span>
       <span class="hp-desc">66 chart types in nine families, each with a sample CSV file and R code.</span></span>
     </a>
-    <a class="hp" href="dublin/index.html" data-shape="ohio" style="--pc:var(--blue)">
+    <a class="hp" href="dublin/" data-shape="ohio" style="--pc:var(--blue)">
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">04</span>Data-Driven Dublin</span>
       <span class="hp-desc">A Census data pipeline and k-means clustering that found the 51 U.S. places most like Dublin, Ohio.</span></span>
     </a>
-    <a class="hp" href="work.html#lego" data-shape="brick" style="--pc:var(--red)">
+    <a class="hp" href="work#lego" data-shape="brick" style="--pc:var(--red)">
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">05</span>LEGO complexity analysis</span>
       <span class="hp-desc">How the complexity of LEGO sets has climbed across the decades.</span></span>
     </a>
-    <a class="hp" href="pacific-brant/index.html" data-shape="goose" style="--pc:var(--teal)">
+    <a class="hp" href="pacific-brant/" data-shape="goose" style="--pc:var(--teal)">
       <span class="hp-cap"><span class="hp-name"><span class="hp-num">06</span>Helicopters and Pacific brant</span>
       <span class="hp-desc">How close a helicopter can fly before flocks of Pacific brant take flight.</span></span>
     </a>

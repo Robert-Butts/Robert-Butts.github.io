@@ -29,7 +29,7 @@
   function imgFor(c){
     return c.lesson ? 'images/gallery/lesson/' + c.key + '.png' : 'images/charts/' + c.key + '.png';
   }
-  function chartUrl(c){ return 'chart.html?c=' + encodeURIComponent(c.key); }
+  function chartUrl(c){ return 'chart?c=' + encodeURIComponent(c.key); }
   /* Chart names inside sentences are lowercase, except the people they are named after */
   var PROPER = /\b(venn|gantt|nightingale)\b/g;
   function lower(name){
@@ -49,7 +49,7 @@
   function doneFamilies(){
     var done = G.families.filter(function(f){
       return G.charts.every(function(c){ return c.family !== f.key || c.lesson; });
-    }).map(function(f){ return '<a href="gallery.html#' + f.key + '">' + esc(f.name) + '</a>'; });
+    }).map(function(f){ return '<a href="gallery#' + f.key + '">' + esc(f.name) + '</a>'; });
     if(!done.length){ return 'the gallery'; }
     var list = done.length === 1 ? done[0] : done.slice(0, -1).join(', ') + (done.length > 2 ? ',' : '') + ' and ' + done[done.length - 1];
     return 'the ' + list + (done.length === 1 ? ' family' : ' families');
@@ -142,7 +142,7 @@
         note.className = 'g-note';
         note.style.gridColumn = 'span ' + empty;
         note.innerHTML = '<p class="g-note-ask">' + esc(f.ask) + '</p><p>' + esc(f.about) + '</p>' +
-          '<a href="chart-sense.html?family=' + encodeURIComponent(f.key) + '">Practice ' + esc(f.name) + ' charts in Chart Sense <span aria-hidden="true">&rarr;</span></a>';
+          '<a href="chart-sense?family=' + encodeURIComponent(f.key) + '">Practice ' + esc(f.name) + ' charts in Chart Sense <span aria-hidden="true">&rarr;</span></a>';
         wall.appendChild(note);
       });
     }
@@ -185,12 +185,17 @@
       pageRoot.innerHTML = '<div class="wrap c-head"><p class="c-fam">Chart not found</p>' +
         '<h1 style="font-family:var(--display);font-size:clamp(2rem,5vw,3.4rem);margin-top:12px">That chart is not in the gallery.</h1>' +
         '<p class="c-serves" style="margin-top:16px">Check the link, or browse all ' + G.charts.length + ' charts.</p>' +
-        '<p style="margin-top:28px"><a class="btn btn-primary" href="gallery.html">Open the gallery <span class="arr">&rarr;</span></a></p></div>';
+        '<p style="margin-top:28px"><a class="btn btn-primary" href="gallery">Open the gallery <span class="arr">&rarr;</span></a></p></div>';
       return;
     }
 
     var f = FAM[c.family];
     document.title = c.name + ' · The Chart Gallery · Robert Butts';
+    /* Tell search engines this chart's one clean address */
+    var canon = document.createElement('link');
+    canon.rel = 'canonical';
+    canon.href = 'https://robert-butts.com/' + chartUrl(c);
+    document.head.appendChild(canon);
     pageRoot.setAttribute('data-fc', f.color);
     var L = c.lesson;
     var num = 0;
@@ -202,12 +207,12 @@
 
     /* title and plate */
     var alsoTags = c.alt.map(function(a){
-      return '<span class="c-tag">Also: <a href="gallery.html#' + a + '">' + esc(FAM[a].name) + '</a></span>';
+      return '<span class="c-tag">Also: <a href="gallery#' + a + '">' + esc(FAM[a].name) + '</a></span>';
     }).join('');
     var question = L ? L.question : c.question;
     var html = '<div class="c-head"><div class="wrap">' +
-      '<nav class="c-trail" aria-label="Breadcrumb"><a href="gallery.html">Chart Gallery</a><span aria-hidden="true">/</span>' +
-      '<a href="gallery.html#' + f.key + '">' + esc(f.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(c.name) + '</span></nav>' +
+      '<nav class="c-trail" aria-label="Breadcrumb"><a href="gallery">Chart Gallery</a><span aria-hidden="true">/</span>' +
+      '<a href="gallery#' + f.key + '">' + esc(f.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(c.name) + '</span></nav>' +
       '<div class="c-title"><div><p class="c-fam">' + f.num + ' · ' + esc(f.name) + ' · ' + esc(f.ask) + '</p><h1>' + esc(c.name) + '</h1></div>' +
       '<div><p class="c-serves">' + esc(c.hint) + '</p>' +
       '<div class="c-tags"><span class="c-tag">' + esc(c.level) + '</span><span class="c-tag">' + esc(c.rarity) + '</span>' + alsoTags + '</div></div></div>' +
@@ -279,7 +284,7 @@
           '<p class="by">' + [e.maker, e.year, e.source ? '<i>' + esc(e.source) + '</i>' : ''].filter(Boolean).map(function(x, i){ return i < 2 ? esc(x) : x; }).join(' · ') + '</p><p>' + esc(e.note) + '</p>' +
           '<span class="go">Open at ' + esc(e.site) + ' <span aria-hidden="true">&nearr;</span><span class="sr-only"> (opens in a new tab)</span></span></a>';
       });
-      ex += '<a class="c-famous ask" href="contact.html"><p class="c-kicker">Your turn</p><h3>Know a great ' + esc(lower(c.name)) + '?</h3>' +
+      ex += '<a class="c-famous ask" href="contact"><p class="c-kicker">Your turn</p><h3>Know a great ' + esc(lower(c.name)) + '?</h3>' +
         '<p>Send me a link. The best real-world examples get added here, with credit.</p><span class="go">Suggest an example <span aria-hidden="true">&rarr;</span></span></a></div>';
       /* The note names only what this chart's section holds: an Ohio version, famous examples, or both */
       var nFamous = (c.famous || []).length;
@@ -299,7 +304,7 @@
     var cousins = G.charts.filter(function(o){ return o.family === c.family && o.key !== c.key; });
     html += '<section class="c-sec" aria-labelledby="s-rel">' + secHead('More ' + f.name + ' charts', esc(f.about), 's-rel') +
       '<div class="c-rel">' + cousins.map(function(o){ return tileHTML(o); }).join('') + '</div>' +
-      (c.alt.length ? '<p class="c-also">This chart also answers questions in ' + c.alt.map(function(a){ return '<a href="gallery.html#' + a + '">' + esc(FAM[a].name) + '</a>'; }).join(' and ') + '.</p>' : '') +
+      (c.alt.length ? '<p class="c-also">This chart also answers questions in ' + c.alt.map(function(a){ return '<a href="gallery#' + a + '">' + esc(FAM[a].name) + '</a>'; }).join(' and ') + '.</p>' : '') +
       '</section>';
 
     /* previous and next */
@@ -308,8 +313,8 @@
     html += '<nav class="c-pn" aria-label="More charts"><a href="' + chartUrl(prev) + '"><span>&larr; Previous</span><b>' + esc(prev.name) + '</b></a>' +
       '<a class="next" href="' + chartUrl(next) + '"><span>Next &rarr;</span><b>' + esc(next.name) + '</b></a></nav>' +
       '<div class="c-quiz"><p><b>Think you know it?</b> Practice the ' + esc(lower(c.name)) + ' from every angle in Chart Sense: name it, know its traits, and pick it for the right question.</p>' +
-      '<a class="btn btn-ghost" href="chart-sense.html?chart=' + encodeURIComponent(c.key) + '">Practice this chart <span class="arr">&rarr;</span></a></div>' +
-      '<p class="c-foot-credit">Chart families from the Financial Times Visual Vocabulary. <a href="gallery.html#credits">Read the credits</a>.</p>' +
+      '<a class="btn btn-ghost" href="chart-sense?chart=' + encodeURIComponent(c.key) + '">Practice this chart <span class="arr">&rarr;</span></a></div>' +
+      '<p class="c-foot-credit">Chart families from the Financial Times Visual Vocabulary. <a href="gallery#credits">Read the credits</a>.</p>' +
       '</div>';
 
     pageRoot.innerHTML = html;

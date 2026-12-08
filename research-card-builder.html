@@ -4,6 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Research Card Builder · Hackathon Mode</title>
+<link rel="canonical" href="https://robert-butts.com/research-card-builder">
+<script>
+/* Clean address bar: someone who arrives through an old link ending in
+   .html sees the address without it. The page does not reload.
+   Same few lines as section 9 of site.js, which this page does not load. */
+(function(){
+  var path = location.pathname;
+  var clean = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  if(clean === path || !/^https?:$/.test(location.protocol) || !window.history || !history.replaceState) return;
+  try { history.replaceState(history.state, '', clean + location.search + location.hash); } catch(e){}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -165,8 +177,8 @@ h1,.subtitle,.panel .tag,.cfront .ctag,.hint,.timer-status{font-style:normal;}
 </head>
 <body>
 <div class="rb-sitebar">
-  <a class="rb-home" href="index.html" aria-label="Robert Butts, main site"><span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span></a>
-  <a class="rb-all" href="practice.html">all practice tools &rarr;</a>
+  <a class="rb-home" href="./" aria-label="Robert Butts, main site"><span class="rb-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/><path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rb-name">Robert Butts</span></a>
+  <a class="rb-all" href="practice">all practice tools &rarr;</a>
 </div>
 <div class="wrap">
   <header>

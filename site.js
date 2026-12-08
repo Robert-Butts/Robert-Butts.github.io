@@ -9,10 +9,27 @@
      6. gentle magnetic pull on primary buttons
      7. a subtle 3D tilt on cards
      8. the mobile menu open and close behavior
+     9. a clean address bar (runs first, see below)
    Every motion is skipped for anyone who prefers reduced motion.
 ============================================================ */
 (function(){
   "use strict";
+
+  /* ---- 9. clean address bar ----------------------------- */
+  /* Someone who arrives through an old link such as
+     robert-butts.com/about.html sees robert-butts.com/about
+     instead. The page does not reload. index.html becomes the
+     folder itself, so /index.html shows as just the domain.
+     The four pages that do not load site.js (chart-sense,
+     method-finder, recall, research-card-builder) carry the
+     same few lines in their own head. */
+  (function(){
+    var path = location.pathname;
+    var clean = path.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+    if(clean === path || !/^https?:$/.test(location.protocol) || !window.history || !history.replaceState) return;
+    try { history.replaceState(history.state, '', clean + location.search + location.hash); } catch(e){}
+  })();
+
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var root = document.documentElement;
   if(!reduce){ root.classList.add('js-anim'); }

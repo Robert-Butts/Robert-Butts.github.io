@@ -572,7 +572,7 @@
   function cardHTML(c, newTab) {
     return '<div class="c-head"><div><h3 class="c-name">' + c.name + '</h3>' +
       '<p class="c-meta"><span class="fam" style="--fc:' + c.color + '">' + c.family + '</span><span>' + c.level + ' &middot; ' + c.rarity + '</span></p></div>' +
-      '<a class="lesson" href="chart.html?c=' + encodeURIComponent(c.key) + '"' + (newTab ? ' target="_blank" rel="noopener"' : '') + '>' +
+      '<a class="lesson" href="chart?c=' + encodeURIComponent(c.key) + '"' + (newTab ? ' target="_blank" rel="noopener"' : '') + '>' +
       'Full lesson in the Chart Gallery <span aria-hidden="true">&rarr;</span>' + (newTab ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></div>' +
       '<div class="c-grid">' +
         '<section><h4>How to spot it</h4><ul>' + c.traits.map(t => '<li>' + t + '</li>').join('') + '</ul></section>' +
