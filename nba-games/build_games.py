@@ -94,8 +94,10 @@ def elapsed(period, clock):
     return 2880 + (period - 5) * 300 + (300 - clock)
 
 def stage_label(row):
-    note = (row.notes_headline or "").strip()
+    note = (row.notes_headline or "").strip().replace(" – ", " - ")
     if row.type_abbreviation == "CC":
+        if "In-Season Tournament" in note:        # 2023-24, before the event was called the NBA Cup
+            return "In-Season Tournament Championship", "Does not count in the standings"
         return "NBA Cup Championship", "Does not count in the standings"
     if row.season_type == 5:
         n = note.replace("NBA Play-In - ", "").replace(" - ", " ")
@@ -109,6 +111,10 @@ def stage_label(row):
         part = note.replace("NBA Cup - ", "")
         part = {"Group Play": "group play", "Quarterfinals": "quarterfinal", "Semifinals": "semifinal"}.get(part, part.lower())
         return "Regular season", f"NBA Cup {part}"
+    if note.startswith("NBA In-Season Tournament - "):
+        part = note.replace("NBA In-Season Tournament - ", "")
+        part = {"Group Play": "group play", "Quarterfinals": "quarterfinal", "Semifinals": "semifinal"}.get(part, part.lower())
+        return "Regular season", f"In-Season Tournament {part}"
     if note and not note.startswith("Postponed"):
         return "Regular season", note
     return "Regular season", ""
@@ -154,6 +160,12 @@ for _, g in sched.iterrows():
         plays.append([t, p, str(r.clock_display_value), int(r.home_score), int(r.away_score), side, type_ix[tt],
                       (r.text or "").strip() if isinstance(r.text, str) else ""])
 
+    # A game whose plays stop before the fourth quarter is left out (one in 2022-23),
+    # since its chart and summary numbers would cover only part of the game.
+    if not plays or max(pl[1] for pl in plays) < 4:
+        problems.append((gid, "plays stop early, left out", plays[-1][1] if plays else None, plays[-1][2] if plays else None))
+        continue
+
     # ESPN's score columns are right in almost every game. If they ever go
     # backwards or miss the official final, rebuild the running score from the
     # scoring plays instead, and say so on the page.
@@ -161,6 +173,7 @@ for _, g in sched.iterrows():
     data_note = None
     monotonic = all(plays[i][3] >= plays[i - 1][3] and plays[i][4] >= plays[i - 1][4] for i in range(1, len(plays)))
     if not monotonic or (plays[-1][3], plays[-1][4]) != official:
+        listed = [(pl[3], pl[4]) for pl in plays]
         hs = as_ = 0
         for pl, r in zip(plays, d.itertuples(index=False)):
             if bool(r.scoring_play) and not pd.isna(r.score_value):
@@ -168,6 +181,40 @@ for _, g in sched.iterrows():
                 elif pl[5] == 2: as_ += int(r.score_value)
             pl[3], pl[4] = hs, as_
         problems.append((gid, "rebuilt score", (hs, as_), official))
+        if (hs, as_) != official and listed[-1] == official:
+            # Second try (added for 2023-24): ESPN's own scores end on the official final but
+            # jump back now and then, when a row is out of order. Keep the longest run of rows
+            # whose scores never go down, and give each skipped row the score before it.
+            n = len(listed)
+            best, prev = [1] * n, [-1] * n
+            for i in range(n):
+                for j in range(i):
+                    if listed[j][0] <= listed[i][0] and listed[j][1] <= listed[i][1] and best[j] + 1 > best[i]:
+                        best[i], prev[i] = best[j] + 1, j
+            keep, i = set(), n - 1
+            while i >= 0:
+                keep.add(i); i = prev[i]
+            if len(keep) >= 0.95 * n:
+                rows = list(d.itertuples(index=False))
+                nxt, upto = [official] * n, official
+                for i in range(n - 1, -1, -1):
+                    nxt[i] = upto
+                    if i in keep: upto = listed[i]
+                cur = (0, 0)
+                for i, pl in enumerate(plays):
+                    r = rows[i]
+                    if i in keep:
+                        cur = listed[i]
+                    elif bool(r.scoring_play) and not pd.isna(r.score_value) and pl[5]:
+                        # a skipped scoring play keeps its points when they fit before the next kept row
+                        v = int(r.score_value)
+                        c = (cur[0] + v, cur[1]) if pl[5] == 1 else (cur[0], cur[1] + v)
+                        if c[0] <= nxt[i][0] and c[1] <= nxt[i][1]: cur = c
+                    pl[3], pl[4] = cur
+                hs, as_ = cur
+                problems.append((gid, "repaired listed score", n - len(keep), "rows skipped"))
+                data_note = ("A few of ESPN's plays for this game are listed out of order, so the line may be "
+                             "slightly off for a few plays. The final score above is the official one.")
         if (hs, as_) != official:
             diff_h, diff_a = hs - official[0], as_ - official[1]
             data_note = ("ESPN's play-by-play for this game does not match the official box score "

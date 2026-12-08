@@ -19,11 +19,17 @@
   'use strict';
 
   /* ---- 1. settings ------------------------------------------ */
-  var SEASON = '2024-25';
-  var DATA = 'data/' + SEASON + '/';
-  var DEFAULT_TEAM = 'OKC';          // first view: the Thunder in Game 7 of the NBA Finals
-  var DEFAULT_GAME = 401766128;
-  var GROUPS = ['Playoffs', 'Play-In Tournament', 'NBA Cup Championship', 'Regular season'];
+  /* EDIT: the seasons, newest first. To add a season, build its folder (data/<season>/) with
+     build_games.py, then add one line here with the team and game the explorer opens on. */
+  var SEASONS = [
+    { id: '2025-26', team: 'NY', game: 401859967 },    // NBA Finals, Game 5: the Knicks win the title
+    { id: '2024-25', team: 'OKC', game: 401766128 },   // NBA Finals, Game 7: the Thunder win the title
+    { id: '2023-24', team: 'BOS', game: 401656363 },   // NBA Finals, Game 5: the Celtics win the title
+    { id: '2022-23', team: 'DEN', game: 401544850 },   // NBA Finals, Game 5: the Nuggets win the title
+    { id: '2021-22', team: 'GS', game: 401442535 }     // NBA Finals, Game 6: the Warriors win the title
+  ];
+  var OLD_LINKS = '2024-25';         // links made before there was a season choice (#OKC/401766128) are 2024-25 games
+  var GROUPS = ['Playoffs', 'Play-In Tournament', 'NBA Cup Championship', 'In-Season Tournament Championship', 'Regular season'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -43,7 +49,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     team: $('geTeam'), game: $('geGame'), prev: $('gePrev'), next: $('geNext'),
-    board: $('geBoard'), stats: $('geStats'), plot: $('gePlot'), tip: $('geTip'),
+    season: $('geSeason'), board: $('geBoard'), stats: $('geStats'), plot: $('gePlot'), tip: $('geTip'),
     legend: $('geLegend'), summary: $('geSummary'), note: $('geNote'), lists: $('geLists'),
     csv: $('geCsv'), copy: $('geCopy'), copied: $('geCopied'),
     showTo: $('geShowTo'), chartTitle: $('geChartTitle'),
@@ -51,39 +57,64 @@
   };
 
   /* runType: 'u' (unanswered) or 'a' (all runs). runSize: the smallest run each kind shades. runsOn: false when Off is picked. */
-  var S = { ix: null, team: null, gameId: null, g: null, v: null, R: null, cache: {}, cursor: -1, drawn: false, token: 0,
+  var S = { season: null, ix: null, ixCache: {}, seasonToken: 0, team: null, gameId: null, g: null, v: null, R: null, cache: {}, cursor: -1, drawn: false, token: 0,
     runType: 'u', runSize: { u: RUN_START.u, a: RUN_START.a }, runsOn: true };
 
   /* ---- 2. loading ------------------------------------------- */
-  fetch(DATA + 'games.json')
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(init)
-    .catch(function () {
-      el.board.innerHTML = '<p class="ge-msg" style="grid-column:1 / -1">The season data could not be loaded. Please refresh the page to try again.</p>';
-    });
-
-  function loadGame(id) {
-    if (S.cache[id]) return Promise.resolve(S.cache[id]);
-    return fetch(DATA + 'g/' + id + '.json')
+  /* Each season is its own folder. The page loads one season's game list, then one game at a time. */
+  function seasonInfo(id) {
+    for (var k = 0; k < SEASONS.length; k++) if (SEASONS[k].id === id) return SEASONS[k];
+    return null;
+  }
+  function loadIndex(season) {
+    if (S.ixCache[season]) return Promise.resolve(S.ixCache[season]);
+    return fetch('data/' + season + '/games.json')
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (g) { S.cache[id] = g; return g; });
+      .then(function (ix) {
+        ix.byId = {};
+        ix.games.forEach(function (g) { ix.byId[g.id] = g; });
+        S.ixCache[season] = ix;
+        return ix;
+      });
+  }
+  function loadGame(id) {
+    var key = S.season + '/' + id;
+    if (S.cache[key]) return Promise.resolve(S.cache[key]);
+    return fetch('data/' + S.season + '/g/' + id + '.json')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (g) { S.cache[key] = g; return g; });
   }
 
-  function init(ix) {
-    S.ix = ix;
-    ix.byId = {};
-    ix.games.forEach(function (g) { ix.byId[g.id] = g; });
-    var abbrs = Object.keys(ix.teams);
-    el.team.innerHTML = abbrs.map(function (a) {
-      return '<option value="' + a + '">' + esc(ix.teams[a].name) + '</option>';
-    }).join('');
+  /* Open a season, then a team and game in it (the season's opening game when none is given). */
+  function openSeason(season, team, gid) {
+    var info = seasonInfo(season) || SEASONS[0];
+    S.season = info.id;
+    el.season.value = info.id;
+    var tok = ++S.seasonToken;
+    S.token++;   // a game still loading from another season is no longer wanted
+    loadIndex(info.id).then(function (ix) {
+      if (tok !== S.seasonToken) return;      // a newer choice arrived while loading
+      S.ix = ix;
+      el.team.innerHTML = Object.keys(ix.teams).map(function (a) {
+        return '<option value="' + a + '">' + esc(ix.teams[a].name) + '</option>';
+      }).join('');
+      var t = team && ix.teams[team] ? team : info.team;
+      var g = gid && ix.byId[gid] && involves(ix.byId[gid], t) ? gid : (t === info.team ? info.game : null);
+      setTeam(t, g);
+    }).catch(function () {
+      if (tok !== S.seasonToken) return;
+      el.board.innerHTML = '<p class="ge-msg" style="grid-column:1 / -1">The ' + esc(info.id) + ' season could not be loaded. Please refresh the page to try again.</p>';
+    });
+  }
 
+  init();
+
+  function init() {
+    el.season.innerHTML = SEASONS.map(function (x) { return '<option value="' + x.id + '">' + x.id + '</option>'; }).join('');
     var h = parseHash();
-    var team = h.team && ix.teams[h.team] ? h.team : DEFAULT_TEAM;
-    var gid = h.game && ix.byId[h.game] && involves(ix.byId[h.game], team) ? h.game : null;
-    if (!gid && team === DEFAULT_TEAM) gid = DEFAULT_GAME;
-    setTeam(team, gid);
+    openSeason(h.season, h.team, h.game);
 
+    el.season.addEventListener('change', function () { openSeason(el.season.value, S.team, null); });
     el.team.addEventListener('change', function () { setTeam(el.team.value, null); });
     el.game.addEventListener('change', function () { showGame(+el.game.value); });
     el.prev.addEventListener('click', function () { step(-1); });
@@ -103,7 +134,8 @@
     syncRunButtons();
     window.addEventListener('hashchange', function () {
       var h2 = parseHash();
-      if (h2.team && ix.teams[h2.team]) {
+      if (h2.season && h2.season !== S.season) { openSeason(h2.season, h2.team, h2.game); return; }
+      if (h2.team && S.ix && S.ix.teams[h2.team]) {
         if (h2.team !== S.team || h2.game !== S.gameId) setTeam(h2.team, h2.game);
       } else {
         writeHash();      // not a team we know: keep showing the current game
@@ -133,6 +165,7 @@
     if (g.stage === 'Playoffs') return 'Playoffs';
     if (g.stage === 'Play-In Tournament') return 'Play-In Tournament';
     if (g.stage === 'NBA Cup Championship') return 'NBA Cup Championship';
+    if (g.stage === 'In-Season Tournament Championship') return 'In-Season Tournament Championship';   // 2023-24
     return 'Regular season';
   }
 
@@ -160,7 +193,7 @@
     var s = MONTHS[+d[1] - 1] + ' ' + (+d[2]) + '  ·  ' + (home ? 'vs ' : 'at ') + opp + '  ·  ' + (my > their ? 'W ' : 'L ') + my + '-' + their;
     if (g.ot) s += g.ot === 1 ? ' (OT)' : ' (' + g.ot + 'OT)';
     if (g.stage === 'Playoffs' || g.stage === 'Play-In Tournament') s += '  ·  ' + g.detail.replace(/^(East|West) /, '').replace('NBA Finals, ', 'Finals, ');
-    else if (g.detail && /NBA Cup (quarter|semi)/.test(g.detail)) s += '  ·  ' + g.detail;
+    else if (g.detail && /(NBA Cup|In-Season Tournament) (quarter|semi)/.test(g.detail)) s += '  ·  ' + g.detail;
     return s;
   }
 
@@ -201,12 +234,19 @@
     });
   }
 
+  /* A link to one game: #2025-26/NY/401859967 (season, team, game). Links from before there was a
+     season choice (#OKC/401766128) open that game in OLD_LINKS; a team alone (#OKC) opens the newest season. */
   function parseHash() {
-    var m = (location.hash || '').replace('#', '').split('/');
-    return { team: m[0] ? decodeURIComponent(m[0]).toUpperCase() : null, game: m[1] ? +m[1] : null };
+    var m = (location.hash || '').replace('#', '').split('/').map(function (x) { try { return decodeURIComponent(x); } catch (e) { return x; } });
+    var season = null;
+    if (/^\d{4}-\d{2}$/.test(m[0] || '')) season = m.shift();
+    var team = m[0] ? m[0].toUpperCase() : null, game = m[1] ? +m[1] : null;
+    if (!season && game) season = OLD_LINKS;
+    if (season && !seasonInfo(season)) season = null;
+    return { season: season, team: team, game: game };
   }
   function writeHash() {
-    var h = '#' + S.team + '/' + S.gameId;
+    var h = '#' + S.season + '/' + S.team + '/' + S.gameId;
     if (location.hash !== h) history.replaceState(null, '', h);
   }
 

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NBA Game Explorer · Robert Butts</title>
 <link rel="canonical" href="https://robert-butts.com/nba-games/">
-<meta name="description" content="Pick any team and any 2024-25 NBA game to see the score difference after every scoring play, with lead changes, scoring runs, and timeouts marked.">
-<meta property="og:title" content="NBA Game Explorer: every 2024-25 game, one scoring play at a time">
+<meta name="description" content="Pick a season, a team, and any NBA game from 2021-22 to 2025-26 to see the score difference after every scoring play, with scoring runs and timeouts marked.">
+<meta property="og:title" content="NBA Game Explorer: every game from 2021-22 to 2025-26, one scoring play at a time">
 <meta property="og:description" content="Pick a team and a game to see how the lead moved, where the runs came from, and when each team called timeout.">
 <meta property="og:image" content="https://robert-butts.com/nba-games/share.jpg">
 <meta property="og:type" content="website">
@@ -15,19 +15,23 @@
   ============================================================
   NBA GAME EXPLORER (nba-games/index.html)
   Lives at robert-butts.com/nba-games/
-  A link straight to one game: nba-games/#OKC/401766128
-  (team abbreviation, then ESPN's game id)
+  A link straight to one game: nba-games/#2025-26/NY/401859967
+  (season, team abbreviation, then ESPN's game id). Older links
+  without a season (nba-games/#OKC/401766128) open 2024-25 games.
 
   Files in this folder:
-    explorer.js             draws everything on this page
-    data/2024-25/games.json the 30 teams and one row per game
-    data/2024-25/g/<id>.json one file per game (every play)
-    share.jpg               the preview image for social media
+    explorer.js               draws everything on this page
+    data/<season>/games.json  the 30 teams and one row per game
+    data/<season>/g/<id>.json one file per game (every play)
+    share.jpg                 the preview image for social media
 
   The data files are built by build_games.py from ESPN's
   play-by-play and schedule files, as collected by the
   SportsDataverse project. To add a season, run the build
-  script for it and add the season to SEASONS in explorer.js.
+  script for it and add one line to SEASONS in explorer.js.
+  EDIT when a season is added: the description and title above,
+  the season list under "The data" below, the explorer's card on
+  deep-dives.html, and its line on the home page.
   ============================================================
 -->
 
@@ -47,6 +51,7 @@
 .ge-controls{display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 18px; margin-bottom:22px}
 .ge-field{display:flex; flex-direction:column; gap:7px; min-width:0}
 .ge-field span{font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
+.ge-field.season{flex:0 0 130px}
 .ge-field.team{flex:0 1 270px}
 .ge-field.game{flex:1 1 380px}
 .ge select{
@@ -197,6 +202,7 @@
 }
 @media (max-width:620px){
   .ge-field.team, .ge-field.game{flex:1 1 100%}
+  .ge-field.season{flex:1 1 100%}
   .ge-board{gap:10px; padding:14px}
   .ge-side{padding:8px; column-gap:10px}
   .ge-badge{width:40px; height:40px; font-size:.7rem}
@@ -270,6 +276,7 @@
   <div class="wrap">
 
     <div class="ge-controls">
+      <label class="ge-field season"><span>Season</span><select id="geSeason" aria-label="Season"></select></label>
       <label class="ge-field team"><span>Team</span><select id="geTeam" aria-label="Team"></select></label>
       <label class="ge-field game"><span>Game</span><select id="geGame" aria-label="Game"></select></label>
       <div class="ge-steps">
@@ -279,7 +286,7 @@
     </div>
 
     <div class="ge-board" id="geBoard" aria-live="polite">
-      <p class="ge-msg ge-loading" style="grid-column:1 / -1">Loading the 2024-25 season&hellip;</p>
+      <p class="ge-msg ge-loading" style="grid-column:1 / -1">Loading the season&hellip;</p>
       <noscript><p class="ge-msg" style="grid-column:1 / -1">This explorer needs JavaScript to draw the games. Please turn JavaScript on, or open the <a href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" style="text-decoration:underline">Tableau version</a> of one game.</p></noscript>
     </div>
 
@@ -355,8 +362,8 @@
       </div>
       <div>
         <h3>The data</h3>
-        <p>The season here includes 1,321 games: the regular season, the NBA Cup Championship, the Play-In Tournament, and the playoffs.</p>
-        <p>ESPN's play-by-play and schedule data for the 2024-25 season, as collected by the <a href="https://github.com/sportsdataverse/sportsdataverse-data" target="_blank" rel="noopener">SportsDataverse</a> project, which also makes the <a href="https://hoopr.sportsdataverse.org/" target="_blank" rel="noopener">hoopR</a> package for R. The largest lead for each team matches ESPN's box scores in every game but two. In one of those games, ESPN's plays do not add up to the official score, and the page says so.</p>
+        <p>Each season includes the regular season, the Play-In Tournament, and the playoffs, plus the NBA Cup Championship from 2023-24 on (that first year, it was called the In-Season Tournament). That makes 1,321 games in 2025-26, 1,321 in 2024-25, 1,319 in 2023-24, 1,319 in 2022-23, and 1,323 in 2021-22. Two games are missing. ESPN has no play-by-play for the Clippers at the Bulls on January 20, 2026, and its play-by-play for the Cavaliers at the Trail Blazers on January 12, 2023, stops in the third quarter.</p>
+        <p>ESPN's play-by-play and schedule data, as collected by the <a href="https://github.com/sportsdataverse/sportsdataverse-data" target="_blank" rel="noopener">SportsDataverse</a> project, which also makes the <a href="https://hoopr.sportsdataverse.org/" target="_blank" rel="noopener">hoopR</a> package for R. I check each team's largest lead against ESPN's box scores, and they match in all but 11 of 13,203 team-games. In 16 games, some of ESPN's plays are out of order or do not add up to the official score, and the page says so on those games.</p>
       </div>
       <div>
         <h3>Credits</h3>
