@@ -3,229 +3,171 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NBA Game Explorer · Robert Butts</title>
-<link rel="canonical" href="https://robert-butts.com/nba-games/">
-<meta name="description" content="Pick any team and any 2024-25 NBA game to see the score difference after every scoring play, with lead changes, scoring runs, and timeouts marked.">
-<meta property="og:title" content="NBA Game Explorer: every 2024-25 game, one scoring play at a time">
-<meta property="og:description" content="Pick a team and a game to see how the lead moved, where the runs came from, and when each team called timeout.">
-<meta property="og:image" content="https://robert-butts.com/nba-games/share.jpg">
+<title>Robert Butts · Data Visualization Portfolio</title>
+<link rel="canonical" href="https://robert-butts.com/">
+<meta name="description" content="Robert Butts explores interesting questions and helps people see data in new ways and build the skills to tell their own stories.">
+<meta property="og:title" content="Robert Butts · Data Visualization Portfolio">
+<meta property="og:description" content="I explore interesting questions. I help people see data in new ways and build the skills to tell their own stories.">
 <meta property="og:type" content="website">
 
 <!--
   ============================================================
-  NBA GAME EXPLORER (nba-games/index.html)
-  Lives at robert-butts.com/nba-games/
-  A link straight to one game: nba-games/#OKC/401766128
-  (team abbreviation, then ESPN's game id)
+  HOME PAGE (index.html)
+  One hero and nothing else (no footer on this page). The story:
+  a large 3D cloud of data points turns slowly and leans toward the
+  mouse; the message along the bottom appears in two parts ("I explore
+  interesting questions." then "I help people see data..."); the
+  cloud falls flat onto a coordinate plane; after a short pause a
+  shape for each of six favorite projects rises out of the plane's
+  triangle grid, one at a time; at the end all six stand together,
+  and each one is a link. Faint names of data sources drift behind
+  the scene. The name is in the menu at the top (and in a heading
+  that screen readers announce), so the bottom holds only the message,
+  centered: the first line in IBM Plex Mono with a blinking blue
+  cursor, the second in IBM Plex Sans, then a round button between
+  two fading lines.
+  The animation is drawn by home-hero.js; the six shapes are in
+  home-shapes.js.
 
-  Files in this folder:
-    explorer.js             draws everything on this page
-    data/2024-25/games.json the 30 teams and one row per game
-    data/2024-25/g/<id>.json one file per game (every play)
-    share.jpg               the preview image for social media
-
-  The data files are built by build_games.py from ESPN's
-  play-by-play and schedule files, as collected by the
-  SportsDataverse project. To add a season, run the build
-  script for it and add the season to SEASONS in explorer.js.
+  EDIT the data sources in the list marked "FAINT DATA SOURCES".
+  EDIT the six projects in the list near the bottom of the hero
+  (search for "THE SIX PROJECTS"): each link's name, description,
+  address (href), color (--pc), and shape (data-shape, one of:
+  ball, sankey, bars, ohio, brick, goose).
+  Without three.js or WebGL, the list shows as plain cards.
   ============================================================
 -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
-<noscript><style>.ge-loading{display:none}</style></noscript>
+<link rel="stylesheet" href="style.css">
+<!-- old links to the About section on this page go to the About page -->
+<script>if (location.hash === '#about') location.replace('about');</script>
+<!-- On a first visit with the 3D scene, the message in the bar starts hidden, and home-hero.js shows it in
+     two parts as the story plays. Return visits, reduced motion, and devices without the scene see it at once.
+     If the scene has not started after 5 seconds, the message shows anyway. -->
+<script>
+(function () {
+  var d = document.documentElement, seen = false;
+  try { seen = !!sessionStorage.getItem('rb-home-seen'); } catch (e) { /* storage blocked */ }
+  if (seen || !window.WebGLRenderingContext || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  d.classList.add('hh-tell');
+  setTimeout(function () { if (!window.HOME_HERO) d.classList.remove('hh-tell'); }, 5000);
+})();
+</script>
 
 <style>
-/* ===== Page styles for this page only ===== */
-.ge{--accent:var(--amber); --accent-dim:var(--amber-dim)}
-.ge .eyebrow::before{background:var(--accent)}
-.ge-app{padding-top:34px}
+/* ===== Page styles for the home page only ===== */
 
-/* pickers */
-.ge-controls{display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 18px; margin-bottom:22px}
-.ge-field{display:flex; flex-direction:column; gap:7px; min-width:0}
-.ge-field span{font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
-.ge-field.team{flex:0 1 270px}
-.ge-field.game{flex:1 1 380px}
-.ge select{
-  width:100%; appearance:none; -webkit-appearance:none; font:inherit; font-size:.95rem; color:var(--text);
-  background:var(--panel-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238B97A7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border:1px solid var(--line-2); border-radius:11px; padding:12px 40px 12px 14px; cursor:pointer;
-  text-overflow:ellipsis; transition:border-color .18s ease, box-shadow .18s ease}
-.ge select:hover{border-color:var(--faint)}
-.ge select:focus-visible{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-dim)}
-.ge select option, .ge select optgroup{background:var(--panel-2); color:var(--text)}
-.ge-steps{display:flex; gap:8px}
-.ge-sbtn{font-family:var(--mono); font-size:.76rem; letter-spacing:.02em; color:var(--text); background:var(--panel);
-  border:1px solid var(--line-2); border-radius:11px; padding:12px 14px; cursor:pointer; white-space:nowrap;
-  transition:border-color .18s ease, color .18s ease}
-.ge-sbtn:hover:not(:disabled){border-color:var(--accent); color:var(--accent)}
-.ge-sbtn:disabled{opacity:.4; cursor:default}
-.ge-sbtn:focus-visible, .ge-link:focus-visible, .ge-plot:focus-visible, .ge-list summary:focus-visible, .ge-check input:focus-visible + i{outline:2px solid var(--accent); outline-offset:2px}
+/* THE HERO: the whole screen. The 3D scene (home-hero.js) fills a near-black space; along the bottom,
+   below a faint line, the message sits centered with the button under it. The words use the site's
+   own white and blue. */
+:root{--bg:#05070B}
+.home-hero{position:relative; overflow:hidden; isolation:isolate; padding:0; min-height:100vh; min-height:100svh;
+  display:flex; flex-direction:column; justify-content:flex-end}
+.home-hero.has-h3d{padding-top:min(56vh, 480px)}   /* the least room the scene gets above the bar */
+.hh-stage{position:absolute; inset:0; z-index:0; opacity:0; transition:opacity 1s ease}
+.hh-stage.on{opacity:1}
+.hh-stage canvas{display:block}
 
-/* scoreboard */
-.ge-board{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1fr); gap:18px; align-items:stretch;
-  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px}
-.ge-side{display:grid; grid-template-columns:auto minmax(0, 1fr); grid-template-rows:auto auto; column-gap:14px; row-gap:10px; align-content:center;
-  border-radius:12px; padding:10px 12px; position:relative}
-.ge-side.sel{background:rgba(255,255,255,.025); box-shadow:inset 0 0 0 1px var(--tc)}
-.ge-side.home{direction:rtl} .ge-side.home > *{direction:ltr}
-.ge-badge{width:54px; height:54px; border-radius:50%; display:grid; place-items:center; font-family:var(--mono); font-weight:600; font-size:.82rem;
-  letter-spacing:.04em; color:#0E1116; background:var(--tc); grid-row:1 / 3}
-.ge-tname{font-family:var(--display); font-weight:600; font-size:1.08rem; line-height:1.2; align-self:end}
-.ge-ha{font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint); align-self:start}
-.ge-ha b{color:var(--tc); font-weight:500}
-.ge-score{grid-column:1 / -1; font-family:var(--display); font-weight:600; font-size:clamp(2.8rem, 6vw, 4.2rem); line-height:.95; letter-spacing:-.02em; color:var(--muted)}
-.ge-side.won .ge-score{color:var(--text)}
-.ge-side.home .ge-score{text-align:right}
-.ge-mid{text-align:center; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:4px 0}
-.ge-stage{font-family:var(--mono); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
-.ge-detail{font-family:var(--display); font-weight:600; font-size:1.06rem; margin-top:-4px}
-.ge-facts{display:grid; gap:3px; font-size:.88rem; color:var(--muted)}
-.ge-facts b{color:var(--text); font-weight:500}
-.ge-lines{border-collapse:collapse; font-family:var(--mono); font-size:.74rem; color:var(--muted); margin-top:4px}
-.ge-lines th, .ge-lines td{padding:3px 8px; text-align:center; font-weight:400}
-.ge-lines thead th{color:var(--faint); font-size:.66rem; letter-spacing:.08em}
-.ge-lines tbody th{text-align:left; color:var(--text)}
-.ge-lines td.t{color:var(--text); font-weight:600}
-.ge-swap{font-family:var(--mono); font-size:.72rem; color:var(--muted); background:none; border:0; cursor:pointer; text-decoration:underline; text-underline-offset:3px; padding:2px}
-.ge-swap:hover{color:var(--accent)}
+/* the bottom of the hero: a faint line, the message centered below it, then the button between two
+   fading lines. The scene's floor shows through the top, then it darkens so the words read clearly. */
+.hh-bottom{position:relative; z-index:2; padding:0 0 clamp(28px, 4.4vh, 44px);
+  background:linear-gradient(to bottom, rgba(5,7,11,0) 0, rgba(5,7,11,.84) 70px, var(--bg) 170px)}
+.hh-row{display:flex; flex-direction:column; align-items:center; gap:22px; text-align:center; padding-top:clamp(22px, 3.2vh, 30px)}
+.hh-row::before{content:""; align-self:stretch; height:1px; margin-bottom:4px; background:rgba(255,255,255,.08)}   /* the faint line */
+.hh-say{margin:0; color:var(--text)}
+.hh-say > span{display:block}
+.hh-say-a{font-family:var(--mono); font-weight:500; font-size:clamp(22px, 2.25vw, 32px); line-height:1.25; letter-spacing:-.02em}
+.hh-say-b{max-width:760px; margin:16px auto 0; font-family:var(--body); font-size:clamp(16px, 1.25vw, 18px); line-height:1.55}
+/* the blinking blue cursor at the end of the first line */
+.hh-cur{display:inline-block; width:.58em; height:1.05em; margin-left:8px; vertical-align:-.16em; background:var(--blue); animation:hhBlink 1.1s steps(1) infinite}
+@keyframes hhBlink{ 50%{opacity:0} }
+/* the button, between two lines that fade out toward the edges */
+.hh-cta{align-self:stretch; display:flex; align-items:center; gap:28px; margin-top:4px; transition:opacity .9s ease}
+.hh-cta::before, .hh-cta::after{content:""; flex:1 1 0; height:1px; background:linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.12))}
+.hh-cta::after{background:linear-gradient(to left, rgba(255,255,255,0), rgba(255,255,255,.12))}
+.hh-cta:has(.hh-btn[hidden]){display:none}
+.hh-btn{flex:none; display:inline-flex; align-items:center; gap:12px; padding:12px 30px; border:1px solid rgba(232,237,244,.28); border-radius:999px;
+  background:none; font-family:var(--mono); font-weight:500; font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--text); cursor:pointer;
+  transition:color .2s ease, border-color .2s ease}
+.hh-btn svg{flex:none; width:16px; height:16px}
+.hh-btn:hover, .hh-btn:focus-visible{color:var(--blue); border-color:var(--blue)}
+.hh-btn:focus-visible{outline:2px solid var(--blue); outline-offset:4px}
+.hh-btn[hidden]{display:none}
 
-/* summary numbers */
-.ge-stats{display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:12px; margin:14px 0}
-.ge-stat{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-width:0}
-.ge-stat-k{font-family:var(--mono); font-size:.66rem; letter-spacing:.12em; text-transform:uppercase; color:var(--faint)}
-.ge-stat-v{font-family:var(--display); font-weight:600; font-size:1.9rem; line-height:1.1; margin-top:6px}
-.ge-pair{display:grid; gap:4px; margin-top:8px}
-.ge-pair div{display:flex; justify-content:space-between; gap:10px; align-items:baseline; font-size:.86rem; color:var(--muted)}
-.ge-pair div span:first-child{display:inline-flex; align-items:center; gap:7px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-.ge-pair i{width:9px; height:9px; border-radius:50%; background:var(--tc); flex:none}
-.ge-pair b{font-family:var(--display); font-weight:600; font-size:1.12rem; color:var(--text); white-space:nowrap}
-.ge-stat-t{margin-top:6px; font-family:var(--mono); font-size:.68rem; color:var(--faint); line-height:1.4}
+/* FAINT DATA SOURCES: dark names drifting behind the scene, like the R code behind the recall() page.
+   home-hero.js places them; they show only with the 3D scene. */
+.hh-sources{display:none}
+.has-h3d .hh-sources{display:block; position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.hh-src{position:absolute; left:0; top:0; font-family:var(--mono); font-size:clamp(12px, 1.3vw, 19px); line-height:1; color:#2E3845;
+  white-space:nowrap; user-select:none; opacity:0; transition:opacity 1.2s ease}
+.hh-src.on{opacity:.6}
+.is-final .hh-src.on{opacity:.2}   /* once all six stand together, the names step back so the project names read clearly */
+.hh-src i{display:block; font-style:normal; animation:hhDrift var(--d, 4s) ease-in-out var(--dl, 0s) infinite alternate}
+@keyframes hhDrift{ from{transform:translateY(0)} to{transform:translateY(var(--dy, 20px))} }
 
-/* chart */
-.ge-chart{margin:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px 16px}
-.ge-chart-top{display:flex; flex-direction:column; gap:14px; margin-bottom:12px}
-.ge-chart-top h2{font-family:var(--display); font-weight:600; font-size:1.2rem}
-.ge-chart-top p{font-size:.86rem; color:var(--muted); margin-top:3px}
-/* the run and timeout controls under the chart title */
-.ge-toggles{display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px}
-.ge-seg{display:inline-flex; flex-wrap:wrap; align-items:center; gap:0; margin:0; padding:0; border:0; min-width:0}
-.ge-seg legend:not(.ge-sr){float:left; margin-right:10px; padding:0; font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--faint)}
-.ge-seg label{position:relative; cursor:pointer}
-.ge-seg input{position:absolute; opacity:0; width:1px; height:1px}
-.ge-seg span{display:inline-flex; align-items:baseline; gap:6px; padding:7px 11px; font-family:var(--mono); font-size:.72rem; color:var(--muted);
-  border:1px solid var(--line-2); margin-left:-1px; user-select:none; transition:background .15s ease, color .15s ease, border-color .15s ease}
-.ge-seg label:first-of-type span{border-radius:9px 0 0 9px; margin-left:0}
-.ge-seg label:last-of-type span{border-radius:0 9px 9px 0}
-.ge-seg span em{font-style:normal; color:var(--faint); font-size:.66rem}
-.ge-seg label:hover span{color:var(--text)}
-.ge-seg input:checked + span{background:var(--accent); border-color:var(--accent); color:#0E1116; position:relative; z-index:1}
-.ge-seg input:checked + span em{color:rgba(14,17,22,.7)}
-.ge-seg input:focus-visible + span{outline:2px solid var(--accent); outline-offset:2px; position:relative; z-index:2}
-.ge-check{display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:.72rem; color:var(--muted); cursor:pointer; user-select:none}
-.ge-check input{position:absolute; opacity:0; width:1px; height:1px}
-.ge-check i{width:16px; height:16px; border-radius:5px; border:1.5px solid var(--line-2); display:grid; place-items:center; transition:background .15s ease, border-color .15s ease}
-.ge-check input:checked + i{background:var(--accent); border-color:var(--accent)}
-.ge-check input:checked + i::after{content:""; width:8px; height:4px; border:2px solid #0E1116; border-top:0; border-right:0; transform:translateY(-1px) rotate(-45deg)}
-.ge-plotwrap{position:relative}
-.ge-plot{position:relative; touch-action:pan-y; border-radius:10px; outline:none}
-.ge-plot svg{display:block; width:100%; height:auto; overflow:visible}
-.ge-plot text{font-family:var(--mono); font-size:10.5px; fill:var(--faint)}
-.ge-plot .lead-lab{font-size:10px; letter-spacing:.12em; font-weight:600}
-.ge-plot .q-lab{font-size:10.5px; letter-spacing:.08em; fill:var(--muted)}
-.ge-plot .run-lab{font-size:10px; font-weight:600}
-.ge-legend{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:10px; font-family:var(--mono); font-size:.7rem; color:var(--faint)}
-.ge-legend span{display:inline-flex; align-items:center; gap:7px}
-.ge-legend svg{flex:none}
-.ge-tip{position:absolute; z-index:5; pointer-events:none; max-width:290px; background:#0A0D12; border:1px solid var(--line-2); border-radius:12px;
-  padding:11px 13px; box-shadow:0 14px 34px rgba(0,0,0,.45); font-size:.84rem; line-height:1.45; opacity:0; transition:opacity .12s ease}
-.ge-tip.on{opacity:1}
-.ge-tip .k{font-family:var(--mono); font-size:.68rem; letter-spacing:.08em; color:var(--faint); text-transform:uppercase}
-.ge-tip .s{font-family:var(--display); font-weight:600; font-size:1rem; color:var(--text); margin-top:2px}
-.ge-tip .m{font-family:var(--mono); font-size:.74rem; margin-top:1px}
-.ge-tip .d{color:var(--muted); margin-top:6px}
-.ge-note{margin-bottom:14px; padding:12px 16px; border-radius:12px; background:var(--amber-dim); border:1px solid rgba(240,185,90,.35); font-size:.88rem; color:var(--text)}
-.ge-msg{padding:60px 10px; text-align:center; color:var(--muted)}
-.ge-sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
-.ge-caption{font-size:.84rem; color:var(--muted); margin-top:10px}
+/* the message tells the story with the scene: on a first visit (.hh-tell) each part rises in when
+   home-hero.js says so (.say-a, then .say-b), and the button comes with the first part */
+.hh-say > span{transition:opacity .9s ease, transform 1s cubic-bezier(.2,.8,.2,1)}
+.hh-tell .hh-say > span{opacity:0; transform:translateY(16px)}
+.hh-tell .hh-cta{opacity:0; pointer-events:none}
+.hh-tell.say-a .hh-say-a, .hh-tell.say-b .hh-say-b{opacity:1; transform:none}
+.hh-tell.say-a .hh-cta{opacity:1; pointer-events:auto}
+/* otherwise the bar fades up once as the page opens */
+.js-anim:not(.hh-tell) .hh-row{opacity:0; transform:translateY(12px)}
+.js-anim.loaded:not(.hh-tell) .hh-row{opacity:1; transform:none; transition:opacity .7s ease .2s, transform .7s cubic-bezier(.2,.8,.2,1) .2s}
 
-/* lists and actions */
-.ge-lists{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; margin-top:14px; align-items:start}
-.ge-list{background:var(--panel); border:1px solid var(--line); border-radius:14px}
-.ge-list summary{cursor:pointer; list-style:none; padding:14px 16px; font-family:var(--display); font-weight:600; font-size:1rem; display:flex; justify-content:space-between; align-items:center; border-radius:14px}
-.ge-list summary::-webkit-details-marker{display:none}
-.ge-list summary::after{content:"+"; font-family:var(--mono); font-weight:400; color:var(--faint); font-size:1.1rem}
-.ge-list[open] summary::after{content:"\2212"}
-.ge-list ol{list-style:none; padding:0 16px 14px; display:grid; gap:9px; max-height:420px; overflow:auto}
-.ge-list li{display:grid; grid-template-columns:72px minmax(0, 1fr); gap:10px; font-size:.86rem; color:var(--muted); line-height:1.5}
-.ge-list li .t{font-family:var(--mono); font-size:.72rem; color:var(--faint); padding-top:2px}
-.ge-list li b{color:var(--text); font-weight:600}
-.ge-list li i{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--tc); margin-right:6px}
-.ge-list li i.hollow{background:none; box-shadow:inset 0 0 0 1.5px var(--tc)}
-.ge-list .none{padding:0 16px 14px; font-size:.86rem; color:var(--faint)}
-.ge-actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; align-items:center}
-.ge-link{font-family:var(--mono); font-size:.78rem; color:var(--text); background:var(--panel); border:1px solid var(--line-2); border-radius:11px;
-  padding:11px 15px; cursor:pointer; display:inline-flex; gap:8px; align-items:center; transition:border-color .18s ease, color .18s ease}
-.ge-link:hover{border-color:var(--accent); color:var(--accent)}
-.ge-copied{font-family:var(--mono); font-size:.74rem; color:var(--green)}
+/* THE SIX PROJECTS, as plain cards (what shows without the 3D scene) */
+.home-hero:not(.has-h3d){min-height:0; padding-top:66px}
+.home-hero:not(.has-h3d) .hh-projects{padding-top:36px}
+.hh-projects{position:relative; z-index:2; width:100%; max-width:var(--maxw); margin:0 auto; padding:0 28px 72px;
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px}
+.hp{--pc:var(--blue); display:flex; flex-direction:column; gap:6px; padding:18px 20px; background:var(--panel); border:1px solid var(--line);
+  border-left:3px solid var(--pc); border-radius:12px; color:inherit; transition:border-color .2s ease}
+.hp:hover{border-color:var(--pc)}
+.hp:focus-visible{outline:2.5px solid var(--pc); outline-offset:4px; border-radius:12px}
+.hp-cap{display:flex; flex-direction:column; gap:6px}
+.hp-name{font-family:var(--display); font-weight:600; font-size:1.15rem; line-height:1.2}
+.hp-num{display:block; font-family:var(--mono); font-size:.7rem; letter-spacing:.12em; color:var(--pc); margin-bottom:4px}
+.hp-desc{font-size:.92rem; line-height:1.55; color:var(--muted)}
 
-/* reading guide, definitions, credits */
-.ge-h2{font-family:var(--display); font-weight:600; font-size:clamp(1.5rem, 2.4vw, 1.9rem); letter-spacing:-.01em; margin-bottom:18px}
-.ge-cols{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:26px 32px}
-.ge-cols h3{font-family:var(--mono); font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; font-weight:500}
-.ge-cols p{color:var(--muted); line-height:1.65; font-size:.95rem}
-.ge-cols p + p{margin-top:10px}
-.ge-cols a{color:var(--text); text-decoration:underline; text-underline-offset:2px}
-.ge-cols b{color:var(--text); font-weight:600}
-.ge-fine{margin-top:30px; font-size:.82rem; color:var(--faint); max-width:90ch; line-height:1.6}
-.ge-back{margin-top:34px}
+/* THE SIX PROJECTS, laid over their shapes (home-hero.js moves and sizes each link) */
+.has-h3d .hh-projects{position:absolute; inset:0; z-index:3; max-width:none; margin:0; padding:0; display:block; pointer-events:none}
+.has-h3d .hp{position:absolute; left:0; top:0; display:block; padding:0; background:none; border:0; border-radius:10px;
+  opacity:0; pointer-events:none; transition:opacity .35s ease}
+.has-h3d .hp.show{opacity:1; pointer-events:auto}
+.has-h3d .hp-cap{position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:100%; gap:4px; text-align:center; align-items:center}
+.has-h3d .hp-name{font-family:var(--mono); font-weight:500; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; line-height:1.45;
+  color:var(--muted); transition:color .2s ease}
+.has-h3d .hp-num{display:inline; margin:0 .7em 0 0; font-size:inherit; letter-spacing:inherit}
+.has-h3d .hp:hover .hp-name, .has-h3d .hp:focus-visible .hp-name{color:var(--pc)}
+.has-h3d .hp:not(.single) .hp-desc{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}   /* still read aloud */
+.has-h3d .hp.single .hp-cap{width:max(100%, 300px)}
+.has-h3d .hp.single .hp-name{color:var(--text)}
+.has-h3d .hp.single .hp-desc{font-size:.9rem; line-height:1.5; max-width:34ch}
 
-@media (max-width:1060px){
-  .ge-stats{grid-template-columns:repeat(3, minmax(0, 1fr))}
-  .ge-lists{grid-template-columns:1fr}
-}
-@media (max-width:700px){
-  .ge-stats{grid-template-columns:repeat(2, minmax(0, 1fr))}
-}
-@media (max-width:900px){
-  .ge-board{grid-template-columns:1fr 1fr; padding:18px}
-  .ge-mid{grid-column:1 / -1; grid-row:2}
-  .ge-cols{grid-template-columns:1fr}
-}
-@media (max-width:620px){
-  .ge-field.team, .ge-field.game{flex:1 1 100%}
-  .ge-board{gap:10px; padding:14px}
-  .ge-side{padding:8px; column-gap:10px}
-  .ge-badge{width:40px; height:40px; font-size:.7rem}
-  .ge-tname{font-size:.92rem}
-  .ge-chart{padding:16px 12px 12px}
-  .ge-steps{width:100%}
-  .ge-sbtn{flex:1}
-  .ge-tip{position:static; max-width:none; opacity:1; margin-top:10px; box-shadow:none; min-height:94px}
-  .ge-tip:not(.on) .k, .ge-tip:not(.on) .s, .ge-tip:not(.on) .m{display:none}
-  .ge-lines{font-size:.68rem}
-  .ge-lines th, .ge-lines td{padding:3px 5px}
-}
-@media (max-width:620px){
-  .ge-seg legend:not(.ge-sr){float:none; width:100%; margin:0 0 6px}
-  .ge-seg span{padding:8px 10px}
+@media (max-width:999px){
+  .home-hero.has-h3d{padding-top:calc(66px + min(110vw, 430px))}
+  .home-hero.has-h3d.is-final{padding-top:calc(66px + min(150vw, 600px))}   /* more room when all six stand together */
+  .hh-cta{gap:16px}
+  .has-h3d .hp-name{font-size:.66rem; letter-spacing:.06em}
 }
 @media (prefers-reduced-motion:reduce){
-  .ge-tip, .ge select, .ge-sbtn, .ge-link, .ge-seg span{transition:none}
+  .hh-stage, .has-h3d .hp, .hh-btn, .hh-cta, .hh-src, .hh-say > span{transition:none}
+  .hh-src i, .hh-cur{animation:none}
 }
 </style>
 </head>
 
-<body class="ge">
+<body>
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- ===== NAV (same as every page, with ../ because this page sits in a folder; Deep dives is the current section) ===== -->
+<!-- ===== NAV (keep identical on every page) ===== -->
 <header class="nav" id="nav">
   <div class="nav-inner">
-    <a class="brand" href="../" aria-label="Home">
+    <a class="brand" href="./" aria-label="Home" aria-current="page">
       <span class="mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none">
           <path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
@@ -236,188 +178,101 @@
       Robert Butts
     </a>
     <nav class="nav-links" aria-label="Primary">
-      <a class="section-link" href="../work">Work</a>
-      <a class="section-link active" href="../deep-dives" aria-current="page">Deep dives</a>
-      <a class="section-link" href="../gallery">Chart Gallery</a>
-      <a class="section-link" href="../practice">Practice</a>
-      <a class="section-link" href="../about">About</a>
-      <a class="nav-cta" href="../contact">Get in touch</a>
+      <a class="section-link" href="work">Work</a>
+      <a class="section-link" href="deep-dives">Deep dives</a>
+      <a class="section-link" href="gallery">Chart Gallery</a>
+      <a class="section-link" href="practice">Practice</a>
+      <a class="section-link" href="about">About</a>
+      <a class="nav-cta" href="contact">Get in touch</a>
     </nav>
     <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu"><span></span></button>
   </div>
 </header>
 <div class="mobile-menu" id="mobileMenu" aria-label="Menu">
-  <a href="../">Home</a>
-  <a href="../work">Work</a>
-  <a href="../deep-dives">Deep dives</a>
-  <a href="../gallery">Chart Gallery</a>
-  <a href="../practice">Practice</a>
-  <a href="../about">About</a>
-  <a href="../contact">Get in touch</a>
+  <a href="./">Home</a>
+  <a href="work">Work</a>
+  <a href="deep-dives">Deep dives</a>
+  <a href="gallery">Chart Gallery</a>
+  <a href="practice">Practice</a>
+  <a href="about">About</a>
+  <a href="contact">Get in touch</a>
 </div>
 
 <main id="main">
 
-<!-- ===== PAGE HEADER ===== -->
-<div class="page-head">
-  <div class="wrap">
-    <h1 class="ph-b">NBA Game Explorer</h1>
+<section class="home-hero" id="homeHero" aria-labelledby="homeTitle">
+  <!-- HERO ANIMATION: drawn by home-hero.js (timing and wording are at the top of that file).
+       To remove it, delete this line and the three script lines at the bottom of the page;
+       the six projects then show as plain cards. -->
+  <!-- FAINT DATA SOURCES behind the scene. EDIT: one source per line. -->
+  <div class="hh-sources" aria-hidden="true">
+    <span class="hh-src">census.gov</span>
+    <span class="hh-src">bls.gov</span>
+    <span class="hh-src">bea.gov</span>
+    <span class="hh-src">data.gov</span>
+    <span class="hh-src">nces.ed.gov</span>
+    <span class="hh-src">fred.stlouisfed.org</span>
+    <span class="hh-src">cdc.gov</span>
+    <span class="hh-src">data.ohio.gov</span>
+    <span class="hh-src">education.ohio.gov</span>
+    <span class="hh-src">nba.com/stats</span>
   </div>
-</div>
+  <div class="hh-stage" data-homehero aria-hidden="true"></div>
 
-<!-- ===== THE EXPLORER ===== -->
-<section class="ge-app" aria-label="Game explorer">
-  <div class="wrap">
-
-    <div class="ge-controls">
-      <label class="ge-field team"><span>Team</span><select id="geTeam" aria-label="Team"></select></label>
-      <label class="ge-field game"><span>Game</span><select id="geGame" aria-label="Game"></select></label>
-      <div class="ge-steps">
-        <button class="ge-sbtn" id="gePrev" type="button">&larr; Earlier game</button>
-        <button class="ge-sbtn" id="geNext" type="button">Later game &rarr;</button>
+  <!-- THE MESSAGE along the bottom. EDIT: its two parts (they appear one after the other): the first line,
+       typed in the code font with a blinking cursor, and the line below it.
+       The heading is hidden on screen (the name is in the menu) but screen readers announce it. -->
+  <div class="hh-bottom">
+    <div class="wrap hh-row">
+      <h1 class="sr-only" id="homeTitle">Robert Butts</h1>
+      <p class="hh-say">
+        <span class="hh-say-a">I explore interesting questions.<span class="hh-cur" aria-hidden="true"></span></span>
+        <span class="hh-say-b">I help people see data in new ways and build the skills to tell their own stories.</span>
+      </p>
+      <div class="hh-cta">
+        <button class="hh-btn" id="hhBtn" type="button" hidden>See all six projects &rarr;</button>
       </div>
-    </div>
-
-    <div class="ge-board" id="geBoard" aria-live="polite">
-      <p class="ge-msg ge-loading" style="grid-column:1 / -1">Loading the 2024-25 season&hellip;</p>
-      <noscript><p class="ge-msg" style="grid-column:1 / -1">This explorer needs JavaScript to draw the games. Please turn JavaScript on, or open the <a href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" style="text-decoration:underline">Tableau version</a> of one game.</p></noscript>
-    </div>
-
-    <div class="ge-stats" id="geStats"></div>
-
-    <figure class="ge-chart">
-      <div class="ge-chart-top">
-        <div>
-          <h2 id="geChartTitle">Score difference throughout the game</h2>
-          <p id="geChartSub">Above the middle line, the team you picked leads. Below it, the other team leads.</p>
-        </div>
-        <!-- EDIT: the run choices. The sizes must match RUN_SIZES in explorer.js. -->
-        <div class="ge-toggles">
-          <fieldset class="ge-seg">
-            <legend>Runs</legend>
-            <label><input type="radio" name="geRunType" value="u" checked><span>Unanswered <em>like 10-0</em></span></label>
-            <label><input type="radio" name="geRunType" value="a"><span>All runs <em>like 12-4</em></span></label>
-          </fieldset>
-          <fieldset class="ge-seg">
-            <legend class="ge-sr">Smallest run to shade</legend>
-            <label><input type="radio" name="geRunSize" value="0"><span>Off</span></label>
-            <label><input type="radio" name="geRunSize" value="6" checked><span>6+</span></label>
-            <label><input type="radio" name="geRunSize" value="7"><span>7+</span></label>
-            <label><input type="radio" name="geRunSize" value="8"><span>8+</span></label>
-            <label><input type="radio" name="geRunSize" value="9"><span>9+</span></label>
-            <label><input type="radio" name="geRunSize" value="10"><span>10+</span></label>
-          </fieldset>
-          <label class="ge-check"><input type="checkbox" id="geShowTo" checked><i></i>Timeouts</label>
-        </div>
-      </div>
-      <div id="geNote"></div>
-      <div class="ge-plotwrap">
-        <div class="ge-plot" id="gePlot" tabindex="0" aria-describedby="geSummary geHowKeys"></div>
-        <div class="ge-tip" id="geTip" role="status" aria-live="polite"><div class="d">Move across the chart to see each scoring play.</div></div>
-      </div>
-      <div class="ge-legend" id="geLegend" aria-hidden="true"></div>
-      <figcaption class="ge-caption" id="geSummary"></figcaption>
-      <p class="ge-sr" id="geHowKeys">When the chart has focus, use the left and right arrow keys to step through scoring plays.</p>
-    </figure>
-
-    <div class="ge-lists" id="geLists"></div>
-
-    <div class="ge-actions">
-      <button class="ge-link" id="geCsv" type="button">Download this game's play-by-play (CSV) <span aria-hidden="true">&#8595;</span></button>
-      <button class="ge-link" id="geCopy" type="button">Copy a link to this game</button>
-      <span class="ge-copied" id="geCopied" role="status" aria-live="polite"></span>
     </div>
   </div>
-</section>
 
-<!-- ===== HOW TO READ IT, DEFINITIONS, CREDITS ===== -->
-<section id="about-data" style="padding-top:0">
-  <div class="wrap">
-    <h2 class="ge-h2 reveal">How to read it</h2>
-    <div class="ge-cols reveal">
-      <div>
-        <h3>The line</h3>
-        <p>The line starts at zero at the opening tip. Each step up or down is one made basket or free throw. When the line is above the middle, the team you picked leads, and the higher it goes, the bigger the lead. The line takes the color of whichever team is ahead.</p>
-      </div>
-      <div>
-        <h3>Lead changes and ties</h3>
-        <p>A <b>lead change</b> happens when the lead passes from one team to the other, even if the score was tied in between. Taking the first lead of the game does not count. <b>Times tied</b> counts each time the score becomes tied after the opening tip.</p>
-      </div>
-      <div>
-        <h3>Runs</h3>
-        <p>An <b>unanswered run</b> is the points one team scores in a row before the other team scores, like 10-0. <b>All runs</b> also counts stretches like 12-4: any stretch of 4 minutes or less in which one team outscores the other by at least the size you pick. Each run starts and ends with that team's baskets, and when two overlap, the chart keeps the bigger one. Runs stop at the end of each quarter, since the break works like a timeout. The buttons set the smallest run the chart shades, from 6 to 10 points. The summary shows each team's biggest unanswered run.</p>
-        <p>The <b>biggest swing</b> follows the score difference from a low point to the next high point. It ends only when the other team answers with 8 points of its own, so it can last many minutes and cross quarters. It often shows the stretch that decided the game.</p>
-      </div>
-      <div>
-        <h3>Timeouts</h3>
-        <p>Every quarter has two <b>mandatory timeouts</b>. Under <a href="https://official.nba.com/rule-no-5-scoring-and-timing/" target="_blank" rel="noopener">NBA Rule 5</a>, if no team calls a timeout before 6:59, the scorer takes one at the next dead ball and charges it to the home team. If no other timeout comes before 2:59, the scorer takes another and charges it to the team not yet charged.</p>
-        <p>Each timeout sits on the line at the moment it was taken, in the color of the team charged with it. The data does not say which timeouts were mandatory, so this page applies that rule to mark them. Rings are mandatory timeouts. Solid dots are timeouts a team chose to call.</p>
-      </div>
-      <div>
-        <h3>The data</h3>
-        <p>The season here includes 1,321 games: the regular season, the NBA Cup Championship, the Play-In Tournament, and the playoffs.</p>
-        <p>ESPN's play-by-play and schedule data for the 2024-25 season, as collected by the <a href="https://github.com/sportsdataverse/sportsdataverse-data" target="_blank" rel="noopener">SportsDataverse</a> project, which also makes the <a href="https://hoopr.sportsdataverse.org/" target="_blank" rel="noopener">hoopR</a> package for R. The largest lead for each team matches ESPN's box scores in every game but two. In one of those games, ESPN's plays do not add up to the official score, and the page says so.</p>
-      </div>
-      <div>
-        <h3>Credits</h3>
-        <p>This page grew out of my <a href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" target="_blank" rel="noopener">2023 Tableau dashboard</a> of one Celtics and Pacers game. It was inspired by Zakiya McPherson's <a href="https://medium.com/@zakiya.mcpherson/nba-game-visualizer-b09ba278e60f" target="_blank" rel="noopener">NBA Game Visualizer</a> and Gabin Rolland's <a href="https://observablehq.com/@grolland/nba-basketball-game-visualisation" target="_blank" rel="noopener">NBA Basketball Game Visualisation</a> on Observable. The code is my own.</p>
-      </div>
-    </div>
-    <p class="ge-fine reveal">Team colors come from ESPN and are lightened where needed so they show clearly on a dark background. This page is not affiliated with, endorsed by, or sponsored by the NBA, ESPN, or any team.</p>
-    <div class="ge-back reveal">
-      <a class="btn btn-ghost" href="../deep-dives"><span class="arr" style="display:inline-block;transform:scaleX(-1)">&rarr;</span> Back to all deep dives</a>
-    </div>
-  </div>
+  <!-- ===== THE SIX PROJECTS =====
+       EDIT: each link's address (href), color (--pc), shape (data-shape), name, and description.
+       The order here is the order the shapes appear. -->
+  <nav class="hh-projects" aria-label="Six favorite projects">
+    <a class="hp" href="nba-games/" data-shape="ball" style="--pc:var(--amber)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">01</span>NBA Game Explorer</span>
+      <span class="hp-desc">Every 2024-25 NBA game, one scoring play at a time.</span></span>
+    </a>
+    <a class="hp" href="deep-dives#school-money" data-shape="sankey" style="--pc:var(--green)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">02</span>Where Ohio's school money goes</span>
+      <span class="hp-desc">How Ohio's K-12 education dollars are spent, compared by school type. In progress.</span></span>
+    </a>
+    <a class="hp" href="gallery" data-shape="bars" style="--pc:var(--violet)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">03</span>The Chart Gallery</span>
+      <span class="hp-desc">66 chart types in nine families, each with a sample CSV file and R code.</span></span>
+    </a>
+    <a class="hp" href="dublin/" data-shape="ohio" style="--pc:var(--blue)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">04</span>Data-Driven Dublin</span>
+      <span class="hp-desc">A Census data pipeline and k-means clustering that found the 51 U.S. places most like Dublin, Ohio.</span></span>
+    </a>
+    <a class="hp" href="work#lego" data-shape="brick" style="--pc:var(--red)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">05</span>LEGO complexity analysis</span>
+      <span class="hp-desc">How the complexity of LEGO sets has climbed across the decades.</span></span>
+    </a>
+    <a class="hp" href="pacific-brant/" data-shape="goose" style="--pc:var(--teal)">
+      <span class="hp-cap"><span class="hp-name"><span class="hp-num">06</span>Helicopters and Pacific brant</span>
+      <span class="hp-desc">How close a helicopter can fly before flocks of Pacific brant take flight.</span></span>
+    </a>
+  </nav>
 </section>
 
 </main>
 
-<!-- ===== FOOTER (same as every page, with ../ links) ===== -->
-<footer class="site-foot">
-  <div class="wrap">
-    <div class="foot-top">
-      <div class="foot-brand">
-        <div class="fb-name">
-          <span class="mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none">
-          <path d="M3 21V3" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
-          <path d="M3 21H21" stroke="#E8EDF4" stroke-width="2" stroke-linecap="round"/>
-          <path d="M6 15l4-5 4 3 5-8" stroke="#75AADB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </span>
-          Robert Butts
-        </div>
-        <p>Data visualization and clear thinking, from a technologist in Ohio higher education.</p>
-      </div>
-      <div class="foot-cols">
-        <div class="foot-col">
-          <h4>Site</h4>
-          <a href="../">Home</a>
-          <a href="../work">Work</a>
-          <a href="../deep-dives">Deep dives</a>
-          <a href="../gallery">Chart Gallery</a>
-          <a href="../practice">Practice</a>
-          <a href="../about">About</a>
-          <a href="../contact">Contact</a>
-        </div>
-        <div class="foot-col">
-          <h4>Elsewhere</h4>
-          <a href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-        <div class="foot-col">
-          <h4>Say hello</h4>
-          <a href="../contact">Send a message</a>
-        </div>
-      </div>
-    </div>
-    <div class="foot-bottom">
-      <span>&copy; 2026 Robert Butts.</span>
-      <span>Charts, questions, and the occasional insight.</span>
-    </div>
-  </div>
-</footer>
+<!-- No footer on the home page: the page is the hero alone. -->
 
-<script src="../site.js"></script>
-<script src="explorer.js"></script>
+<script src="site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+<script src="home-shapes.js" defer></script>
+<script src="home-hero.js" defer></script>
 </body>
 </html>

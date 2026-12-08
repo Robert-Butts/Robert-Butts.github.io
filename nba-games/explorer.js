@@ -4,11 +4,12 @@
    1. settings
    2. loading the season and a game
    3. pickers (team, game, earlier and later)
-   4. scoreboard and summary numbers
-   5. the chart
-   6. hover, touch, and keyboard
-   7. lists, CSV download, copy link
-   8. small helpers
+   4. runs and the biggest swing
+   5. scoreboard and summary numbers
+   6. the chart
+   7. hover, touch, and keyboard
+   8. lists, CSV download, copy link
+   9. small helpers
 
    No libraries. The chart is plain SVG, redrawn when the page
    is resized. Anyone who prefers reduced motion sees the line
@@ -28,17 +29,30 @@
   var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* EDIT: runs. The page works runs out from the plays, so changing these needs no new data files.
+     Unanswered runs: the points one team scores in a row (like 10-0).
+     All runs: any stretch of RUN_WINDOW seconds or less in which one team outscores the other by at
+     least the chosen margin (like 12-4). It starts and ends with that team's baskets, and when two
+     overlap, the bigger one is kept (the same margin: the one with fewer points against).
+     Both kinds stop at the end of each quarter, since the break works like a timeout. */
+  var RUN_SIZES = [6, 7, 8, 9, 10];      // the size buttons
+  var RUN_START = { u: 6, a: 8 };        // the size each kind starts at
+  var RUN_WINDOW = 240;                  // all runs: 4 minutes of game time
+  var SWING = 8;                         // the biggest swing ends when the other team answers with this many points
+
   var $ = function (id) { return document.getElementById(id); };
   var el = {
     team: $('geTeam'), game: $('geGame'), prev: $('gePrev'), next: $('geNext'),
     board: $('geBoard'), stats: $('geStats'), plot: $('gePlot'), tip: $('geTip'),
     legend: $('geLegend'), summary: $('geSummary'), note: $('geNote'), lists: $('geLists'),
     csv: $('geCsv'), copy: $('geCopy'), copied: $('geCopied'),
-    showLc: $('geShowLc'), showRuns: $('geShowRuns'), showTo: $('geShowTo'),
-    chartTitle: $('geChartTitle')
+    showTo: $('geShowTo'), chartTitle: $('geChartTitle'),
+    runType: document.querySelectorAll('input[name="geRunType"]'), runSize: document.querySelectorAll('input[name="geRunSize"]')
   };
 
-  var S = { ix: null, team: null, gameId: null, g: null, v: null, cache: {}, cursor: -1, drawn: false, token: 0 };
+  /* runType: 'u' (unanswered) or 'a' (all runs). runSize: the smallest run each kind shades. runsOn: false when Off is picked. */
+  var S = { ix: null, team: null, gameId: null, g: null, v: null, R: null, cache: {}, cursor: -1, drawn: false, token: 0,
+    runType: 'u', runSize: { u: RUN_START.u, a: RUN_START.a }, runsOn: true };
 
   /* ---- 2. loading ------------------------------------------- */
   fetch(DATA + 'games.json')
@@ -74,7 +88,19 @@
     el.game.addEventListener('change', function () { showGame(+el.game.value); });
     el.prev.addEventListener('click', function () { step(-1); });
     el.next.addEventListener('click', function () { step(1); });
-    [el.showLc, el.showRuns, el.showTo].forEach(function (c) { c.addEventListener('change', function () { draw(false); }); });
+    el.showTo.addEventListener('change', function () { draw(false); });
+    Array.prototype.forEach.call(el.runType, function (r) {
+      r.addEventListener('change', function () { if (r.checked) { S.runType = r.value; syncRunButtons(); redrawRuns(); } });
+    });
+    Array.prototype.forEach.call(el.runSize, function (r) {
+      r.addEventListener('change', function () {
+        if (!r.checked) return;
+        var n = +r.value;
+        if (n) { S.runsOn = true; S.runSize[S.runType] = n; } else S.runsOn = false;
+        redrawRuns();
+      });
+    });
+    syncRunButtons();
     window.addEventListener('hashchange', function () {
       var h2 = parseHash();
       if (h2.team && ix.teams[h2.team]) {
@@ -162,6 +188,7 @@
       if (token !== S.token) return;      // a newer choice arrived while loading
       S.g = g;
       S.v = view(g, S.team);
+      S.R = runsOf(g);
       S.cursor = -1;
       renderBoard();
       renderStats();
@@ -213,7 +240,115 @@
     };
   }
 
-  /* ---- 4. scoreboard and summary numbers --------------------- */
+  /* ---- 4. runs and the biggest swing ------------------------- */
+  /* Every made basket or free throw, with the points each team scored on it. */
+  function scoringEvents(g) {
+    var out = [], ph = 0, pa = 0;
+    g.plays.forEach(function (p, i) {
+      if (p[3] === ph && p[4] === pa) return;
+      var dh = Math.max(0, p[3] - ph), da = Math.max(0, p[4] - pa);
+      out.push({ i: i, t: p[0], per: p[1], dh: dh, da: da, side: dh > 0 && !da ? 1 : da > 0 && !dh ? 2 : 0 });
+      ph = p[3]; pa = p[4];
+    });
+    return out;
+  }
+
+  /* Worked out once per game: every unanswered run, every stretch that could count as a run,
+     and the biggest swing. Each run is { side, a, b, us, them }, where a and b are its first
+     and last scoring events. */
+  function runsOf(g) {
+    if (g._runs) return g._runs;
+    var E = scoringEvents(g);
+    // unanswered runs, of any size
+    var u = [], cur = null;
+    E.forEach(function (e, k) {
+      if (cur && (e.side !== cur.side || e.per !== E[cur.b].per)) { u.push(cur); cur = null; }
+      if (!e.side) return;
+      var pts = e.side === 1 ? e.dh : e.da;
+      if (cur) { cur.b = k; cur.us += pts; } else cur = { side: e.side, a: k, b: k, us: pts, them: 0 };
+    });
+    if (cur) u.push(cur);
+    // every stretch within RUN_WINDOW, in one quarter, that starts and ends with the same team's
+    // baskets and that team wins by at least the smallest button
+    var c = [];
+    for (var a = 0; a < E.length; a++) {
+      var ea = E[a];
+      if (!ea.side) continue;
+      var h = 0, w = 0;
+      for (var b = a; b < E.length; b++) {
+        var eb = E[b];
+        if (eb.per !== ea.per || eb.t - ea.t > RUN_WINDOW) break;
+        h += eb.dh; w += eb.da;
+        if (eb.side !== ea.side) continue;
+        var us = ea.side === 1 ? h : w, them = ea.side === 1 ? w : h;
+        if (us - them >= RUN_SIZES[0]) c.push({ side: ea.side, a: a, b: b, us: us, them: them });
+      }
+    }
+    // biggest margin first; for the same margin, fewer points against, then the shorter stretch
+    c.sort(function (x, y) {
+      return (y.us - y.them) - (x.us - x.them) || x.them - y.them || (E[x.b].t - E[x.a].t) - (E[y.b].t - E[y.a].t) || x.a - y.a;
+    });
+    g._runs = { E: E, u: u, cands: c, picked: {}, swing: biggestSwing(E) };
+    return g._runs;
+  }
+
+  /* The runs to show for the kind and size picked. */
+  function currentRuns() {
+    var R = S.R, n = S.runSize[S.runType];
+    if (!R) return [];
+    if (S.runType === 'u') return R.u.filter(function (r) { return r.us >= n; });
+    if (R.picked[n]) return R.picked[n];
+    var used = [], out = [];
+    R.cands.forEach(function (r) {
+      if (r.us - r.them < n) return;
+      for (var k = r.a; k <= r.b; k++) if (used[k]) return;
+      for (k = r.a; k <= r.b; k++) used[k] = 1;
+      out.push(r);
+    });
+    out.sort(function (x, y) { return x.a - y.a; });
+    R.picked[n] = out;
+    return out;
+  }
+
+  /* The biggest swing: follow the score difference from each low point to the next high point.
+     A swing ends only when the other team answers with SWING points of its own, so it can last
+     many minutes and cross quarters. The biggest one is often the stretch that decided the game. */
+  function biggestSwing(E) {
+    var m = [0], P = [{ h: 0, w: 0 }], h = 0, w = 0;
+    E.forEach(function (e) { h += e.dh; w += e.da; m.push(h - w); P.push({ h: h, w: w }); });
+    var dir = 0, start = 0, ext = 0, lo = 0, hi = 0, best = null;
+    var done = function (s0, e0) {
+      var net = Math.abs(m[e0] - m[s0]);
+      if (!best || net > best.net) best = { s: s0, e: e0, net: net, side: m[e0] > m[s0] ? 1 : 2,
+        home: P[e0].h - P[s0].h, away: P[e0].w - P[s0].w };
+    };
+    for (var i = 1; i < m.length; i++) {
+      if (!dir) {
+        if (m[i] - m[lo] >= SWING) { dir = 1; start = lo; ext = i; }
+        else if (m[hi] - m[i] >= SWING) { dir = -1; start = hi; ext = i; }
+        else { if (m[i] < m[lo]) lo = i; if (m[i] > m[hi]) hi = i; }
+        continue;
+      }
+      if (dir === 1) {
+        if (m[i] > m[ext]) ext = i;
+        else if (m[ext] - m[i] >= SWING) { done(start, ext); start = ext; ext = i; dir = -1; }
+      } else {
+        if (m[i] < m[ext]) ext = i;
+        else if (m[i] - m[ext] >= SWING) { done(start, ext); start = ext; ext = i; dir = 1; }
+      }
+    }
+    if (dir && Math.abs(m[ext] - m[start]) >= SWING) done(start, ext);
+    return best;   // s and e count scoring events from 1 (0 is the opening tip)
+  }
+
+  /* The buttons show the kind and size picked; Off shows when shading is turned off. */
+  function syncRunButtons() {
+    Array.prototype.forEach.call(el.runType, function (r) { r.checked = r.value === S.runType; });
+    Array.prototype.forEach.call(el.runSize, function (r) { r.checked = S.runsOn ? +r.value === S.runSize[S.runType] : r.value === '0'; });
+  }
+  function redrawRuns() { if (!S.v) return; draw(false); renderLists(); }
+
+  /* ---- 5. scoreboard and summary numbers --------------------- */
   function renderBoard() {
     var g = S.g, v = S.v, T = S.ix.teams;
     function side(key) {
@@ -261,12 +396,23 @@
         '<div style="--tc:' + v.sel.color + '"><span><i></i>' + esc(v.sel.short) + '</span><b>' + selVal + '</b></div>' +
         '<div style="--tc:' + v.opp.color + '"><span><i></i>' + esc(v.opp.short) + '</span><b>' + oppVal + '</b></div></div>';
     }
-    function run(r) { return r[0] ? r[0] + '-0' : 'None'; }
+    var R = S.R, best = { 1: 0, 2: 0 };
+    R.u.forEach(function (r) { best[r.side] = Math.max(best[r.side], r.us); });
+    function run(side) { return best[side] ? best[side] + '-0' : 'None'; }
+    var sw = R.swing, swing = '<div class="ge-stat-v">None</div>';
+    if (sw) {
+      var t = sw.side === v.sel.side ? v.sel : v.opp;
+      var us = sw.side === 1 ? sw.home : sw.away, them = sw.side === 1 ? sw.away : sw.home;
+      var from = sw.s ? clockLabel(g.plays[R.E[sw.s - 1].i]) : 'Q1 12:00', to = clockLabel(g.plays[R.E[sw.e - 1].i]);
+      swing = '<div class="ge-pair"><div style="--tc:' + t.color + '"><span><i></i>' + esc(t.short) + '</span><b>' + us + '-' + them + '</b></div></div>' +
+        '<div class="ge-stat-t">' + from + ' to ' + to + '</div>';
+    }
     el.stats.innerHTML =
       '<div class="ge-stat"><div class="ge-stat-k">Lead changes</div><div class="ge-stat-v">' + g.leadChanges.length + '</div></div>' +
       '<div class="ge-stat"><div class="ge-stat-k">Times tied</div><div class="ge-stat-v">' + g.ties + '</div></div>' +
       '<div class="ge-stat"><div class="ge-stat-k">Largest lead</div>' + pair(g.largest[v.sel.key], g.largest[v.opp.key]) + '</div>' +
-      '<div class="ge-stat"><div class="ge-stat-k">Biggest run</div>' + pair(run(g.bestRun[v.sel.key]), run(g.bestRun[v.opp.key])) + '</div>' +
+      '<div class="ge-stat"><div class="ge-stat-k">Biggest run</div>' + pair(run(v.sel.side), run(v.opp.side)) + '</div>' +
+      '<div class="ge-stat"><div class="ge-stat-k">Biggest swing</div>' + swing + '</div>' +
       '<div class="ge-stat"><div class="ge-stat-k">Time in the lead</div>' + pair(mmss(v.lead.sel), mmss(v.lead.opp)) + '</div>';
   }
 
@@ -274,7 +420,7 @@
     el.note.innerHTML = S.g.dataNote ? '<p class="ge-note"><b>About this game’s data.</b> ' + esc(S.g.dataNote) + '</p>' : '';
   }
 
-  /* ---- 5. the chart ------------------------------------------ */
+  /* ---- 6. the chart ------------------------------------------ */
   var geo = null;   // sizes and scales from the last drawing, used by hover
 
   function draw(animate) {
@@ -282,11 +428,10 @@
     if (!g) return;
     var W = Math.max(280, el.plot.clientWidth);
     var small = W < 620;
-    var showTo = el.showTo.checked, showRuns = el.showRuns.checked, showLc = el.showLc.checked;
+    var showTo = el.showTo.checked, showRuns = S.runsOn;
     var L = small ? 34 : 50, R = 10, T = 28;
     var PH = small ? 230 : 330;
-    var STRIP = showTo ? 46 : 0;
-    var H = T + PH + 14 + STRIP;
+    var H = T + PH + 10;
     var x = function (t) { return L + (t / v.end) * (W - L - R); };
     // each side gets the room it needs (at least 10 points), so a blowout
     // does not squeeze the line into half of the chart
@@ -329,14 +474,15 @@
     o.push('<text class="lead-lab" x="' + (L + 8) + '" y="' + (T + 14) + '" style="fill:' + v.sel.color + '">' + esc(v.sel.short.toUpperCase()) + ' LEAD</text>');
     o.push('<text class="lead-lab" x="' + (L + 8) + '" y="' + (T + PH - 8) + '" style="fill:' + v.opp.color + '">' + esc(v.opp.short.toUpperCase()) + ' LEAD</text>');
 
-    // runs of 8 or more
+    // runs: shaded from the first basket to the last, labeled with the score of the run (like 9-0 or 12-4)
     if (showRuns) {
-      g.runs.forEach(function (r) {
-        var isSel = r[0] === v.sel.side, c = isSel ? v.sel.color : v.opp.color;
-        var x1 = x(g.plays[r[1]][0]), x2 = Math.max(x(g.plays[r[2]][0]), x1 + 3);
+      var E = S.R.E;
+      currentRuns().forEach(function (r) {
+        var isSel = r.side === v.sel.side, c = isSel ? v.sel.color : v.opp.color;
+        var x1 = x(E[r.a].t), x2 = Math.max(x(E[r.b].t), x1 + 3), lab = r.us + '-' + r.them;
         o.push('<rect x="' + x1 + '" y="' + T + '" width="' + (x2 - x1) + '" height="' + PH + '" fill="' + c + '" fill-opacity=".1"/>');
         o.push('<rect x="' + x1 + '" y="' + (isSel ? T : T + PH - 3) + '" width="' + (x2 - x1) + '" height="3" fill="' + c + '" fill-opacity=".8"/>');
-        if (x2 - x1 >= 26) o.push('<text class="run-lab" x="' + ((x1 + x2) / 2) + '" y="' + (isSel ? T + 30 : T + PH - 24) + '" text-anchor="middle" style="fill:' + c + '">' + r[3] + '-0</text>');
+        if (x2 - x1 >= lab.length * 6.4 + 4) o.push('<text class="run-lab" x="' + ((x1 + x2) / 2) + '" y="' + (isSel ? T + 30 : T + PH - 24) + '" text-anchor="middle" style="fill:' + c + '">' + lab + '</text>');
       });
     }
 
@@ -352,33 +498,23 @@
     o.push('<g clip-path="url(#' + id + 'up)"><path d="' + area + '" fill="' + v.sel.color + '" fill-opacity=".16"/><path d="' + d + '" fill="none" stroke="' + v.sel.color + '" stroke-width="2" stroke-linejoin="round"/></g>');
     o.push('<g clip-path="url(#' + id + 'dn)"><path d="' + area + '" fill="' + v.opp.color + '" fill-opacity=".16"/><path d="' + d + '" fill="none" stroke="' + v.opp.color + '" stroke-width="2" stroke-linejoin="round"/></g>');
 
-    // lead changes
-    if (showLc) {
-      var evAt = {};
-      v.ev.forEach(function (e) { evAt[e.i] = e; });
-      g.leadChanges.forEach(function (i) {
-        var e = evAt[i];
-        if (!e) return;
-        var c = e.m > 0 ? v.sel.color : v.opp.color;
-        o.push('<path d="' + diamond(x(e.t), y(e.m), 5.5) + '" fill="' + c + '" stroke="#161B23" stroke-width="2"/>');
+    // timeouts: on the line, at the moment and score of each one, in the color of the team that
+    // called it (a ring for a mandatory timeout). Two at the same moment sit side by side.
+    var spots = [];
+    if (showTo) {
+      var seen = {};
+      g.timeouts.forEach(function (to) {
+        var pl = g.plays[to[0]], c = pl[5] === v.sel.side ? v.sel.color : v.opp.color;
+        var cx = x(pl[0]), cy = y(v.sign * (pl[3] - pl[4])), key = Math.round(cx / 4) + ':' + Math.round(cy);
+        seen[key] = (seen[key] || 0) + 1;
+        cx += (seen[key] - 1) * (small ? 7 : 9);
+        spots.push({ to: to, x: cx, y: cy });
+        var rr = small ? 4.2 : 5.6;   // smaller on phones, where the chart is small
+        if (to[1]) o.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + (rr - 0.6) + '" fill="#161B23" stroke="' + c + '" stroke-width="' + (small ? 1.8 : 2.2) + '"/>');
+        else o.push('<circle cx="' + cx + '" cy="' + cy + '" r="' + rr + '" fill="' + c + '" stroke="#161B23" stroke-width="' + (small ? 1.5 : 2) + '"/>');
       });
     }
     o.push('</g>');
-
-    // timeouts strip
-    if (showTo) {
-      var ry = [T + PH + 14 + 12, T + PH + 14 + 32];
-      o.push('<text x="' + (L - 8) + '" y="' + (ry[0] + 3.5) + '" text-anchor="end" style="fill:' + v.sel.color + '">' + esc(v.sel.abbr) + '</text>');
-      o.push('<text x="' + (L - 8) + '" y="' + (ry[1] + 3.5) + '" text-anchor="end" style="fill:' + v.opp.color + '">' + esc(v.opp.abbr) + '</text>');
-      o.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ry[0] + '" y2="' + ry[0] + '" stroke="rgba(255,255,255,.06)"/>');
-      o.push('<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ry[1] + '" y2="' + ry[1] + '" stroke="rgba(255,255,255,.06)"/>');
-      g.timeouts.forEach(function (to) {
-        var pl = g.plays[to[0]];
-        var row = pl[5] === v.sel.side ? 0 : 1, c = row === 0 ? v.sel.color : v.opp.color;
-        if (to[1]) o.push('<circle cx="' + x(pl[0]) + '" cy="' + ry[row] + '" r="4.2" fill="#161B23" stroke="' + c + '" stroke-width="1.6"/>');
-        else o.push('<circle cx="' + x(pl[0]) + '" cy="' + ry[row] + '" r="4.6" fill="' + c + '"/>');
-      });
-    }
 
     // hover marks (moved by the pointer code)
     o.push('<line id="' + id + 'hx" x1="0" x2="0" y1="' + T + '" y2="' + (H - 2) + '" stroke="rgba(255,255,255,.35)" stroke-width="1" visibility="hidden"/>');
@@ -386,8 +522,8 @@
     o.push('</svg>');
     el.plot.innerHTML = o.join('');
 
-    geo = { W: W, H: H, L: L, R: R, T: T, PH: PH, x: x, y: y, ry: showTo ? [T + PH + 14 + 12, T + PH + 14 + 32] : null, id: id, small: small };
-    renderLegend(showLc, showRuns, showTo);
+    geo = { W: W, H: H, L: L, R: R, T: T, PH: PH, x: x, y: y, spots: spots, id: id, small: small };
+    renderLegend(showRuns, showTo);
     el.summary.textContent = chartSummary();
     hideHover();
 
@@ -406,10 +542,14 @@
   }
   var uid = 0;
 
-  function renderLegend(lc, runs, to) {
-    var v = S.v, out = [];
-    if (lc) out.push('<span><svg width="12" height="12"><path d="' + diamond(6, 6, 5) + '" fill="#8B97A7"/></svg>Lead change</span>');
-    if (runs) out.push('<span><svg width="14" height="12"><rect x="0" y="0" width="14" height="12" fill="#8B97A7" fill-opacity=".25"/><rect x="0" y="0" width="14" height="3" fill="#8B97A7"/></svg>Run of 8 or more points in a row</span>');
+  function runWords() {
+    var n = S.runSize[S.runType];
+    return S.runType === 'u' ? 'Unanswered run of ' + n + ' or more points' : 'Run: outscored the other team by ' + n + ' or more within ' + (RUN_WINDOW / 60) + ' minutes';
+  }
+
+  function renderLegend(runs, to) {
+    var out = [];
+    if (runs) out.push('<span><svg width="14" height="12"><rect x="0" y="0" width="14" height="12" fill="#8B97A7" fill-opacity=".25"/><rect x="0" y="0" width="14" height="3" fill="#8B97A7"/></svg>' + runWords() + '</span>');
     if (to) {
       out.push('<span><svg width="12" height="12"><circle cx="6" cy="6" r="4.6" fill="#8B97A7"/></svg>Timeout called by the team</span>');
       out.push('<span><svg width="12" height="12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="#8B97A7" stroke-width="1.6"/></svg>Mandatory timeout</span>');
@@ -425,10 +565,14 @@
     s += 'The ' + v.sel.short + ' led for ' + mmss(v.lead.sel) + ' and the ' + v.opp.short + ' led for ' + mmss(v.lead.opp) + '. ';
     s += 'The ' + poss(v.sel.short) + ' largest lead was ' + g.largest[v.sel.key] + ' points, and the ' + poss(v.opp.short) + ' largest lead was ' + g.largest[v.opp.key] + ' points. ';
     s += 'The lead changed hands ' + g.leadChanges.length + (g.leadChanges.length === 1 ? ' time' : ' times') + ', and the score was tied ' + g.ties + (g.ties === 1 ? ' time.' : ' times.');
+    if (S.runsOn) {
+      var n = currentRuns().length, k = S.runSize[S.runType];
+      s += ' The chart shades ' + n + (S.runType === 'u' ? ' unanswered' : '') + (n === 1 ? ' run' : ' runs') + ' of ' + k + ' or more points.';
+    }
     return s;
   }
 
-  /* ---- 6. hover, touch, and keyboard ------------------------- */
+  /* ---- 7. hover, touch, and keyboard ------------------------- */
   function bindPointer() {
     var p = el.plot;
     p.addEventListener('pointermove', onPoint);
@@ -458,18 +602,13 @@
     var px = (e.clientX - r.left) * scale, py = (e.clientY - r.top) * scale;
     if (px < geo.L - 4 || px > geo.W) { hideHover(); return; }
     var t = (px - geo.L) / (geo.W - geo.L - geo.R) * S.v.end;
-    // over the timeout rows?
-    if (geo.ry && py > geo.T + geo.PH + 8) {
-      var row = Math.abs(py - geo.ry[0]) < Math.abs(py - geo.ry[1]) ? 0 : 1;
-      var side = row === 0 ? S.v.sel.side : S.v.opp.side, best = null, bd = 1e9;
-      S.g.timeouts.forEach(function (to) {
-        var pl = S.g.plays[to[0]];
-        if (pl[5] !== side) return;
-        var dd = Math.abs(geo.x(pl[0]) - px);
-        if (dd < bd) { bd = dd; best = to; }
-      });
-      if (best && bd < 14) { showTimeout(best, row); return; }
-    }
+    // over a timeout dot? (a little more room for a finger)
+    var reach = e.pointerType === 'touch' ? 16 : 10, best = null, bd = 1e9;
+    geo.spots.forEach(function (sp) {
+      var dd = Math.hypot(sp.x - px, sp.y - py);
+      if (dd < bd) { bd = dd; best = sp; }
+    });
+    if (best && bd <= reach) { showTimeout(best); return; }
     // nearest scoring play at or before this moment
     var ev = S.v.ev, lo = 1, hi = ev.length - 1, c = 1;
     if (hi < 1) return;
@@ -495,9 +634,9 @@
     placeHover(geo.x(e.t), geo.y(e.m), true);
   }
 
-  function showTimeout(to, row) {
-    var g = S.g, v = S.v, pl = g.plays[to[0]];
-    var who = row === 0 ? v.sel : v.opp;
+  function showTimeout(sp) {
+    var g = S.g, v = S.v, to = sp.to, pl = g.plays[to[0]];
+    var who = pl[5] === v.sel.side ? v.sel : v.opp;
     var selS = v.selHome ? pl[3] : pl[4], oppS = v.selHome ? pl[4] : pl[3];
     var why = to[1] === 1 ? 'Mandatory timeout. No team called a timeout before 6:59, so the rules charge this one to the home team.'
       : to[1] === 2 ? 'Mandatory timeout. No other timeout came before 2:59, so the rules charge this one to the team not yet charged.'
@@ -506,7 +645,7 @@
       '<div class="s">' + esc(who.short) + ' timeout</div>' +
       '<div class="m" style="color:#8B97A7">Score: ' + esc(v.sel.short) + ' ' + selS + ', ' + esc(v.opp.short) + ' ' + oppS + '</div>' +
       '<div class="d">' + esc(why) + '</div>';
-    placeHover(geo.x(pl[0]), geo.ry[row], false);
+    placeHover(sp.x, sp.y, false);
   }
 
   function placeHover(px, py, dot) {
@@ -533,7 +672,7 @@
     el.tip.innerHTML = '<div class="d">' + (geo.small ? 'Tap or drag across the chart to see each scoring play.' : 'Move across the chart to see each scoring play.') + '</div>';
   }
 
-  /* ---- 7. lists, CSV download, copy link --------------------- */
+  /* ---- 8. lists, CSV download, copy link --------------------- */
   function renderLists() {
     var g = S.g, v = S.v;
     function who(side) { return side === v.sel.side ? v.sel : v.opp; }
@@ -541,28 +680,33 @@
       var selS = v.selHome ? pl[3] : pl[4], oppS = v.selHome ? pl[4] : pl[3];
       return v.sel.short + ' ' + selS + ', ' + v.opp.short + ' ' + oppS;
     }
-    function block(title, items, empty, open) {
-      return '<details class="ge-list"' + (open ? ' open' : '') + '><summary>' + title + ' (' + items.length + ')</summary>' +
+    function block(title, items, empty, open, key) {
+      return '<details class="ge-list" data-k="' + key + '"' + (open ? ' open' : '') + '><summary>' + title + ' (' + items.length + ')</summary>' +
         (items.length ? '<ol>' + items.join('') + '</ol>' : '<p class="none">' + empty + '</p>') + '</details>';
     }
-    var lcs = g.leadChanges.map(function (i) {
-      var pl = g.plays[i], h = pl[3], a = pl[4];
-      var t = who(h > a ? 1 : 2);
-      var hi = Math.max(h, a), lo = Math.min(h, a);
-      return '<li style="--tc:' + t.color + '"><span class="t">' + clockLabel(pl) + '</span><span><i></i><b>' + esc(t.short) + ' take the lead, ' + hi + ' to ' + lo + '.</b> ' + esc(pl[7]) + '</span></li>';
+    var E = S.R.E, n = S.runSize[S.runType];
+    var runs = currentRuns().map(function (r) {
+      var t = who(r.side), other = r.side === v.sel.side ? v.opp : v.sel;
+      var ia = E[r.a].i, ib = E[r.b].i, a = g.plays[ia], b = g.plays[ib];
+      var what = r.them ? esc(t.short) + ' outscore the ' + esc(other.short) + ' ' + r.us + '-' + r.them : esc(t.short) + ' score ' + r.us + ' straight points';
+      // timeouts called during the run (a preview of the coaches study)
+      var tos = g.timeouts.filter(function (to) { return to[0] > ia && to[0] <= ib; }).map(function (to) {
+        var p = g.plays[to[0]];
+        return (to[1] ? 'a mandatory timeout' : 'a ' + who(p[5]).short + ' timeout') + ' at ' + clockLabel(p);
+      });
+      return '<li style="--tc:' + t.color + '"><span class="t">' + clockLabel(a) + '</span><span><i></i><b>' + what + '</b> through ' + clockLabel(b) +
+        (r.them ? ' (' + mmss(b[0] - a[0]) + ')' : '') + '. The score went from ' + esc(scoreText(prevScore(ia))) + ' to ' + esc(scoreText(b)) + '.' +
+        (tos.length ? ' It included ' + esc(tos.join(' and ')) + '.' : '') + '</span></li>';
     });
-    var runs = g.runs.map(function (r) {
-      var t = who(r[0]), a = g.plays[r[1]], b = g.plays[r[2]];
-      return '<li style="--tc:' + t.color + '"><span class="t">' + clockLabel(a) + '</span><span><i></i><b>' + esc(t.short) + ' score ' + r[3] + ' straight points</b> through ' + clockLabel(b) + '. The score went from ' + esc(scoreText(prevScore(r[1]))) + ' to ' + esc(scoreText(b)) + '.</span></li>';
-    });
+    var title = S.runType === 'u' ? 'Unanswered runs of ' + n + ' or more points' : 'Runs of ' + n + ' or more points within ' + (RUN_WINDOW / 60) + ' minutes';
+    var none = S.runType === 'u' ? 'Neither team scored ' + n + ' or more points in a row.' : 'Neither team outscored the other by ' + n + ' or more points within ' + (RUN_WINDOW / 60) + ' minutes.';
     var tos = g.timeouts.map(function (to) {
       var pl = g.plays[to[0]], t = who(pl[5]);
       var kind = to[1] ? 'Mandatory timeout, charged to the ' + t.short : t.short + ' timeout';
       return '<li style="--tc:' + t.color + '"><span class="t">' + clockLabel(pl) + '</span><span><i class="' + (to[1] ? 'hollow' : '') + '"></i><b>' + esc(kind) + '.</b> ' + esc(scoreText(pl)) + '.</span></li>';
     });
-    el.lists.innerHTML = block('Lead changes', lcs, 'The lead never changed hands in this game.', false) +
-      block('Runs of 8 or more points', runs, 'Neither team scored 8 or more points in a row.', false) +
-      block('Timeouts', tos, 'No timeouts were recorded for this game.', false);
+    var openRuns = (el.lists.querySelector('details[data-k="runs"]') || {}).open, openTos = (el.lists.querySelector('details[data-k="tos"]') || {}).open;
+    el.lists.innerHTML = block(title, runs, none, !!openRuns, 'runs') + block('Timeouts', tos, 'No timeouts were recorded for this game.', !!openTos, 'tos');
   }
 
   function prevScore(i) {
@@ -600,7 +744,7 @@
     }
   }
 
-  /* ---- 8. small helpers -------------------------------------- */
+  /* ---- 9. small helpers -------------------------------------- */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -622,8 +766,5 @@
     if (!m) return '';
     var h = +m[1], mi = m[2];
     return (h % 12 || 12) + ':' + mi + (h < 12 ? ' AM' : ' PM') + ' ET';
-  }
-  function diamond(cx, cy, r) {
-    return 'M' + cx + ',' + (cy - r) + 'L' + (cx + r) + ',' + cy + 'L' + cx + ',' + (cy + r) + 'L' + (cx - r) + ',' + cy + 'Z';
   }
 })();
