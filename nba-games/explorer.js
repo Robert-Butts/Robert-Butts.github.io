@@ -446,8 +446,9 @@
     var id = 'g' + (++uid);
     var o = [];
 
-    o.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-labelledby="' + id + 't">');
-    o.push('<title id="' + id + 't">' + esc(chartSummary()) + '</title>');
+    // the summary goes in aria-label, not a <title>: browsers show an SVG title as a tooltip on hover,
+    // on top of the chart's own hover box. Screen readers read either one.
+    o.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(chartSummary()) + '">');
     o.push('<defs>' +
       '<clipPath id="' + id + 'up"><rect x="0" y="0" width="' + W + '" height="' + y0 + '"/></clipPath>' +
       '<clipPath id="' + id + 'dn"><rect x="0" y="' + y0 + '" width="' + W + '" height="' + (H - y0) + '"/></clipPath>' +
