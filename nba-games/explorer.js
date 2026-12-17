@@ -671,8 +671,71 @@
     el.tip.innerHTML = '<div class="k">' + clockLabel(pl) + (isLc ? ' · Lead change' : '') + '</div>' +
       '<div class="s">' + esc(v.sel.short) + ' ' + selS + ', ' + esc(v.opp.short) + ' ' + oppS + '</div>' +
       '<div class="m" style="color:' + color + '">' + esc(lead) + '</div>' +
-      '<div class="d">' + esc(pl[7]) + '</div>';
+      '<div class="d">' + esc(playText(e.i)) + '</div>';
     placeHover(geo.x(e.t), geo.y(e.m), true);
+  }
+
+  /* Points scored on play i: {side: 1 home, 2 away, 0 unclear, pts} */
+  function pointsOn(i) {
+    var pl = S.g.plays[i], pr = prevScore(i), dh = pl[3] - pr[3], da = pl[4] - pr[4];
+    return { side: dh > 0 && !da ? 1 : da > 0 && !dh ? 2 : 0, pts: Math.max(dh, 0) + Math.max(da, 0) };
+  }
+
+  /* This page's own line for any play, written from the facts in the data file:
+       Andrew Nembhard: pull-up jump shot from 14 feet (2 points)
+       Nic Claxton: missed cutting dunk from 7 feet. Block: Giannis Antetokounmpo
+       Bad pass turnover: Joe Harris. Steal: Jrue Holiday
+     Each play is [seconds, period, clock, home score, away score, side, type,
+     player, second player, feet, extra]; build_games.py explains the last four. */
+  function playText(i) {
+    var g = S.g, pl = g.plays[i], type = g.types[pl[6]], t = String(type || '').toLowerCase();
+    var who = pl[7] || (pl[5] ? teamShort(pl[5]) : ''), second = pl[8] || '', feet = pl[9] || 0, extra = pl[10] || '';
+    var pr = i ? g.plays[i - 1] : [0, 1, '12:00', 0, 0];
+    var scored = pl[3] !== pr[3] || pl[4] !== pr[4], got = scored ? pointsOn(i) : { side: 0, pts: 0 };
+    var shot = shotName(type), free = /free throw/.test(t);
+    if (shot) {
+      var made = scored || extra === 'made';
+      if (!free && (extra === 3 || (made && got.pts === 3))) shot = /jump shot$/.test(shot) ? shot.replace(/jump shot$/, 'three-pointer') : 'three-point ' + shot;
+      return (who ? who + ': ' : '') + (made ? '' : 'missed ') + shot + (feet ? ' from ' + feet + (feet === 1 ? ' foot' : ' feet') : '') +
+        (got.side ? ' (' + got.pts + (got.pts === 1 ? ' point' : ' points') + ')' : '') +
+        (second ? (made ? '. Assist: ' : '. Block: ') + second : '');
+    }
+    if (t === 'substitution') return 'Substitution' + (pl[7] || second ? ': ' : '') + [pl[7] ? pl[7] + ' in' : '', second ? second + ' out' : ''].filter(Boolean).join(', ');
+    if (t === 'jumpball') return 'Jump ball' + (pl[7] ? ': ' + pl[7] + ' against ' + second : '') + (extra ? '. Possession: ' + extra : '');
+    if (t === 'end period') return 'End of ' + (pl[1] <= 4 ? 'Q' + pl[1] : 'overtime' + (pl[1] > 5 ? ' ' + (pl[1] - 4) : ''));
+    if (t === 'end game') return 'End of the game';
+    var label = playLabel(t);
+    if (/rebound/.test(t) && !pl[7]) label = 'Team ' + label.toLowerCase();
+    if (/^double/.test(t) && second) return label + ' on ' + who + ' and ' + second;
+    var tail = !second ? '' : /turnover|traveling/.test(t) ? '. Steal: ' + second : '. Fouled: ' + second;
+    return label + (who ? ': ' + who : '') + tail;
+  }
+  function teamShort(side) {
+    var v = S.v;
+    return (side === v.sel.side ? v.sel : v.opp).short;
+  }
+
+  /* Play type labels turned into everyday words: "Layup Driving Reverse" to "driving reverse layup" */
+  function shotName(type) {
+    var t = String(type || '').toLowerCase(), m = /^free throw - (.+)$/.exec(t);
+    if (m) {
+      var k = /^(.*?)\s*(\d of \d)?$/.exec(m[1]);
+      return (k[1] ? k[1] + ' ' : '') + 'free throw' + (k[2] ? ', ' + k[2] : '');
+    }
+    if (/default/.test(t)) return 'shot';
+    if (/turnover|foul|violation|clock/.test(t) || !/shot|layup|dunk|hook/.test(t)) return '';
+    t = t.replace('pullup', 'pull-up').replace('step back', 'step-back').replace('fade away', 'fadeaway').replace('alley oop', 'alley-oop');
+    if (t === 'tip shot') return 'tip-in';
+    var kind = /layup/.test(t) ? 'layup' : /dunk/.test(t) ? 'dunk' : /hook/.test(t) ? 'hook shot' : 'jump shot';
+    var rest = t.replace(/\b(jump|shot|layup|dunk|hook)\b/g, ' ').replace(/\s+/g, ' ').trim();
+    return (rest ? rest + ' ' : '') + kind;
+  }
+  function playLabel(t) {
+    var m = /^out of bounds - (.+) turnover$/.exec(t), n = /^(coach's challenge|ref-initiated review) \((.+)\)$/.exec(t);
+    if (m) t = (m[1] === 'step' ? 'stepped' : m[1] + ',') + ' out of bounds turnover';
+    else if (n) t = (n[1] === "coach's challenge" ? n[1] : 'referee review') + ', ' + (n[2] === 'overturned' ? 'call overturned' : n[2] === 'replaycenter' ? 'sent to the replay center' : 'call ' + n[2]);
+    else t = { 'full timeout': 'timeout', 'challenge': "coach's challenge", 'disc dribble turnover': 'discontinued dribble turnover', 'no turnover': 'turnover', 'no foul': 'foul', 'no violation': 'violation', 'lane': 'lane violation', 'double lane': 'double lane violation', 'jump ball': 'jump ball violation', 'kicked ball': 'kicked ball violation', 'not available': 'play not listed' }[t] || t;
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
   function showTimeout(sp) {
@@ -759,9 +822,10 @@
   function downloadCsv() {
     var g = S.g;
     if (!g) return;
-    var rows = [['game_id', 'date', 'period', 'clock', 'seconds_elapsed', 'home_team', 'away_team', 'home_score', 'away_score', 'team', 'event_type', 'description']];
-    g.plays.forEach(function (p) {
-      rows.push([g.id, g.date, p[1], p[2], p[0], g.home.abbr, g.away.abbr, p[3], p[4], p[5] === 1 ? g.home.abbr : p[5] === 2 ? g.away.abbr : '', g.types[p[6]], p[7]]);
+    var rows = [['game_id', 'date', 'period', 'clock', 'seconds_elapsed', 'home_team', 'away_team', 'home_score', 'away_score', 'team', 'event_type', 'points', 'player', 'second_player', 'shot_feet', 'description']];
+    g.plays.forEach(function (p, i) {
+      var pr = i ? g.plays[i - 1] : [0, 1, '12:00', 0, 0], got = p[3] !== pr[3] || p[4] !== pr[4] ? pointsOn(i) : null;
+      rows.push([g.id, g.date, p[1], p[2], p[0], g.home.abbr, g.away.abbr, p[3], p[4], p[5] === 1 ? g.home.abbr : p[5] === 2 ? g.away.abbr : '', g.types[p[6]], got && got.side ? got.pts : '', p[7] || '', p[8] || '', p[9] || '', playText(i)]);
     });
     var csv = rows.map(function (r) {
       return r.map(function (c) { c = String(c); return /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',');

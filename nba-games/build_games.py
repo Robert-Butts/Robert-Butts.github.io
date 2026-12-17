@@ -7,10 +7,30 @@ Reads the SportsDataverse copies of ESPN's play-by-play and schedule files
   <out>/games.json      one row per game, plus the 30 teams and their chart colors
   <out>/g/<game_id>.json one file per game: plays, lead changes, runs, timeouts
 
+ESPN's written play descriptions are not saved. play_facts() reads the facts
+out of each one (who, with whom, from how far), and explorer.js writes its own
+sentence from those facts. Each saved play is a list:
+
+  [seconds, period, clock, home score, away score, side, type,
+   player, second player, feet, extra]
+
+  side    1 home, 2 away, 0 neither
+  player  the main player; "" when the play belongs to the whole team
+  second player  assist on a made shot, block on a missed shot, steal on a
+                 turnover, player going out on a substitution, opponent on a
+                 jump ball, player fouled
+  feet    shot distance, 0 when ESPN does not list one
+  extra   3 for a missed three; the player who got the ball on a jump ball;
+          "made" for a made shot whose points ESPN's running score missed
+  Empty items at the end of a play are left off.
+
+Credit: Data: SportsDataverse (sportsdataverse.org), CC BY 4.0.
+https://github.com/sportsdataverse/sportsdataverse-data
+
 Usage:
   python3 -I build_games.py <pbp.parquet> <schedule.parquet> <out_dir> <season_label>
 """
-import sys, os, json, math, colorsys
+import sys, os, json, math, colorsys, re
 import pandas as pd
 
 pbp_path, sched_path, out_dir, season_label = sys.argv[1:5]
@@ -119,6 +139,80 @@ def stage_label(row):
         return "Regular season", note
     return "Regular season", ""
 
+# ------------------------------------------------------------------ facts
+SHOT = re.compile(r"^(.+?) (makes|made|misses)\b")
+SUB = re.compile(r"^(.+?) enters the game for (.+)$")
+PAIR = re.compile(r"\((.+?) (assists|steals|gains possession|draws the foul)\)")
+FEET = re.compile(r"(\d+)-foot")
+SHOT_TYPE = re.compile(r"shot|layup|dunk|hook|free throw", re.I)
+
+def clean(text):
+    return " ".join(str(text).split())
+
+def player_names(texts):
+    """Every player named in a season's plays, longest first, for finding names at the start of a line."""
+    names = set()
+    for x in map(clean, texts):
+        for rule in (SHOT, SUB):
+            m = rule.match(x)
+            if m:
+                names.add(m.group(1))
+                if rule is SUB: names.add(m.group(2))
+        m = PAIR.search(x)
+        if m: names.add(m.group(1))
+    names = sorted((n for n in names if len(n) < 40), key=len, reverse=True)
+    return re.compile(r"^(" + "|".join(map(re.escape, names)) + r")(?= |$|')")
+
+def play_facts(plays, types, names):
+    """Swap each play's description (its last item) for the facts in it."""
+    ph = pa = 0
+    for pl in plays:
+        x, kind = clean(pl[7]), types[pl[6]]
+        scored = (pl[3], pl[4]) != (ph, pa)
+        who, other, feet, extra = "", "", 0, ""
+        pair = PAIR.search(x)
+        shot, sub = SHOT.match(x), SUB.match(x)
+        if " block" in x and not shot and SHOT_TYPE.search(kind):
+            blocker = names.match(x)
+            rest = re.sub(r"^ block'?s ", "", x[blocker.end():]) if blocker else ""
+            shooter = names.match(rest)
+            if shooter:
+                who, other = shooter.group(1), blocker.group(1)
+                if "three point" in rest: extra = 3
+            elif blocker:
+                other = blocker.group(1)
+        elif shot:
+            who = shot.group(1)
+            if pair and pair.group(2) == "assists": other = pair.group(1)
+            if shot.group(2) == "misses":
+                if "three" in x: extra = 3
+            elif not scored:
+                extra = "made"
+        elif sub:
+            who, other = sub.groups()
+        elif kind == "Jumpball" and " vs. " in x:
+            m = re.match(r"^(.+?) vs\. (.+?)(?: \(|$)", x)
+            who, other = m.group(1), m.group(2)
+            extra = pair.group(1) if pair else ""
+        elif "technical foul: " in x:
+            m = re.search(r"technical foul: (.+?) and (.+)$", x)
+            if m: who, other = m.groups()
+        else:
+            m = names.match(x)
+            if m:
+                who = m.group(1)
+            else:
+                m = re.match(r"^(.+?) (?:technical foul|ejected)\b", x) or (None if pl[5] else re.search(r"\[([^\]]+)\]", x))
+                if m and re.match(r"[A-Z0-9]", m.group(1)): who = m.group(1)
+            if pair and pair.group(1) != who: other = pair.group(1)
+        m = FEET.search(x) if shot or SHOT_TYPE.search(kind) else None
+        feet = int(m.group(1)) if m else 0
+        pl[7:] = [who, other, feet, extra]
+        while len(pl) > 7 and not pl[-1]:
+            pl.pop()
+        ph, pa = pl[3], pl[4]
+    return plays
+
 # ------------------------------------------------------------------ load
 pbp = pd.read_parquet(pbp_path)
 sched = pd.read_parquet(sched_path)
@@ -137,6 +231,7 @@ for side in ("home", "away"):
             "colors": ["#" + x for x in team_colors(a, r[f"{side}_color"], r[f"{side}_alternate_color"])],
         }
 
+NAMES = player_names(t for t in pbp.text if isinstance(t, str))
 index_rows, problems = [], []
 
 for _, g in sched.iterrows():
@@ -157,6 +252,7 @@ for _, g in sched.iterrows():
         tt = r.type_text.replace("\n", " ") if isinstance(r.type_text, str) else ""
         if tt not in type_ix:
             type_ix[tt] = len(types); types.append(tt)
+        # the description (last item) is replaced by play_facts() before saving
         plays.append([t, p, str(r.clock_display_value), int(r.home_score), int(r.away_score), side, type_ix[tt],
                       (r.text or "").strip() if isinstance(r.text, str) else ""])
 
@@ -333,6 +429,7 @@ for _, g in sched.iterrows():
         "runs": runs,
         "timeouts": timeouts,
     }
+    play_facts(plays, types, NAMES)
     with open(os.path.join(out_dir, "g", f"{gid}.json"), "w") as f:
         json.dump(game, f, separators=(",", ":"), ensure_ascii=False)
 

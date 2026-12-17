@@ -22,6 +22,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<style>
+.work-legal{margin-top:30px; text-align:center; color:var(--muted); font-size:.82rem; line-height:1.6}
+</style>
 </head>
 
 <body>
@@ -196,15 +199,15 @@
     </div>
   </section>
 
-  <!-- NBA score differentials (Tableau Public)
-       EDIT: the screenshot loads from Tableau's preview image for this viz, so it
-       updates itself when you republish. (The 3D path uses images/work/nba.webp; to
-       use it here too, change the img src below to that path.) If the image
-       cannot load, the bar drawing shows instead. -->
+  <!-- NBA score differentials. The picture is a screenshot of the NBA Game Explorer
+       (no team logos), saved as images/work/nba.webp and used by both the 3D path and
+       the regular scroll. It shows the same game as the Tableau dashboard, and the
+       first link opens the explorer at that game. Keep team logos out of this picture:
+       they are trademarks. If the image cannot load, the bar drawing shows instead. -->
   <section class="scene" id="nba" data-cc="amber" data-jr-img="images/work/nba.webp" aria-labelledby="nba-title">
     <div class="scene-glow" aria-hidden="true"></div>
     <div class="scene-inner">
-      <a class="frame frame-shot" href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-cursor="Open the dashboard">
+      <a class="frame frame-shot" href="nba-games/#2023-24/BOS/401584746" tabindex="-1" aria-hidden="true" data-cursor="Open the explorer">
         <div class="shot">
           <svg viewBox="0 0 320 200" aria-hidden="true">
             <line x1="24" y1="100" x2="296" y2="100" stroke="rgba(255,255,255,.18)" stroke-width="1.5"/>
@@ -217,18 +220,19 @@
               <rect x="272" y="76" width="16" height="24" rx="2"/>
             </g>
           </svg>
-          <img src="https://public.tableau.com/static/images/NB/NBAGameScoreDifferentialVisualization/Dashboard1/1.png" alt="" loading="lazy" onerror="this.parentNode.classList.add('no-img')">
+          <img src="images/work/nba.webp" alt="" loading="lazy" onerror="this.parentNode.classList.add('no-img')">
         </div>
       </a>
       <h2 class="scene-title" id="nba-title"><span class="ln"><span>NBA score</span></span><span class="ln"><span>differentials</span></span></h2>
       <div class="scene-meta">
         <div class="sm-type">
-          <span class="card-tag">Tableau Public</span>
-          <span class="card-tools">Tableau &middot; interactive dashboard</span>
+          <span class="card-tag">Interactive</span>
+          <span class="card-tools">JavaScript &middot; Python &middot; Tableau</span>
         </div>
-        <p class="sm-desc">Every final margin from an NBA season in one view, so blowouts and close calls stand apart at a glance.</p>
+        <p class="sm-desc">Pick a season, a team, and a game, and watch the lead move with every basket. This began as a Tableau dashboard of one Celtics and Pacers game and grew to cover 6,603 games.</p>
         <div class="sm-links">
-          <a class="sm-btn" href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" target="_blank" rel="noopener">Open the dashboard on Tableau Public <span class="arr" aria-hidden="true">&#8599;</span></a>
+          <a class="sm-btn" href="nba-games/#2023-24/BOS/401584746">Open the NBA Game Explorer <span class="arr" aria-hidden="true">&rarr;</span></a>
+          <a class="sm-btn sm-quiet" href="https://public.tableau.com/app/profile/robert.butts/viz/NBAGameScoreDifferentialVisualization/Dashboard1" target="_blank" rel="noopener">See the Tableau original <span class="arr" aria-hidden="true">&#8599;</span></a>
         </div>
       </div>
     </div>
@@ -242,6 +246,7 @@
     <div class="work-more reveal">
       <a href="practice">Try the practice tools <span class="arr">&rarr;</span></a>
     </div>
+    <p class="work-legal">The NBA project is not affiliated with, endorsed by, or sponsored by the NBA, ESPN, or any team.</p>
   </div>
 </section>
 
