@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Deep dives · Robert Butts</title>
 <link rel="canonical" href="https://robert-butts.com/deep-dives">
-<meta name="description" content="Longer data projects by Robert Butts: interactive tools to explore, and write-ups that start with a question and show how it was answered.">
+<meta name="description" content="Longer data projects by Robert Butts: write-ups that start with a question and show how it was answered.">
 <meta property="og:title" content="Deep dives · Robert Butts">
-<meta property="og:description" content="Longer data projects: interactive tools to explore, and write-ups that start with a question and show how it was answered.">
-<meta property="og:image" content="https://robert-butts.com/nba-games/share.jpg">
+<meta property="og:description" content="Longer data projects: write-ups that start with a question and show how it was answered.">
+<meta property="og:image" content="https://robert-butts.com/nba-runs/share.jpg">
 <meta property="og:type" content="website">
 
 <!--
@@ -28,7 +28,7 @@
        var(--blue), var(--green), var(--violet), var(--teal).
     3. Change the image, question (.dv-q), type tag, title, text,
        and link. data-shape picks the shape in the dive, from
-       home-shapes.js (ball, steps, sankey, bars, ohio, brick, goose, split).
+       home-shapes.js (ball, steps, sankey, bars, ohio, brick, goose, split, scatter).
   When an in-progress piece is finished, change its <div> to
   an <a> with an href, and change "In progress" to "Live".
   ============================================================
@@ -206,7 +206,7 @@ a.dv-card:hover .dv-go .arr{transform:translateX(3px)}
 <div class="page-head dv-head">
   <div class="wrap">
     <h1 class="ph-b">Data projects that go past a single chart.</h1>
-    <a class="scroll-cue dv-cue" href="#explorer"><span class="sc-line" aria-hidden="true"></span>Scroll to dive in</a>
+    <a class="scroll-cue dv-cue" href="#runs"><span class="sc-line" aria-hidden="true"></span>Scroll to dive in</a>
   </div>
 </div>
 
@@ -215,19 +215,20 @@ a.dv-card:hover .dv-go .arr{transform:translateX(3px)}
   <div class="wrap">
     <div class="dv-grid">
 
-      <!-- NBA Game Explorer (live) -->
-      <a class="dv-card wide reveal" id="explorer" data-shape="ball" href="nba-games/" style="--cc:var(--amber)">
+      <!-- NBA scoring runs working paper (live). The picture is Figure 7 of the paper, saved as nba-runs/share.jpg
+           (also the paper's link preview). Its shape in the dive is the same chart, built from triangles (scatter). -->
+      <a class="dv-card wide dv-same reveal" id="runs" data-shape="scatter" href="nba-runs/" style="--cc:var(--blue)">
         <div class="dv-media">
-          <img src="nba-games/share.jpg" width="1200" height="630" loading="lazy"
-            alt="The explorer's chart for Game 7 of the 2025 NBA Finals. A stepped line tracks the score difference between the Thunder and the Pacers after every scoring play. It stays within a few points through the first half, then rises to a 22-point Thunder lead in the fourth quarter.">
+          <img src="nba-runs/share.jpg" width="1200" height="630" loading="lazy" style="object-fit:contain"
+            alt="A scatter plot of all 30 NBA teams in 2025-26, with runs given up per game against point differential per game. The dots fall close to a fitted line that slopes down from the Washington Wizards at the upper left, who gave up the most runs, to the Oklahoma City Thunder at the lower right, who gave up the fewest.">
         </div>
         <div class="dv-body">
-          <p class="dv-q">How does a lead rise and fall over one game?</p>
-          <div class="dv-tags"><span class="dv-type">Interactive</span><span class="dv-status live">Live</span></div>
-          <h2>NBA Game Explorer</h2>
-          <p>Pick a season, a team, and any game from 2021-22 to 2025-26 to see the score difference after every scoring play. Scoring runs and timeouts are marked, and every game's play-by-play downloads as a CSV file.</p>
-          <div class="dv-meta">6,603 games in five seasons &middot; ESPN play-by-play data &middot; JavaScript, Python</div>
-          <span class="dv-go">Open the explorer <span class="arr" aria-hidden="true">&rarr;</span></span>
+          <p class="dv-q">Which NBA teams give up scoring runs?</p>
+          <div class="dv-tags"><span class="dv-type">Write-up</span><span class="dv-status live">Live</span></div>
+          <h2>Which NBA teams give up scoring runs?</h2>
+          <p>Every scoring run of 6 or more points in the 2025-26 NBA season, tested against chance and against team strength, with a closer look at the teams that rarely give up runs.</p>
+          <div class="dv-meta">12,427 runs in 1,229 games &middot; ESPN play-by-play data &middot; Python, JavaScript</div>
+          <span class="dv-go">Read the paper <span class="arr" aria-hidden="true">&rarr;</span></span>
         </div>
       </a>
 
@@ -264,7 +265,7 @@ a.dv-card:hover .dv-go .arr{transform:translateX(3px)}
           <div class="dv-tags"><span class="dv-type">Write-up</span><span class="dv-status">In progress</span></div>
           <h2>Which NBA coaches stop runs?</h2>
           <p>Which coaches' teams keep giving up scoring runs, when coaches call timeout, whether their teams score right after one, and whether a timeout actually stops a run.</p>
-          <div class="dv-meta">NBA play-by-play data &middot; Builds on the Game Explorer</div>
+          <div class="dv-meta">NBA play-by-play data &middot; Builds on the runs paper</div>
         </div>
       </div>
 

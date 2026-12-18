@@ -21,6 +21,8 @@
      goose   a brant swimming, with its white neck ring ............. Helicopters and Pacific brant
      split   a block of student dots with the online share pulled
              away, as in the page's opening dot field ............... Is Ohio's messaging on charter schools slanted?
+     scatter each team's runs given up against its point differential,
+             with the fitted line (Figure 7 of the paper) .......... Which NBA teams give up scoring runs?
    ============================================================ */
 window.HOME_SHAPES = (function () {
   'use strict';
@@ -218,5 +220,33 @@ window.HOME_SHAPES = (function () {
     });
   };
 
-  return { S: S, H: H, make: { ball: ball, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose, split: split } };
+  /* ---- scatter: Figure 7 of the runs paper. Each team is one square: runs given up per game (up) against
+     point differential (across), 2025-26. The fitted line runs white through a faint band, and the Wizards
+     (top left) and the Thunder (bottom right) are blue ---- */
+  var TEAMS = [[-12.0, 5.79, 1], [-10.0, 5.60], [-10.0, 5.59], [-8.4, 5.62], [-8.0, 5.56], [-6.2, 5.44], [-6.0, 5.57], [-5.6, 5.38],
+    [-5.5, 5.27], [-4.5, 5.48], [-0.6, 5.20], [-0.3, 5.18], [-0.2, 5.20], [0.6, 4.95], [1.5, 4.96], [1.5, 4.90], [1.8, 4.73],
+    [2.3, 5.22], [2.4, 4.85], [2.8, 4.90], [3.4, 4.98], [4.1, 4.72], [4.8, 4.60], [5.1, 4.77], [5.2, 4.72], [6.3, 4.72],
+    [7.7, 4.45], [8.2, 4.46], [8.3, 4.55], [11.1, 4.32, 1]];
+  var scatter = function () {
+    var X0 = -7.2, X1 = 7.2, Y0 = 1.2, Y1 = H - 0.2;                  /* the plot area: point differential -15 to +15, runs 4.0 to 6.0 */
+    var px = function (d) { return X0 + (d + 15) / 30 * (X1 - X0); };
+    var py = function (r) { return Y0 + (r - 4.0) / 2.0 * (Y1 - Y0); };
+    var fit = function (x) { return py(5.0557 - 0.06352 * ((x - X0) / (X1 - X0) * 30 - 15)); };
+    var sq = function (v) { return Math.floor(v / S); };
+    var dots = TEAMS.map(function (t) { return { c: sq(px(t[0])), r: sq(py(t[1])), hi: !!t[2] }; });
+    return cut(7.6, function (x, y) {
+      var c = sq(x), r = sq(y), i, d;
+      for (i = 0; i < dots.length; i++) {
+        d = dots[i];
+        if (d.hi && c >= d.c - 1 && c <= d.c && r >= d.r - 1 && r <= d.r) return shade(COL.blue, jitter(1.22, 0.06));   /* Wizards, Thunder */
+        if (!d.hi && c === d.c && r === d.r) return shade(COL.pale, jitter(0.95, 0.06));                                   /* a team */
+      }
+      if (r === 0) return x >= X0 - S && x <= X1 ? shade(COL.axis, 1) : null;                                            /* the axes */
+      if (c === sq(X0) - 1) return y <= Y1 ? shade(COL.axis, 1) : null;
+      if (x > X0 + S && x < X1 - S && Math.abs(y - fit(x)) < 0.8) return shade(COL.slate, jitter(0.8, 0.06));          /* the band around the fitted line */
+      return null;
+    });
+  };
+
+  return { S: S, H: H, make: { ball: ball, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose, split: split, scatter: scatter } };
 })();
