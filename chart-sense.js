@@ -53,7 +53,8 @@
   const ICON_MISS = '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
   /* other charts to use as wrong answers */
-  const sameFamily = c => CHARTS.filter(x => x.fam === c.fam && x.key !== c.key);
+  const lookAlike = (a, b) => (D.lookAlikes || []).some(p => p.includes(a.key) && p.includes(b.key));
+  const sameFamily = c => CHARTS.filter(x => x.fam === c.fam && x.key !== c.key && !lookAlike(x, c));
   /* "far" keeps out charts that could also fit, so there is only one right answer */
   const otherFamily = (c, far) => CHARTS.filter(x => x.fam !== c.fam && (!far || (!c.alt.includes(x.fam) && !x.alt.includes(c.fam))));
   const take = (list, n) => shuffle(list).slice(0, n);

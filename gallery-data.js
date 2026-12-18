@@ -7,6 +7,10 @@
    R code), an "ohio" entry, and a "famous" list, then add its
    files to templates/ and images/gallery/.
    "stories" will hold links to future deep dives that use the chart.
+   A lesson can also have "variations": other ways to draw the same CSV
+   file. Each one needs templates/<chart>-<variation>.R and
+   images/gallery/lesson/<chart>-<variation>.png. For a long CSV file,
+   keep about a dozen rows here and put the full row count in "total".
 ============================================================ */
 window.GALLERY = {
  "families": [
@@ -72,7 +76,7 @@ window.GALLERY = {
    "color": "lime",
    "ask": "Where?",
    "about": "These charts show where things happen on a map.",
-   "count": 7
+   "count": 12
   },
   {
    "key": "flow",
@@ -17984,6 +17988,211 @@ window.GALLERY = {
    "stories": []
   },
   {
+   "key": "dotmap",
+   "name": "Dot Map",
+   "family": "spatial",
+   "alt": [],
+   "level": "Beginner",
+   "rarity": "Common",
+   "serves": "Showing exactly where each thing is, with one mark for one thing.",
+   "needs": [
+    "One row for each real place or event",
+    "A longitude and latitude for each one",
+    "The same small mark for every row",
+    "A quiet base map"
+   ],
+   "steps": [
+    "Find the longitude and latitude of each place.",
+    "Draw a simple outline of the area.",
+    "Place one small mark at each location.",
+    "Shrink the marks, or outline them, where they crowd."
+   ],
+   "watch": "Crowded dots hide each other. Also ask whether the dots only show where people live.",
+   "pairs": "Stores, schools, sightings, and anything else with an address.",
+   "question": "Where can people in this sample find a free book-sharing box?",
+   "hint": "One mark for each real thing, placed right where it is.",
+   "lesson": {
+    "question": "Where can people in this sample find a free book-sharing box?",
+    "shape": "One row per place, with its longitude and latitude in their own columns. The last two columns are extra. The variations use them.",
+    "columns": [
+     {
+      "name": "box",
+      "type": "id",
+      "desc": "A name for each place"
+     },
+     {
+      "name": "lon",
+      "type": "place",
+      "desc": "Longitude: how far east or west"
+     },
+     {
+      "name": "lat",
+      "type": "place",
+      "desc": "Latitude: how far north or south"
+     },
+     {
+      "name": "host",
+      "type": "category",
+      "desc": "The kind of place that hosts the box"
+     },
+     {
+      "name": "opened",
+      "type": "time",
+      "desc": "The year the box opened"
+     }
+    ],
+    "rows": [
+     [
+      "Box 1",
+      -84.241,
+      39.662,
+      "School",
+      2019
+     ],
+     [
+      "Box 2",
+      -83.337,
+      39.976,
+      "School",
+      2019
+     ],
+     [
+      "Box 3",
+      -83.305,
+      40.57,
+      "School",
+      2019
+     ],
+     [
+      "Box 4",
+      -83.292,
+      39.924,
+      "School",
+      2019
+     ],
+     [
+      "Box 5",
+      -83.267,
+      40.004,
+      "Park",
+      2019
+     ],
+     [
+      "Box 6",
+      -83.194,
+      39.898,
+      "School",
+      2019
+     ],
+     [
+      "Box 7",
+      -83.185,
+      40.631,
+      "School",
+      2019
+     ],
+     [
+      "Box 8",
+      -83.147,
+      40.067,
+      "Shop",
+      2019
+     ],
+     [
+      "Box 9",
+      -83.14,
+      39.979,
+      "Shop",
+      2019
+     ],
+     [
+      "Box 10",
+      -83.108,
+      39.983,
+      "School",
+      2019
+     ],
+     [
+      "Box 11",
+      -83.102,
+      40.269,
+      "Shop",
+      2019
+     ],
+     [
+      "Box 12",
+      -83.074,
+      40.027,
+      "School",
+      2019
+     ]
+    ],
+    "total": 310,
+    "code": "# Dot Map\n# Question: Where can people in this sample find a free book-sharing box?\n# Put this script and dotmap.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"dotmap.csv\", show_col_types = FALSE)\n\np <- ggplot() +\n  geom_sf(data = st_union(ohio), fill = \"#1E2530\", color = \"#3A4656\", linewidth = 0.5) +\n  # shape 21 has a fill and an outline; the dark outline keeps crowded dots apart\n  geom_point(data = df, aes(x = lon, y = lat),\n             shape = 21, size = 2.8, fill = \"#C1E069\", color = \"#161B23\", stroke = 0.5) +\n  labs(x = NULL, y = NULL,\n       caption = \"Each dot is one book-sharing box, at its own location. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"dotmap.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "sf",
+     "maps"
+    ],
+    "variations": [
+     {
+      "key": "firefly",
+      "name": "Firefly",
+      "question": "Where can people in this sample find a free book-sharing box?",
+      "use": "You want people to stop and look. Glow adds up where dots are close together, so busy areas shine.",
+      "watch": "Glow makes each place look bigger than it is. The style also needs a background that is almost black, so it prints poorly.",
+      "credit": {
+       "text": "The firefly style comes from John Nelson, a mapmaker at Esri.",
+       "link": "See his version",
+       "url": "https://www.esri.com/arcgis-blog/products/mapping/mapping/steal-this-firefly-style-please"
+      },
+      "code": "# Dot Map, firefly style\n# Question: Where can people in this sample find a free book-sharing box?\n# Put this script and dotmap.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"dotmap.csv\", show_col_types = FALSE)\n\n# The glow is the same dots drawn many times: big and nearly clear at the bottom,\n# small and brighter at the top. Where boxes crowd together, the light adds up.\nglow <- tibble(size  = 17 * 0.82^(0:13),\n               alpha = 0.011 * 1.27^(0:13))\n\np <- ggplot() +\n  geom_sf(data = ohio, fill = \"#0A0E14\", color = \"#1C2531\", linewidth = 0.3) +\n  pmap(glow, \\(size, alpha) geom_point(data = df, aes(x = lon, y = lat), shape = 16,\n                                       size = size, alpha = alpha, color = \"#C1E069\")) +\n  geom_point(data = df, aes(x = lon, y = lat), shape = 16, size = 0.75, color = \"#FBFFE8\") +\n  labs(x = NULL, y = NULL,\n       caption = \"Each light is one book-sharing box. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\n# Firefly maps need a background that is almost black\np <- p + theme(plot.background = element_rect(fill = \"#05070B\", color = NA))\n\nggsave(\"dotmap-firefly.png\", p, width = 9, height = 6, dpi = 200)\np\n"
+     },
+     {
+      "key": "groups",
+      "name": "By group",
+      "question": "Which kinds of places host the book-sharing boxes in this sample?",
+      "use": "The places come in a few kinds, and you want to see whether each kind sits in its own area.",
+      "watch": "Keep it to three or four groups. With more, readers spend their time on the key instead of the map.",
+      "code": "# Dot Map, colored by group\n# Question: Which kinds of places host the book-sharing boxes in this sample?\n# Put this script and dotmap.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"dotmap.csv\", show_col_types = FALSE)\n\n# Color and shape both show the group, so no one has to rely on color alone\ncolors <- c(\"School\" = \"#3F8FD2\", \"Park\" = \"#C98500\", \"Shop\" = \"#D55181\")\nshapes <- c(\"School\" = 21, \"Park\" = 24, \"Shop\" = 22)\n\np <- ggplot() +\n  geom_sf(data = st_union(ohio), fill = \"#1E2530\", color = \"#3A4656\", linewidth = 0.5) +\n  geom_point(data = df, aes(x = lon, y = lat, fill = host, shape = host),\n             size = 2.8, color = \"#161B23\", stroke = 0.5) +\n  scale_fill_manual(values = colors, breaks = names(colors)) +\n  scale_shape_manual(values = shapes, breaks = names(shapes)) +\n  guides(fill = guide_legend(override.aes = list(size = 4))) +\n  labs(x = NULL, y = NULL,\n       caption = \"Each mark is one book-sharing box. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"dotmap-groups.png\", p, width = 9, height = 6, dpi = 200)\np\n"
+     },
+     {
+      "key": "time",
+      "name": "Through time",
+      "question": "How did the book-sharing boxes in this sample spread?",
+      "use": "Each place has a date, and the story is how something spread.",
+      "watch": "Small maps lose detail. Choose a few years that show the change, not every year you have.",
+      "code": "# Dot Map, through time\n# Question: How did the book-sharing boxes in this sample spread?\n# Put this script and dotmap.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"dotmap.csv\", show_col_types = FALSE)\n\n# One small map per year. Each map keeps every box opened so far,\n# and lights up the ones that are new since the map before it.\nyears <- c(2020, 2022, 2024, 2026)\nsteps <- map_dfr(years, \\(y) df |>\n  filter(opened <= y) |>\n  mutate(panel = y, new = opened > y - 2))\n\np <- ggplot() +\n  geom_sf(data = st_union(ohio), fill = \"#1E2530\", color = \"#3A4656\", linewidth = 0.4) +\n  geom_point(data = filter(steps, !new), aes(x = lon, y = lat), size = 1, color = \"#6F7F45\") +\n  geom_point(data = filter(steps, new), aes(x = lon, y = lat), size = 1.4, color = \"#DDF58E\") +\n  facet_wrap(~panel, nrow = 2) +\n  labs(x = NULL, y = NULL,\n       caption = \"Bright dots are new. Dim dots were already there. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\np <- p + theme(strip.text = element_text(color = \"#E8EDF4\", size = 15, family = font),\n               panel.spacing.x = unit(1.2, \"cm\"))\n\nggsave(\"dotmap-time.png\", p, width = 9, height = 6, dpi = 200)\np\n"
+     },
+     {
+      "key": "reach",
+      "name": "Reach",
+      "question": "Which parts of this sample state are more than ten miles from a book-sharing box?",
+      "use": "The question is who is too far away from something, such as a school or a bus stop.",
+      "watch": "A circle measures a straight line. Roads, rivers, and hills make the real trip longer.",
+      "code": "# Dot Map, with reach\n# Question: Which parts of this sample state are more than ten miles from a book-sharing box?\n# Put this script and dotmap.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"dotmap.csv\", show_col_types = FALSE)\n\n# Distances need a map projection measured in meters, not degrees.\n# 32123 is the code for one made for Ohio. Look up the code for your own state or country.\nstate <- ohio |> st_transform(32123) |> st_union()\nboxes <- df |> st_as_sf(coords = c(\"lon\", \"lat\"), crs = 4326) |> st_transform(32123)\n\n# Draw a ten-mile circle around every box, join them into one shape, and trim it to the state\nten_miles <- 10 * 1609.34\nreach <- boxes |> st_buffer(ten_miles) |> st_union() |> st_intersection(state)\nshare <- as.numeric(st_area(reach) / st_area(state))\n\np <- ggplot() +\n  geom_sf(data = state, fill = \"#2B1F2A\", color = \"#3A4656\", linewidth = 0.5) +\n  geom_sf(data = reach, fill = \"#31402A\", color = \"#C1E069\", linewidth = 0.35) +\n  geom_sf(data = boxes, size = 1.1, color = \"#C1E069\") +\n  labs(caption = paste0(\"Green is within ten miles of a box: \", round(100 * share), \"% of the land. Sample values.\")) +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"dotmap-reach.png\", p, width = 9, height = 6, dpi = 200)\np\n"
+     }
+    ]
+   },
+   "ohio": {
+    "question": "Where are Ohio's public schools?",
+    "data": "Public school locations from the National Center for Education Statistics, 2014-15 school year.",
+    "note": "This is an older list, so it misses schools that opened, moved, or closed since then. Schools that share a building share a dot."
+   },
+   "famous": [
+    {
+     "title": "John Snow's cholera map",
+     "maker": "John Snow",
+     "year": "1854",
+     "source": "",
+     "site": "London Museum",
+     "note": "Snow, a London doctor, marked each cholera death in Soho with a small black bar at its address. The bars crowded around one water pump on Broad Street, which helped show that cholera spreads through water.",
+     "url": "https://www.londonmuseum.org.uk/collections/london-stories/john-snow-cholera-broad-street-pump/"
+    }
+   ],
+   "stories": []
+  },
+  {
    "key": "propsymbolmap",
    "name": "Proportional Symbol Map",
    "family": "spatial",
@@ -18145,6 +18354,426 @@ window.GALLERY = {
      "site": "indiemaps",
      "note": "For a report on planning railways, Harness drew circles on Irish cities, sized by population. Cartographers often call it the first proportional symbol map. This post by Zachary Forest Johnson shows it beside other first thematic maps.",
      "url": "https://indiemaps.com/blog/2009/11/the-first-thematic-maps"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "spike",
+   "name": "Spike Map",
+   "family": "spatial",
+   "alt": [
+    "magnitude"
+   ],
+   "level": "Intermediate",
+   "rarity": "Rare",
+   "serves": "Comparing totals across places when a few are far larger than the rest.",
+   "needs": [
+    "Places or areas",
+    "One total for each",
+    "Thin triangles, all the same width",
+    "A key for height"
+   ],
+   "steps": [
+    "Find a center point for each place.",
+    "Stand one thin triangle on each point.",
+    "Let only the height show the value.",
+    "Draw from north to south, so nearer spikes sit in front."
+   ],
+   "watch": "Tall spikes cross into the places behind them, so readers can lose track of where each one stands.",
+   "pairs": "Proportional symbol maps, when the circles would cover each other.",
+   "question": "How many packages arrive in each county on an average day?",
+   "hint": "Thin triangles stand on a flat map, and the tall ones mark the big numbers.",
+   "lesson": {
+    "question": "How many packages arrive in each county on an average day?",
+    "shape": "One row per county, with one total for each. R finds the center of each county and draws the triangles.",
+    "columns": [
+     {
+      "name": "county",
+      "type": "category",
+      "desc": "The county's name, spelled the way the map spells it"
+     },
+     {
+      "name": "packages",
+      "type": "number",
+      "desc": "The height of each spike"
+     }
+    ],
+    "rows": [
+     [
+      "Adams",
+      2000
+     ],
+     [
+      "Allen",
+      6300
+     ],
+     [
+      "Ashland",
+      6300
+     ],
+     [
+      "Ashtabula",
+      2400
+     ],
+     [
+      "Athens",
+      7400
+     ],
+     [
+      "Auglaize",
+      5500
+     ],
+     [
+      "Belmont",
+      1900
+     ],
+     [
+      "Brown",
+      2700
+     ],
+     [
+      "Butler",
+      27800
+     ],
+     [
+      "Carroll",
+      8700
+     ],
+     [
+      "Champaign",
+      5900
+     ],
+     [
+      "Clark",
+      11100
+     ],
+     [
+      "Clermont",
+      25500
+     ],
+     [
+      "Clinton",
+      5400
+     ],
+     [
+      "Columbiana",
+      6100
+     ],
+     [
+      "Coshocton",
+      1900
+     ],
+     [
+      "Crawford",
+      4000
+     ],
+     [
+      "Cuyahoga",
+      86600
+     ],
+     [
+      "Darke",
+      2400
+     ],
+     [
+      "Defiance",
+      2000
+     ],
+     [
+      "Delaware",
+      22700
+     ],
+     [
+      "Erie",
+      7500
+     ],
+     [
+      "Fairfield",
+      15700
+     ],
+     [
+      "Fayette",
+      2900
+     ],
+     [
+      "Franklin",
+      146100
+     ],
+     [
+      "Fulton",
+      4800
+     ],
+     [
+      "Gallia",
+      1600
+     ],
+     [
+      "Geauga",
+      6700
+     ],
+     [
+      "Greene",
+      16600
+     ],
+     [
+      "Guernsey",
+      2300
+     ],
+     [
+      "Hamilton",
+      64100
+     ],
+     [
+      "Hancock",
+      7300
+     ],
+     [
+      "Hardin",
+      3400
+     ],
+     [
+      "Harrison",
+      2200
+     ],
+     [
+      "Henry",
+      2500
+     ],
+     [
+      "Highland",
+      2100
+     ],
+     [
+      "Hocking",
+      2400
+     ],
+     [
+      "Holmes",
+      3100
+     ],
+     [
+      "Huron",
+      4100
+     ],
+     [
+      "Jackson",
+      2000
+     ],
+     [
+      "Jefferson",
+      2900
+     ],
+     [
+      "Knox",
+      4500
+     ],
+     [
+      "Lake",
+      2800
+     ],
+     [
+      "Lawrence",
+      2500
+     ],
+     [
+      "Licking",
+      11600
+     ],
+     [
+      "Logan",
+      2600
+     ],
+     [
+      "Lorain",
+      14500
+     ],
+     [
+      "Lucas",
+      28300
+     ],
+     [
+      "Madison",
+      22100
+     ],
+     [
+      "Mahoning",
+      17800
+     ],
+     [
+      "Marion",
+      7500
+     ],
+     [
+      "Medina",
+      22700
+     ],
+     [
+      "Meigs",
+      4100
+     ],
+     [
+      "Mercer",
+      1900
+     ],
+     [
+      "Miami",
+      11800
+     ],
+     [
+      "Monroe",
+      1900
+     ],
+     [
+      "Montgomery",
+      58500
+     ],
+     [
+      "Morgan",
+      3900
+     ],
+     [
+      "Morrow",
+      8700
+     ],
+     [
+      "Muskingum",
+      8400
+     ],
+     [
+      "Noble",
+      3000
+     ],
+     [
+      "Ottawa",
+      9900
+     ],
+     [
+      "Paulding",
+      2000
+     ],
+     [
+      "Perry",
+      4600
+     ],
+     [
+      "Pickaway",
+      27200
+     ],
+     [
+      "Pike",
+      3600
+     ],
+     [
+      "Portage",
+      18900
+     ],
+     [
+      "Preble",
+      6900
+     ],
+     [
+      "Putnam",
+      4600
+     ],
+     [
+      "Richland",
+      9100
+     ],
+     [
+      "Ross",
+      6200
+     ],
+     [
+      "Sandusky",
+      5100
+     ],
+     [
+      "Scioto",
+      4300
+     ],
+     [
+      "Seneca",
+      2200
+     ],
+     [
+      "Shelby",
+      3300
+     ],
+     [
+      "Stark",
+      25800
+     ],
+     [
+      "Summit",
+      47600
+     ],
+     [
+      "Trumbull",
+      7000
+     ],
+     [
+      "Tuscarawas",
+      5600
+     ],
+     [
+      "Union",
+      6400
+     ],
+     [
+      "Van Wert",
+      2100
+     ],
+     [
+      "Vinton",
+      2500
+     ],
+     [
+      "Warren",
+      21300
+     ],
+     [
+      "Washington",
+      3100
+     ],
+     [
+      "Wayne",
+      8800
+     ],
+     [
+      "Williams",
+      2500
+     ],
+     [
+      "Wood",
+      13200
+     ],
+     [
+      "Wyandot",
+      3500
+     ]
+    ],
+    "code": "# Spike Map\n# Question: How many packages arrive in each county on an average day?\n# Put this script and spike.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"spike.csv\", show_col_types = FALSE)\n\n# Each spike stands at a point inside its county\npoints  <- st_geometry(ohio) |> st_transform(32123) |> st_point_on_surface() |>\n  st_transform(4326) |> st_coordinates()\ncenters <- tibble(county = ohio$county, lon = points[, \"X\"], lat = points[, \"Y\"])\n\n# A spike is a thin triangle with three corners: left foot, tip, right foot.\n# Only its height changes, so a spike twice as tall means twice as many packages.\ntallest <- 1.3    # height of the tallest spike, in degrees of latitude\nfoot    <- 0.06   # half the width of every spike\n\nspikes <- centers |>\n  inner_join(df, by = \"county\") |>\n  arrange(desc(lat)) |>                       # draw north to south, so nearer spikes sit in front\n  mutate(county = fct_inorder(county), height = packages / max(packages) * tallest) |>\n  reframe(x = c(lon - foot, lon, lon + foot), y = c(lat, lat + height, lat),\n          .by = c(county, packages))\n\n# The key uses the same scale: three spikes with their values\nkey <- tibble(packages = c(25000, 75000, 150000), x0 = c(-79.9, -79.4, -78.9)) |>\n  mutate(height = packages / max(df$packages) * tallest)\n\np <- ggplot() +\n  geom_sf(data = ohio, fill = \"#1E2530\", color = \"#2E3845\", linewidth = 0.3) +\n  geom_polygon(data = spikes, aes(x = x, y = y, group = county),\n               fill = \"#C1E069\", color = \"#C1E069\", alpha = 0.45, linewidth = 0.4) +\n  geom_polygon(data = reframe(key, x = c(x0 - foot, x0, x0 + foot), y = 39.6 + c(0, height, 0), .by = packages),\n               aes(x = x, y = y, group = packages),\n               fill = \"#C1E069\", color = \"#C1E069\", alpha = 0.45, linewidth = 0.4) +\n  geom_text(data = key, aes(x = x0, y = 39.45, label = paste0(packages / 1000, \"K\")),\n            color = ink, family = font, size = 4) +\n  annotate(\"text\", x = -79.4, y = 39.2, label = \"Packages per day\", color = ink, family = font, size = 4) +\n  coord_sf(xlim = c(-84.9, -78.4), clip = \"off\") +\n  labs(x = NULL, y = NULL, caption = \"A taller spike means more packages. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"spike.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "sf",
+     "maps"
+    ]
+   },
+   "ohio": {
+    "question": "How many public school students does each Ohio county serve?",
+    "data": "Building enrollment from the 2024-25 Ohio School Report Cards, added up by county.",
+    "note": "Students are counted where their school is, not where they live. Eighteen online community schools are left out."
+   },
+   "famous": [
+    {
+     "title": "Spike map",
+     "maker": "D3 gallery",
+     "year": "",
+     "source": "",
+     "site": "Observable",
+     "note": "Every U.S. county stands as one spike, as tall as its population. A few cities tower over the rest of the country. The code sits right below the map.",
+     "url": "https://observablehq.com/@d3/spike-map/2"
     }
    ],
    "stories": []
@@ -18568,6 +19197,138 @@ window.GALLERY = {
    "stories": []
   },
   {
+   "key": "hexbin",
+   "name": "Hexbin Map",
+   "family": "spatial",
+   "alt": [],
+   "level": "Intermediate",
+   "rarity": "Uncommon",
+   "serves": "Showing where points crowd together when there are too many dots to read.",
+   "needs": [
+    "Many points, each with a location",
+    "Equal hexagons that cover the map",
+    "A count of the points in each hexagon",
+    "A color scale"
+   ],
+   "steps": [
+    "Lay a sheet of equal hexagons over the map.",
+    "Count the points inside each one.",
+    "Color each hexagon by its count.",
+    "Try a few sizes and keep the one that shows the pattern."
+   ],
+   "watch": "The size you choose changes the story. Large hexagons hide detail, and small ones look like noise.",
+   "pairs": "Sightings, service calls, and shot charts in basketball.",
+   "question": "Where did volunteers in this sample spot the most monarch butterflies?",
+   "hint": "The map looks like a honeycomb, and each cell is colored by how many points fall inside it.",
+   "lesson": {
+    "question": "Where did volunteers in this sample spot the most monarch butterflies?",
+    "shape": "One row per sighting, with its longitude and latitude. You do not need to count anything first. R does the counting.",
+    "columns": [
+     {
+      "name": "date",
+      "type": "time",
+      "desc": "The day of the sighting; not used in the map"
+     },
+     {
+      "name": "lon",
+      "type": "place",
+      "desc": "Longitude: how far east or west"
+     },
+     {
+      "name": "lat",
+      "type": "place",
+      "desc": "Latitude: how far north or south"
+     }
+    ],
+    "rows": [
+     [
+      "2026-08-15",
+      -84.573,
+      39.596
+     ],
+     [
+      "2026-08-15",
+      -84.343,
+      41.688
+     ],
+     [
+      "2026-08-15",
+      -84.063,
+      39.81
+     ],
+     [
+      "2026-08-15",
+      -83.958,
+      40.229
+     ],
+     [
+      "2026-08-15",
+      -83.951,
+      41.216
+     ],
+     [
+      "2026-08-15",
+      -83.845,
+      39.502
+     ],
+     [
+      "2026-08-15",
+      -83.789,
+      41.677
+     ],
+     [
+      "2026-08-15",
+      -83.64,
+      39.805
+     ],
+     [
+      "2026-08-15",
+      -83.619,
+      39.744
+     ],
+     [
+      "2026-08-15",
+      -83.529,
+      40.605
+     ],
+     [
+      "2026-08-15",
+      -83.513,
+      40.195
+     ],
+     [
+      "2026-08-15",
+      -83.478,
+      39.689
+     ]
+    ],
+    "total": 2000,
+    "code": "# Hexbin Map\n# Question: Where did volunteers in this sample spot the most monarch butterflies?\n# Put this script and hexbin.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"hexbin.csv\", show_col_types = FALSE)\n\n# Hexagons must all cover the same amount of ground, so first switch from degrees to\n# meters. 32123 is the code for a projection made for Ohio. Look up the code for your place.\nstate  <- ohio |> st_transform(32123) |> st_union()\npoints <- df |> st_as_sf(coords = c(\"lon\", \"lat\"), crs = 4326) |> st_transform(32123)\n\n# Lay a sheet of hexagons over the state, ten miles from side to side,\n# then count the points that land in each one\nten_miles <- 10 * 1609.34\nhexes <- st_make_grid(state, cellsize = ten_miles, square = FALSE) |>\n  st_as_sf() |>\n  st_filter(state) |>\n  rename(geometry = x)\nhexes$sightings <- lengths(st_intersects(hexes, points))\n\np <- ggplot() +\n  geom_sf(data = filter(hexes, sightings == 0), fill = \"#1B212B\", color = \"#161B23\", linewidth = 0.6) +\n  geom_sf(data = filter(hexes, sightings > 0), aes(fill = sightings), color = \"#161B23\", linewidth = 0.6) +\n  geom_sf(data = state, fill = NA, color = \"#8B97A7\", linewidth = 0.35) +\n  # The square root spreads out the low counts, so a few busy hexagons do not hide the rest\n  scale_fill_gradientn(colors = c(\"#26351F\", \"#5F7F33\", \"#C1E069\", \"#F6FFD2\"), trans = \"sqrt\",\n                       breaks = c(1, 10, 25, 50), name = \"Sightings\") +\n  guides(fill = guide_colorbar(barheight = unit(6, \"cm\"))) +\n  labs(caption = \"Each hexagon is ten miles across. The darkest had no sightings. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\np <- p + theme(legend.position = \"right\", legend.title = element_text(color = ink, size = 12))\n\nggsave(\"hexbin.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "sf",
+     "maps"
+    ]
+   },
+   "ohio": {
+    "question": "Which parts of Ohio have the most public schools close together?",
+    "data": "The same 3,717 school locations as my dot map, counted in hexagons ten miles across.",
+    "note": "The list is from the 2014-15 school year. Moving the sheet of hexagons a few miles would change some counts."
+   },
+   "famous": [
+    {
+     "title": "CourtVision: The Year in Scoring",
+     "maker": "Kirk Goldsberry",
+     "year": "2013",
+     "source": "Grantland",
+     "site": "Grantland",
+     "note": "A map does not have to show land. Goldsberry, who trained in geography, mapped the shots from an NBA season on the court itself, with hexagons for the places players shoot from.",
+     "url": "https://grantland.com/the-triangle/courtvision-the-year-in-scoring/"
+    }
+   ],
+   "stories": []
+  },
+  {
    "key": "choropleth",
    "name": "Choropleth Map",
    "family": "spatial",
@@ -18981,6 +19742,519 @@ window.GALLERY = {
      "site": "Lehigh University Libraries",
      "note": "Dupin shaded each French department by its level of education, with darker areas showing more illiteracy. It is known as the first choropleth map.",
      "url": "https://exhibits.lib.lehigh.edu/exhibits/show/data_visualization/case_one/dupin"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "bivariate",
+   "name": "Bivariate Choropleth",
+   "family": "spatial",
+   "alt": [
+    "correlation"
+   ],
+   "level": "Advanced",
+   "rarity": "Rare",
+   "serves": "Showing where two measures are high together, and where they part ways.",
+   "needs": [
+    "Geographic areas",
+    "Two numbers for each area",
+    "Each number split into low, middle, and high",
+    "A key with nine colors"
+   ],
+   "steps": [
+    "Choose two measures you already suspect are related.",
+    "Split each one into three groups.",
+    "Give each of the nine pairs its own color.",
+    "Draw the key as a three by three grid, with an arrow for each measure."
+   ],
+   "watch": "Readers must keep going back to the key. With more than nine colors, the map becomes a puzzle.",
+   "pairs": "Two plain choropleth maps side by side, for readers who want one measure at a time.",
+   "question": "Where do slow internet and a long drive to the library overlap?",
+   "hint": "Each area's color answers two questions at once. You read it from a small square grid of colors.",
+   "lesson": {
+    "question": "Where do slow internet and a long drive to the library overlap?",
+    "shape": "One row per county, with two numbers for each. R sorts each number into three groups.",
+    "columns": [
+     {
+      "name": "county",
+      "type": "category",
+      "desc": "The county's name, spelled the way the map spells it"
+     },
+     {
+      "name": "no_internet",
+      "type": "number",
+      "desc": "Percent of homes without fast internet"
+     },
+     {
+      "name": "drive_minutes",
+      "type": "number",
+      "desc": "Average drive to the nearest library, in minutes"
+     }
+    ],
+    "rows": [
+     [
+      "Adams",
+      16.9,
+      14.5
+     ],
+     [
+      "Allen",
+      8.4,
+      12.8
+     ],
+     [
+      "Ashland",
+      9.6,
+      5.5
+     ],
+     [
+      "Ashtabula",
+      11.7,
+      10.8
+     ],
+     [
+      "Athens",
+      24.1,
+      19.7
+     ],
+     [
+      "Auglaize",
+      9.2,
+      16.0
+     ],
+     [
+      "Belmont",
+      23.0,
+      22.1
+     ],
+     [
+      "Brown",
+      9.7,
+      10.1
+     ],
+     [
+      "Butler",
+      6.4,
+      12.2
+     ],
+     [
+      "Carroll",
+      18.8,
+      16.0
+     ],
+     [
+      "Champaign",
+      8.2,
+      14.0
+     ],
+     [
+      "Clark",
+      7.4,
+      12.7
+     ],
+     [
+      "Clermont",
+      5.6,
+      7.8
+     ],
+     [
+      "Clinton",
+      11.3,
+      9.6
+     ],
+     [
+      "Columbiana",
+      20.1,
+      20.8
+     ],
+     [
+      "Coshocton",
+      11.9,
+      9.6
+     ],
+     [
+      "Crawford",
+      8.1,
+      15.6
+     ],
+     [
+      "Cuyahoga",
+      14.1,
+      4.0
+     ],
+     [
+      "Darke",
+      9.7,
+      17.2
+     ],
+     [
+      "Defiance",
+      8.0,
+      14.8
+     ],
+     [
+      "Delaware",
+      9.3,
+      5.2
+     ],
+     [
+      "Erie",
+      9.1,
+      13.4
+     ],
+     [
+      "Fairfield",
+      15.3,
+      10.9
+     ],
+     [
+      "Fayette",
+      7.5,
+      9.5
+     ],
+     [
+      "Franklin",
+      7.9,
+      4.0
+     ],
+     [
+      "Fulton",
+      7.9,
+      17.3
+     ],
+     [
+      "Gallia",
+      20.9,
+      17.7
+     ],
+     [
+      "Geauga",
+      6.0,
+      8.1
+     ],
+     [
+      "Greene",
+      7.1,
+      12.3
+     ],
+     [
+      "Guernsey",
+      21.7,
+      18.9
+     ],
+     [
+      "Hamilton",
+      10.8,
+      9.7
+     ],
+     [
+      "Hancock",
+      8.4,
+      14.9
+     ],
+     [
+      "Hardin",
+      10.8,
+      18.1
+     ],
+     [
+      "Harrison",
+      26.1,
+      18.3
+     ],
+     [
+      "Henry",
+      7.7,
+      14.9
+     ],
+     [
+      "Highland",
+      4.2,
+      8.8
+     ],
+     [
+      "Hocking",
+      19.4,
+      14.3
+     ],
+     [
+      "Holmes",
+      11.0,
+      11.0
+     ],
+     [
+      "Huron",
+      7.8,
+      11.6
+     ],
+     [
+      "Jackson",
+      21.4,
+      18.2
+     ],
+     [
+      "Jefferson",
+      23.9,
+      16.5
+     ],
+     [
+      "Knox",
+      9.3,
+      8.6
+     ],
+     [
+      "Lake",
+      10.7,
+      6.3
+     ],
+     [
+      "Lawrence",
+      26.4,
+      20.5
+     ],
+     [
+      "Licking",
+      13.0,
+      7.3
+     ],
+     [
+      "Logan",
+      10.3,
+      16.9
+     ],
+     [
+      "Lorain",
+      5.4,
+      7.2
+     ],
+     [
+      "Lucas",
+      11.0,
+      11.8
+     ],
+     [
+      "Madison",
+      6.5,
+      5.1
+     ],
+     [
+      "Mahoning",
+      20.2,
+      13.2
+     ],
+     [
+      "Marion",
+      7.4,
+      10.2
+     ],
+     [
+      "Medina",
+      9.7,
+      5.5
+     ],
+     [
+      "Meigs",
+      23.5,
+      18.8
+     ],
+     [
+      "Mercer",
+      8.0,
+      18.7
+     ],
+     [
+      "Miami",
+      7.2,
+      14.9
+     ],
+     [
+      "Monroe",
+      21.3,
+      17.1
+     ],
+     [
+      "Montgomery",
+      6.7,
+      15.2
+     ],
+     [
+      "Morgan",
+      22.6,
+      21.5
+     ],
+     [
+      "Morrow",
+      9.7,
+      10.8
+     ],
+     [
+      "Muskingum",
+      16.9,
+      14.7
+     ],
+     [
+      "Noble",
+      26.2,
+      21.1
+     ],
+     [
+      "Ottawa",
+      7.3,
+      14.9
+     ],
+     [
+      "Paulding",
+      11.2,
+      17.0
+     ],
+     [
+      "Perry",
+      19.5,
+      13.6
+     ],
+     [
+      "Pickaway",
+      10.9,
+      9.6
+     ],
+     [
+      "Pike",
+      18.8,
+      15.2
+     ],
+     [
+      "Portage",
+      10.4,
+      7.9
+     ],
+     [
+      "Preble",
+      8.3,
+      17.8
+     ],
+     [
+      "Putnam",
+      10.7,
+      17.9
+     ],
+     [
+      "Richland",
+      6.4,
+      8.2
+     ],
+     [
+      "Ross",
+      14.1,
+      11.9
+     ],
+     [
+      "Sandusky",
+      6.3,
+      17.1
+     ],
+     [
+      "Scioto",
+      25.7,
+      15.6
+     ],
+     [
+      "Seneca",
+      9.0,
+      18.6
+     ],
+     [
+      "Shelby",
+      8.2,
+      16.6
+     ],
+     [
+      "Stark",
+      12.5,
+      10.2
+     ],
+     [
+      "Summit",
+      7.5,
+      6.8
+     ],
+     [
+      "Trumbull",
+      9.5,
+      11.5
+     ],
+     [
+      "Tuscarawas",
+      17.4,
+      13.7
+     ],
+     [
+      "Union",
+      9.0,
+      11.6
+     ],
+     [
+      "Van Wert",
+      11.1,
+      16.9
+     ],
+     [
+      "Vinton",
+      21.2,
+      15.4
+     ],
+     [
+      "Warren",
+      6.1,
+      11.1
+     ],
+     [
+      "Washington",
+      20.9,
+      17.9
+     ],
+     [
+      "Wayne",
+      7.0,
+      7.4
+     ],
+     [
+      "Williams",
+      9.2,
+      19.5
+     ],
+     [
+      "Wood",
+      4.7,
+      14.7
+     ],
+     [
+      "Wyandot",
+      10.3,
+      17.8
+     ]
+    ],
+    "code": "# Bivariate Choropleth\n# Question: Where do slow internet and a long drive to the library overlap?\n# Put this script and bivariate.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n# Also needs: sf, maps. Run install.packages(c(\"sf\", \"maps\")) once.\n\nlibrary(tidyverse)\nlibrary(sf)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\n# Ohio's county outlines come with the maps package, so there is nothing to download\nohio <- st_as_sf(maps::map(\"county\", \"ohio\", plot = FALSE, fill = TRUE)) |>\n  mutate(county = str_to_title(str_remove(ID, \"ohio,\")))\n\ndf <- read_csv(\"bivariate.csv\", show_col_types = FALSE)\n\n# Split each measure into three equal groups of counties: 1 = low, 2 = middle, 3 = high.\n# Together they make nine pairs, such as \"3-1\" for slow internet but a short drive.\ndf <- df |>\n  mutate(x = ntile(no_internet, 3), y = ntile(drive_minutes, 3), pair = paste(x, y, sep = \"-\"))\n\n# One color gets stronger to the right, the other going up, and they mix where both are high\ncolors <- c(\"1-1\" = \"#2C3542\", \"2-1\" = \"#2F6F86\", \"3-1\" = \"#2FB0CF\",\n            \"1-2\" = \"#7A4560\", \"2-2\" = \"#7C7596\", \"3-2\" = \"#83B4DC\",\n            \"1-3\" = \"#D9568B\", \"2-3\" = \"#DD8FC0\", \"3-3\" = \"#F4E3FF\")\n\nmap_df <- ohio |> left_join(df, by = \"county\")\n\nmain <- ggplot(map_df) +\n  geom_sf(aes(fill = pair), color = \"#161B23\", linewidth = 0.4) +\n  scale_fill_manual(values = colors, guide = \"none\") +\n  coord_sf(xlim = c(-84.9, -77.9), expand = FALSE) +   # leaves room for the key on the right\n  labs(caption = \"Counties are split into three equal groups on each measure. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\n# The key is its own small chart: a three by three grid of the same nine colors\nkey <- expand_grid(x = 1:3, y = 1:3) |>\n  ggplot(aes(x = x, y = y, fill = paste(x, y, sep = \"-\"))) +\n  geom_tile(color = \"#161B23\", linewidth = 1) +\n  scale_fill_manual(values = colors, guide = \"none\") +\n  labs(x = \"More homes without\\nfast internet \\u2192\", y = \"Longer drive\\nto a library \\u2192\") +\n  coord_fixed() +\n  theme_void(base_family = font) +\n  theme(axis.title.x = element_text(color = ink, size = 12, margin = margin(t = 6)),\n        axis.title.y = element_text(color = ink, size = 12, angle = 90, margin = margin(r = 6)))\n\np <- main + annotation_custom(ggplotGrob(key), xmin = -80.1, xmax = -77.95, ymin = 39.3, ymax = 41.2)\n\nggsave(\"bivariate.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse",
+     "sf",
+     "maps"
+    ]
+   },
+   "ohio": {
+    "question": "Where do chronic absence and test scores move together, and where do they not?",
+    "data": "School building values from the 2024-25 report card (chronic absenteeism and Performance Index), averaged by county and weighted by enrollment.",
+    "note": "The two measures move together in most counties, but a map cannot show why. Eighteen online community schools are left out because their students live across the state."
+   },
+   "famous": [
+    {
+     "title": "Bivariate Choropleth Maps: A How-to Guide",
+     "maker": "Joshua Stevens",
+     "year": "2015",
+     "source": "",
+     "site": "joshuastevens.net",
+     "note": "Stevens explains when two measures belong on one map and how to build a color scheme that people can read. His nine-color schemes are now built into mapping tools for R.",
+     "url": "http://www.joshuastevens.net/cartography/make-a-bivariate-choropleth-map/"
     }
    ],
    "stories": []
@@ -27767,6 +29041,137 @@ window.GALLERY = {
      "site": "Colonial Williamsburg Foundation",
      "note": "Halley drew curved lines across the Atlantic that join every place where a compass needle points the same amount away from true north. It is one of the earliest maps to use contour lines.",
      "url": "https://emuseum.colonialwilliamsburg.org/objects/31104/a-new-and-correct-chart-shewing-the-variations-of-the-comp"
+    }
+   ],
+   "stories": []
+  },
+  {
+   "key": "height",
+   "name": "Height Map",
+   "family": "spatial",
+   "alt": [],
+   "level": "Advanced",
+   "rarity": "Rare",
+   "serves": "Making the highest places impossible to miss.",
+   "needs": [
+    "The land divided into many small squares",
+    "One value for each square",
+    "Columns raised by value",
+    "One viewing angle and one light"
+   ],
+   "steps": [
+    "Divide the land into many small squares.",
+    "Raise each square by its value.",
+    "Draw the far squares first, so near ones cover them.",
+    "Add shadows and a key for height."
+   ],
+   "watch": "Tall columns hide what stands behind them. Say what the height means, because people will see mountains.",
+   "pairs": "A flat map beside it, so readers can find the exact places and values.",
+   "question": "Which parts of the state use the most electricity?",
+   "hint": "The land itself rises into columns, so high values look like mountains.",
+   "lesson": {
+    "question": "Which parts of the state use the most electricity?",
+    "shape": "One row for each square of land, with its position and one value. The positions are miles from the southwest corner, so this map needs no map package.",
+    "columns": [
+     {
+      "name": "east_miles",
+      "type": "place",
+      "desc": "Miles east of the southwest corner"
+     },
+     {
+      "name": "north_miles",
+      "type": "place",
+      "desc": "Miles north of the southwest corner"
+     },
+     {
+      "name": "megawatt_hours",
+      "type": "number",
+      "desc": "The height of each column"
+     }
+    ],
+    "rows": [
+     [
+      144,
+      0,
+      8
+     ],
+     [
+      147,
+      0,
+      11
+     ],
+     [
+      150,
+      0,
+      13
+     ],
+     [
+      141,
+      3,
+      9
+     ],
+     [
+      144,
+      3,
+      9
+     ],
+     [
+      147,
+      3,
+      14
+     ],
+     [
+      150,
+      3,
+      14
+     ],
+     [
+      153,
+      3,
+      9
+     ],
+     [
+      156,
+      3,
+      11
+     ],
+     [
+      138,
+      6,
+      17
+     ],
+     [
+      141,
+      6,
+      13
+     ],
+     [
+      144,
+      6,
+      12
+     ]
+    ],
+    "total": 4583,
+    "code": "# Height Map\n# Question: Which parts of the state use the most electricity?\n# Put this script and height.csv in the same folder, then in RStudio choose\n# Session > Set Working Directory > To Source File Location.\n\nlibrary(tidyverse)\n\n# ---- Gallery look: dark background, soft gray text ----\nfont <- \"IBM Plex Sans\"   # use \"sans\" if IBM Plex Sans is not installed\nink  <- \"#8B97A7\"\n\ntheme_gallery <- function() {\n  theme_minimal(base_size = 16, base_family = font) +\n    theme(\n      plot.background  = element_rect(fill = \"#161B23\", color = NA),\n      panel.grid       = element_line(color = \"#222A34\"),\n      panel.grid.minor = element_blank(),\n      text             = element_text(color = ink),\n      axis.text        = element_text(color = ink),\n      legend.position  = \"top\",\n      legend.title     = element_blank(),\n      plot.margin      = margin(24, 28, 18, 18)\n    )\n}\n\ndf <- read_csv(\"height.csv\", show_col_types = FALSE)\n\n# Each row is one square of land, three miles on a side. The map is drawn as if you\n# stand south of the state and look down at an angle, so every square becomes a column.\nsize  <- 3      # miles on each side of a square\ntilt  <- 0.62   # 1 looks straight down; smaller numbers lean the map back\nscale <- 0.043  # miles of column height for each megawatt hour\nsun   <- 0.62   # how fast a shadow drops for each mile it travels east\n\ncolumns <- df |>\n  mutate(height = megawatt_hours * scale) |>\n  arrange(east_miles) |>\n  # The sun sits in the west. Walking east along each row, the shadow left by\n  # the columns behind sinks a little at every step.\n  mutate(shade = head(accumulate(height, \\(shadow, h) max(shadow, h) - size * sun, .init = 0), -1) |>\n           pmax(0) |> pmin(height),\n         .by = north_miles) |>\n  mutate(left = east_miles, right = east_miles + size,\n         floor = north_miles * tilt, depth = size * tilt)\n\n# Shadows that fall on the ground, then each column: its shaded front, its sunny front, its top\nground <- columns |> transmute(left = right, right = right + height / sun, bottom = floor, top = floor + depth)\nfaces  <- bind_rows(\n  columns |> mutate(part = \"1 shaded front\", bottom = floor,          top = floor + shade),\n  columns |> mutate(part = \"2 sunny front\",  bottom = floor + shade,  top = floor + height),\n  columns |> mutate(part = \"3 top\",          bottom = floor + height, top = floor + height + depth)\n) |>\n  mutate(lit = case_when(part == \"1 shaded front\" ~ 0.42,\n                         part == \"2 sunny front\"  ~ 0.74,\n                         shade >= height          ~ 0.58,   # a top that sits in shadow\n                         TRUE                     ~ 1)) |>\n  arrange(desc(north_miles), part)            # far rows first, so near columns cover them\n\n# Color repeats the height, from deep green to pale yellow, then each face is darkened by its light\nramp  <- colorRamp(c(\"#3C5A33\", \"#7FA343\", \"#C1E069\", \"#F8FFD9\"))\nlevel <- \\(x) sqrt(x / max(df$megawatt_hours))\nfaces <- faces |> mutate(fill = rgb(ramp(level(megawatt_hours)) * lit, maxColorValue = 255))\n\n# Names for the tallest places\nplaces <- tribble(~place,       ~east, ~north,\n                  \"Columbus\",     107,    104,\n                  \"Cleveland\",    159,    212,\n                  \"Cincinnati\",    39,     38,\n                  \"Toledo\",        62,    213)\nplaces <- places |>\n  mutate(value = pmap_dbl(list(east, north), \\(e, n)\n           max(df$megawatt_hours[abs(df$east_miles - e) < 9 & abs(df$north_miles - n) < 9])),\n         y = north * tilt + value * scale + 7)\n\n# The key: three columns drawn at the same scale as the map\nkey <- tibble(value = c(500, 1000, 2000), left = c(250, 273, 296))\n\np <- ggplot() +\n  geom_rect(data = ground, aes(xmin = left, xmax = right, ymin = bottom, ymax = top), fill = \"#0C1016\") +\n  geom_rect(data = faces, aes(xmin = left, xmax = right, ymin = bottom, ymax = top, fill = fill)) +\n  geom_text(data = places, aes(x = east, y = y, label = place), color = \"#E8EDF4\", family = font, size = 4) +\n  geom_rect(data = key, aes(xmin = left, xmax = left + size, ymin = 20, ymax = 20 + value * scale),\n            fill = rgb(ramp(level(key$value)) * 0.74, maxColorValue = 255)) +\n  geom_text(data = key, aes(x = left + size / 2, y = 14, label = scales::comma(value)),\n            color = ink, family = font, size = 3.4) +\n  annotate(\"text\", x = 274.5, y = 1, label = \"Megawatt hours\\nper day\", color = ink,\n           family = font, size = 3.6, lineheight = 0.95) +\n  scale_fill_identity() +\n  coord_fixed(clip = \"off\") +\n  labs(x = NULL, y = NULL,\n       caption = \"Each column is a square of land three miles wide. Taller means more electricity. Sample values.\") +\n  theme_gallery() +\n  theme(panel.grid = element_blank(), axis.text = element_blank(),\n        plot.caption = element_text(color = ink, hjust = 0))\n\nggsave(\"height.png\", p, width = 9, height = 6, dpi = 200)\np\n",
+    "packages": [
+     "tidyverse"
+    ]
+   },
+   "ohio": {
+    "kicker": "Ohio population",
+    "question": "Where do Ohio's people live?",
+    "data": "The 2020 Census, using the center of population for each of 9,472 block groups.",
+    "note": "Each block group's residents are spread over the squares nearby, so treat single columns as estimates. The total is the full 11.8 million."
+   },
+   "famous": [
+    {
+     "title": "Rain shadow maps",
+     "maker": "Alasdair Rae",
+     "year": "2020",
+     "source": "",
+     "site": "Stats, Maps n Pix",
+     "note": "Rainfall drawn as height, so the wettest places in Great Britain and the United States rise like mountains. Rae calls the maps more a mix of science and art than a tool for analysis.",
+     "url": "https://www.statsmapsnpix.com/2020/08/rain-shadow-maps.html"
     }
    ],
    "stories": []

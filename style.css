@@ -828,6 +828,25 @@ a.c-famous:hover{border-color:var(--fc); transform:translateY(-3px)}
 a.c-famous:hover .go{color:var(--fc)}
 .c-famous.ask{border-style:dashed; background:transparent}
 
+/* Variations: the same data drawn other ways (chart.html) */
+.c-vars{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px}
+.c-var{display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow:hidden; scroll-margin-top:90px; transition:border-color .2s ease}
+.c-var:hover, .c-var:target{border-color:var(--fc)}
+.c-var img{display:block; width:100%; height:auto; border-bottom:1px solid var(--line)}
+.c-var-body{display:flex; flex-direction:column; flex:1; padding:22px 24px 24px}
+.c-var-body h3{font-family:var(--display); font-weight:600; font-size:1.4rem; letter-spacing:-.01em}
+.c-var-body dl{display:grid; gap:12px; margin-top:14px}
+.c-var-body dt{font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--fc)}
+.c-var-body .warn dt{color:var(--red)}
+.c-var-body dd{margin-top:4px; font-size:.96rem; color:var(--text)}
+.c-var-credit{margin-top:14px; font-size:.9rem; color:var(--muted)}
+.c-var-credit a{color:var(--text); border-bottom:1px solid var(--fc)}
+.c-var-body .c-dl{margin-top:auto; padding-top:20px}
+.c-var-body .c-dl button{font-family:var(--mono); font-size:.76rem; padding:10px 14px; border:1px solid var(--line-2); border-radius:10px; background:var(--panel-2); color:var(--text); cursor:pointer; transition:border-color .18s ease, color .18s ease}
+.c-var-body .c-dl button:hover, .c-var-body .c-dl button[aria-expanded="true"]{border-color:var(--fc); color:var(--fc)}
+.c-var-code{margin-top:20px; scroll-margin-top:90px}
+.c-var-code:focus{outline:none}
+
 /* ---------- 24i. CHART PAGE: RELATED, PREVIOUS / NEXT ---------- */
 .c-rel{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px}
 .c-also{margin-top:18px; color:var(--muted); font-size:.95rem}
@@ -863,7 +882,7 @@ a.c-famous:hover .go{color:var(--fc)}
   .g-wall{grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px}
   .g-tile.big{grid-row:span 1}
   .g-tile.big .g-img{aspect-ratio:3 / 2; flex:none; min-height:0}
-  .c-notes, .c-ex, .c-two, .c-pn{grid-template-columns:1fr}
+  .c-notes, .c-ex, .c-two, .c-pn, .c-vars{grid-template-columns:1fr}
   .c-rel{grid-template-columns:repeat(2, minmax(0, 1fr))}
   .c-pn a.next{text-align:left}
   .c-head{padding-top:112px}

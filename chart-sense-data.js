@@ -11,8 +11,11 @@
    terms      The glossary, in six sections (shelf).
    noSort     Charts left out of Sort the Families because they can
               belong to more than one family.
+     lookAlikes Pairs of charts that look the same in a picture. One is
+              never a wrong answer for the other, so every question has
+              only one right answer.
    ============================================================ */
-window.CHART_SENSE_DATA = { noSort: ['smallmult'] };
+window.CHART_SENSE_DATA = { noSort: ['smallmult'], lookAlikes: [['dotmap', 'dotdensity']] };
 
 window.CHART_SENSE_DATA.scenarios = [
   {
@@ -194,6 +197,18 @@ window.CHART_SENSE_DATA.scenarios = [
     prepOptions: ["Use it as is", "Reshape from wide to long", "Build a pivot table", "Calculate a rate or percent"],
     prepWhy: "A slope chart wants one row per college per year, but the two years sit in separate columns. Unpivot them into a single year column with one rate value. The rate is already worked out, so no percent step is needed.",
     prepHint: "The two years are side by side as columns. The chart wants them stacked as rows."
+  },
+  {
+    key: "dotmap",
+    goal: "Where on campus are the printers students can use, and which corners have none?",
+    cols: ["printer_id", "building_code", "floor", "color"],
+    rows: [["P-014", "LIB", "1", "Yes"], ["P-015", "LIB", "3", "No"], ["P-022", "SCI", "2", "No"], ["P-031", "GYM", "1", "No"], ["P-037", "ART", "2", "Yes"], ["P-040", "SCI", "4", "Yes"]],
+    note: "Preview of 48 rows. One row per printer. A second table lists each building code with its longitude and latitude.",
+    distractors: ["pie", "line", "histogram"],
+    prep: "Join another table",
+    prepOptions: ["Use it as is", "Group and summarize", "Join another table", "Calculate a rate or percent"],
+    prepWhy: "A map needs a longitude and latitude for every dot, and this table only has building codes. Join the buildings table by its code, and each printer gets a place to stand. No counting is needed, because each printer is its own dot.",
+    prepHint: "A dot needs a longitude and a latitude. Does this table have them?"
   },
   {
     key: "propsymbolmap",

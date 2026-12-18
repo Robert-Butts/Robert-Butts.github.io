@@ -92,7 +92,7 @@
     return out;
   };
   var LINES = {
-    fg: function (n) { return 'Welcome back. You have gotten <b>' + n + ' of 66</b> charts right in Chart Sense.'; },
+    fg: function (n) { return 'Welcome back. You have gotten <b>' + n + ' of 71</b> charts right in Chart Sense.'; },
     rc: function (n) { return 'Welcome back. You have learned <b>' + n.toLocaleString() + ' of 1,568</b> cards.'; },
     mf: function (n) { return 'Welcome back. You have matched <b>' + n + ' of 18</b> tests correctly.'; },
     vv: function (n) { return 'Welcome back. You have built <b>' + n + ' of 9</b> families.'; }

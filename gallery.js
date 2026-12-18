@@ -55,6 +55,9 @@
     return 'the ' + list + (done.length === 1 ? ' family' : ' families');
   }
 
+  /* How many other ways a lesson draws the same data */
+  function nVars(c){ return c.lesson && c.lesson.variations ? c.lesson.variations.length : 0; }
+
   function tileHTML(c, opts){
     opts = opts || {};
     var f = FAM[c.family];
@@ -64,7 +67,7 @@
     return '<a class="g-tile' + (opts.big ? ' big' : '') + '" data-fc="' + f.color + '" href="' + chartUrl(c) + '"' + delay + '>' +
       '<div class="g-img">' + badge + '<img src="' + imgFor(c) + '" alt="" loading="lazy" decoding="async"></div>' +
       '<div class="g-cap"><h3>' + esc(c.name) + '</h3>' +
-      '<p class="g-meta"><i></i>' + esc(f.name) + ' · ' + esc(c.level) + '</p></div></a>';
+      '<p class="g-meta"><i></i>' + esc(f.name) + ' · ' + esc(c.level) + (nVars(c) ? ' · ' + nVars(c) + ' variations' : '') + '</p></div></a>';
   }
 
   /* ---- 2. GALLERY PAGE ---------------------------------- */
@@ -83,7 +86,8 @@
 
     function matches(c){
       if(!state.q){ return true; }
-      var hay = [c.name, FAM[c.family].name, c.serves, c.question, c.hint, c.level].join(' ').toLowerCase();
+      var vars = nVars(c) ? c.lesson.variations.map(function(v){ return v.name; }).join(' ') : '';
+      var hay = [c.name, FAM[c.family].name, c.serves, c.question, c.hint, c.level, vars].join(' ').toLowerCase();
       return state.q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
     }
 
@@ -238,6 +242,7 @@
       var letters = 'ABCDEFGHIJ';
       var maxRows = 10;
       var rows = L.rows.slice(0, maxRows);
+      var total = L.total || L.rows.length;   /* long files list only their first rows in gallery-data.js */
       var sheet = '<div class="sheet"><div class="sheet-top">' + esc(c.key) + '.csv</div><div class="sheet-scroll"><table>' +
         '<caption class="sr-only">Sample data for the ' + esc(lower(c.name)) + '</caption>' +
         '<thead><tr><th class="rn" scope="col"></th>' + L.columns.map(function(col, i){ return '<th scope="col">' + letters.charAt(i) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -250,7 +255,7 @@
             return '<td' + (isNum ? ' class="num"' : '') + '>' + esc(String(v)) + '</td>';
           }).join('') + '</tr>';
         }).join('') +
-        (L.rows.length > maxRows ? '<tr class="more"><td class="rn"></td><td colspan="' + L.columns.length + '">' + (L.rows.length - maxRows) + ' more rows in the CSV file</td></tr>' : '') +
+        (total > maxRows ? '<tr class="more"><td class="rn"></td><td colspan="' + L.columns.length + '">' + (total - maxRows).toLocaleString('en-US') + ' more rows in the CSV file</td></tr>' : '') +
         '</tbody></table></div><div class="sheet-tabs" aria-hidden="true"><span class="on">' + esc(c.key) + '</span></div></div>';
 
       var guide = '<div class="c-shape"><h3>The shape of the data</h3><p>' + esc(L.shape) + '</p><div class="c-cols">' +
@@ -271,11 +276,27 @@
         '<pre><code id="rCode"></code></pre></div>' +
         '<p class="c-code-note">' + packageNote(L.packages || ['tidyverse']) + ' Save the script in the same folder as the CSV file, then run it.</p></section>';
 
+      /* variations: other ways to draw the same CSV file */
+      if(nVars(c)){
+        html += '<section class="c-sec" aria-labelledby="s-var">' +
+          secHead('Variations', 'The same CSV file, drawn ' + (['', 'one', 'two', 'three', 'four', 'five', 'six'][nVars(c)] || nVars(c)) + ' more ' + (nVars(c) === 1 ? 'way' : 'ways') + '.', 's-var') +
+          '<div class="c-vars">' + L.variations.map(function(v){
+            var file = c.key + '-' + v.key;
+            return '<article class="c-var" id="' + esc(v.key) + '"><img src="images/gallery/lesson/' + file + '.png" alt="' + esc(c.name) + ', ' + esc(v.name.toLowerCase()) + ' variation, answering the question: ' + esc(v.question) + '" width="1800" height="1200" loading="lazy">' +
+              '<div class="c-var-body"><h3>' + esc(v.name) + '</h3>' +
+              '<dl><div><dt>Use it when</dt><dd>' + esc(v.use) + '</dd></div><div class="warn"><dt>Watch out</dt><dd>' + esc(v.watch) + '</dd></div></dl>' +
+              (v.credit ? '<p class="c-var-credit">' + esc(v.credit.text) + ' <a href="' + esc(v.credit.url) + '" target="_blank" rel="noopener">' + esc(v.credit.link) + '<span class="sr-only"> (opens in a new tab)</span></a></p>' : '') +
+              '<div class="c-dl"><button type="button" data-var="' + esc(v.key) + '" aria-expanded="false" aria-controls="varCode">Show the code</button>' +
+              '<a href="templates/' + file + '.R" download>Download .R <span aria-hidden="true">&darr;</span></a></div></div></article>';
+          }).join('') + '</div>' +
+          '<div class="c-code c-var-code" id="varCode" tabindex="-1" hidden><div class="c-code-top"><span id="varName"></span><div><button type="button" id="copyVar">Copy code</button></div></div><pre><code id="varR"></code></pre></div></section>';
+      }
+
       /* real-world examples */
       var ex = '';
       if(c.ohio){
-        ex += '<article class="c-mine"><div class="c-mine-plate"><img src="images/gallery/ohio/' + c.key + '.png" alt="My ' + esc(lower(c.name)) + ' of Ohio school data: ' + esc(c.ohio.question) + '" loading="lazy"></div>' +
-          '<div class="c-mine-body"><p class="c-kicker">My version · Ohio public schools</p><h3>' + esc(c.ohio.question) + '</h3>' +
+        ex += '<article class="c-mine"><div class="c-mine-plate"><img src="images/gallery/ohio/' + c.key + '.png" alt="My ' + esc(lower(c.name)) + ' of Ohio ' + (c.ohio.kicker ? 'data' : 'school data') + ': ' + esc(c.ohio.question) + '" loading="lazy"></div>' +
+          '<div class="c-mine-body"><p class="c-kicker">My version · ' + esc(c.ohio.kicker || 'Ohio public schools') + '</p><h3>' + esc(c.ohio.question) + '</h3>' +
           '<dl><div><dt>Data used</dt><dd>' + esc(c.ohio.data) + '</dd></div><div><dt>Keep in mind</dt><dd>' + esc(c.ohio.note) + '</dd></div></dl></div></article>';
       }
       ex += '<div class="c-ex-row">';
@@ -320,21 +341,56 @@
     pageRoot.innerHTML = html;
 
     if(L){
+      var copier = function(btnId, codeId, getCode){
+        var btn = document.getElementById(btnId);
+        btn.addEventListener('click', function(){
+          function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = 'Copy code'; }, 1800); }
+          if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(getCode()).then(function(){ done('Copied'); }, function(){ selectCode(codeId); done('Press Ctrl+C'); });
+          } else { selectCode(codeId); done('Press Ctrl+C'); }
+        });
+      };
       document.getElementById('rCode').innerHTML = highlightR(L.code);
-      var btn = document.getElementById('copyCode');
-      btn.addEventListener('click', function(){
-        function done(msg){ btn.textContent = msg; setTimeout(function(){ btn.textContent = 'Copy code'; }, 1800); }
-        if(navigator.clipboard && navigator.clipboard.writeText){
-          navigator.clipboard.writeText(L.code).then(function(){ done('Copied'); }, function(){ selectCode(); done('Press Ctrl+C'); });
-        } else { selectCode(); done('Press Ctrl+C'); }
-      });
+      copier('copyCode', 'rCode', function(){ return L.code; });
+
+      if(nVars(c)){
+        /* One code box serves every variation; pressing the same button again closes it */
+        var panel = document.getElementById('varCode');
+        var shown = null;
+        var buttons = pageRoot.querySelectorAll('[data-var]');
+        copier('copyVar', 'varR', function(){ return shown.code; });
+        Array.prototype.forEach.call(buttons, function(b){
+          b.addEventListener('click', function(){
+            var v = L.variations.filter(function(x){ return x.key === b.getAttribute('data-var'); })[0];
+            shown = shown === v ? null : v;
+            Array.prototype.forEach.call(buttons, function(o){
+              var on = !!shown && o.getAttribute('data-var') === shown.key;
+              o.setAttribute('aria-expanded', String(on));
+              o.textContent = on ? 'Hide the code' : 'Show the code';
+            });
+            panel.hidden = !shown;
+            if(!shown){ return; }
+            document.getElementById('varName').textContent = c.key + '-' + shown.key + '.R';
+            document.getElementById('varR').innerHTML = highlightR(shown.code);
+            panel.focus({preventScroll: true});
+            panel.scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+          });
+        });
+        /* A link such as chart?c=dotmap#firefly opens the page at that variation */
+        var target = location.hash.slice(1);
+        if(L.variations.some(function(v){ return v.key === target; })){
+          var goTo = function(){ document.getElementById(target).scrollIntoView({block: 'center'}); };
+          goTo();
+          window.addEventListener('load', goTo);
+        }
+      }
     }
   }
 
   /* ---- 4. R CODE COLORING ------------------------------- */
-  function selectCode(){
+  function selectCode(id){
     var range = document.createRange();
-    range.selectNodeContents(document.getElementById('rCode'));
+    range.selectNodeContents(document.getElementById(id));
     var sel = window.getSelection();
     sel.removeAllRanges(); sel.addRange(range);
   }
