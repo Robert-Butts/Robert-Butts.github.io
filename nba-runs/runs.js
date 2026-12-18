@@ -100,7 +100,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) { S = d; drawStory(); })
     .catch(function () {
-      ['fig1a', 'fig1b', 'fig2plot', 'fig3plot', 'fig4plot', 'fig5plot', 'fig6plot', 'fig7plot', 'fig8plot', 'fig9plot'].forEach(function (id) {
+      ['fig1a', 'fig1b', 'fig2plot', 'fig3plot', 'fig4plot', 'fig5plot', 'fig6plot', 'fig7plot', 'fig8plot', 'fig9plot', 'fig10plot', 'fig11plot', 'fig12plot', 'fig13plot'].forEach(function (id) {
         var el = $(id); if (el) el.innerHTML = '<p class="rp-readout">The figures could not be loaded. Please refresh the page to try again.</p>';
       });
     });
@@ -122,6 +122,10 @@
     chart('fig7plot', drawLeadBins);
     chart('fig8plot', drawMonths);
     chart('fig9plot', drawSplit);
+    chart('fig10plot', drawCalMonths);
+    chart('fig11plot', drawCalTeams);
+    chart('fig12plot', drawCalChange);
+    chart('fig13plot', drawCalPredict);
     tables();
   }
 
@@ -468,6 +472,170 @@
     el.innerHTML = o.join('');
     nearest(el, W, S.teams.map(function (t) { return { x: X(t.odd), y: Y(t.even), t: t }; }), function (q) {
       return '<b>' + esc(q.t.name) + '</b><br>Odd games: ' + sg(q.t.odd, 2) + '<br>Even games: ' + sg(q.t.even, 2);
+    });
+  }
+
+  /* ---- Section 8: the time of year ---- */
+  var CAL_MONTHS = ['10', '11', '12', '01', '02', '03', '04'];
+  var CAL_NAMES = { '10': 'October', '11': 'November', '12': 'December', '01': 'January', '02': 'February', '03': 'March', '04': 'April' };
+
+  /* Figure 10: runs per team per game by month, one line per season. */
+  function drawCalMonths(el, W) {
+    var CS = S.calendar.seasons, main = CS[CS.length - 1], narrow = W < 520;
+    var H = narrow ? 270 : 310, L = 46, R = 14, T = 14, B = 34, PW = W - L - R, PH = H - T - B;
+    var y0 = 4.6, y1 = 5.4, n = CAL_MONTHS.length;
+    var X = function (i) { return L + (i + 0.5) / n * PW; }, Y = function (v) { return T + (y1 - v) / (y1 - y0) * PH; };
+    var at = function (season, m) { for (var k = 0; k < season.months.length; k++) if (season.months[k][0] === m) return season.months[k]; return null; };
+    var o = [open(W, H, 'Line chart of runs per team per game by month for five regular seasons. The lines stay close together and no month is highest every season.')];
+    [4.6, 4.8, 5.0, 5.2, 5.4].forEach(function (v) {
+      o.push('<path d="M' + L + ' ' + Y(v) + 'H' + (L + PW) + '" stroke="' + C.grid + '"/>');
+      o.push('<text x="' + (L - 7) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + v.toFixed(1) + '</text>');
+    });
+    CAL_MONTHS.forEach(function (m, i) { o.push('<text x="' + X(i) + '" y="' + (T + PH + 18) + '" text-anchor="middle">' + MONTHS[+m - 1] + '</text>'); });
+    function line(vals, color, w, dash) {
+      var d = ''; vals.forEach(function (v, i) { if (v === null) return; d += (d ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1); });
+      return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + w + '" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>';
+    }
+    CS.slice(0, -1).forEach(function (season) { o.push(line(CAL_MONTHS.map(function (m) { var r = at(season, m); return r ? r[1] : null; }), C.faint, 1.5)); });
+    var all = CAL_MONTHS.map(function (m) { for (var k = 0; k < S.calendar.all_months.length; k++) if (S.calendar.all_months[k][0] === m) return S.calendar.all_months[k][1]; return null; });
+    o.push(line(all, C.ink, 1.8));
+    CAL_MONTHS.forEach(function (m, i) {
+      var r = at(main, m); if (!r) return;
+      o.push('<path d="M' + X(i) + ' ' + Y(r[1] - r[2]) + 'V' + Y(r[1] + r[2]) + 'M' + (X(i) - 4) + ' ' + Y(r[1] - r[2]) + 'h8M' + (X(i) - 4) + ' ' + Y(r[1] + r[2]) + 'h8" stroke="' + C.made + '" stroke-opacity=".55" stroke-width="1.4"/>');
+    });
+    o.push(line(CAL_MONTHS.map(function (m) { var r = at(main, m); return r ? r[1] : null; }), C.made, 2.4));
+    CAL_MONTHS.forEach(function (m, i) { var r = at(main, m); if (r) o.push('<circle cx="' + X(i) + '" cy="' + Y(r[1]) + '" r="4" fill="' + C.made + '" stroke="' + C.bg + '" stroke-width="1.5"/>'); });
+    o.push('<path d="M' + L + ' ' + T + 'V' + (T + PH) + '" stroke="' + C.axis + '"/>');
+    o.push('<text transform="translate(12 ' + (T + PH / 2) + ') rotate(-90)" text-anchor="middle">Runs per team per game</text>');
+    for (var i = 0; i < n; i++) o.push('<rect class="hit" data-i="' + i + '" x="' + (L + i / n * PW) + '" y="' + T + '" width="' + (PW / n) + '" height="' + PH + '" fill="transparent"/>');
+    o.push('</svg>');
+    el.innerHTML = o.join('');
+    var tp = tip(el), svg = el.querySelector('svg');
+    Array.prototype.forEach.call(svg.querySelectorAll('.hit'), function (h) {
+      h.addEventListener('pointerenter', function (ev) {
+        var m = CAL_MONTHS[+h.getAttribute('data-i')], p = svgPoint(svg, ev), lines = ['<b>' + CAL_NAMES[m] + '</b>'];
+        CS.slice().reverse().forEach(function (season) {
+          var r = at(season, m); if (!r) return;
+          lines.push(season.season + ': ' + r[1].toFixed(2) + (season === main ? ' (95% range ' + (r[1] - r[2]).toFixed(2) + ' to ' + (r[1] + r[2]).toFixed(2) + ')' : '') + ', ' + r[3] + ' games');
+        });
+        lines.push('All five seasons: ' + all[+h.getAttribute('data-i')].toFixed(2));
+        tp.show(lines.join('<br>'), p.px, p.py);
+      });
+      h.addEventListener('pointerleave', tp.hide);
+    });
+  }
+
+  /* Figure 11: one small panel per team, its runs given up over its last 20 games. */
+  function drawCalTeams(el, W) {
+    var M = S.calendar.main, teams = M.teams.slice().sort(function (a, b) { return a.change - b.change || (a.name < b.name ? -1 : 1); });
+    var cols = W >= 720 ? 6 : W >= 480 ? 5 : 3, rows = Math.ceil(teams.length / cols);
+    var LM = 30, GX = cols >= 5 ? 12 : 10, TOP = 20, GY = 12, BOT = 22;
+    var pw = (W - LM - GX * (cols - 1) - 2) / cols, ph = Math.max(54, Math.min(90, pw * 0.58));
+    var y0 = 3.5, y1 = 6.7, gmax = 82;
+    var H = rows * (TOP + ph + GY) - GY + BOT;
+    var o = [open(W, H, 'Thirty small line charts, one per team, showing each team\u2019s runs given up per game over its last 20 games through the 2025-26 season, sorted by how much its runs given up changed.')];
+    var boxes = [], useAbbr = teams.some(function (t) { return t.short.length * 6.9 + 40 > pw; });   /* narrow panels: every team by its abbreviation */
+    teams.forEach(function (t, k) {
+      var c = k % cols, r = Math.floor(k / cols), x0 = LM + c * (pw + GX), yt = r * (TOP + ph + GY), y0p = yt + TOP;
+      var X = function (g) { return x0 + (g - 1) / (gmax - 1) * pw; }, Y = function (v) { return y0p + (y1 - v) / (y1 - y0) * ph; };
+      boxes.push({ t: t, x: x0, y: yt, w: pw, h: TOP + ph });
+      o.push('<text class="strong" x="' + x0 + '" y="' + (yt + 13) + '" style="font-size:12px">' + esc(useAbbr ? t.abbr : t.short) + '</text>');
+      o.push('<text x="' + (x0 + pw) + '" y="' + (yt + 13) + '" text-anchor="end" style="font-size:11.5px;fill:' + (t.change <= -0.4 ? C.made : t.change >= 0.4 ? C.body : C.cap) + '">' + sg(t.change, 2) + '</text>');
+      [4, 5, 6].forEach(function (v) {
+        o.push('<path d="M' + x0 + ' ' + Y(v) + 'h' + pw + '" stroke="' + C.grid + '"/>');
+        if (c === 0) o.push('<text x="' + (x0 - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" style="font-size:10.5px">' + v + '</text>');
+      });
+      var xs = X(M.roll), xe = X(t.g);
+      o.push('<rect x="' + xs + '" y="' + Y(t.avg + M.band) + '" width="' + (xe - xs) + '" height="' + (Y(t.avg - M.band) - Y(t.avg + M.band)) + '" fill="rgba(232,237,244,.10)"/>');
+      o.push('<path d="M' + x0 + ' ' + Y(M.league_avg) + 'h' + pw + '" stroke="' + C.cap + '" stroke-dasharray="3 3"/>');
+      var d = ''; t.roll.forEach(function (v, j) { d += (j ? 'L' : 'M') + X(M.roll + j).toFixed(1) + ' ' + Y(v).toFixed(1); });
+      o.push('<path d="' + d + '" fill="none" stroke="' + C.made + '" stroke-width="1.7" stroke-linejoin="round"/>');
+      o.push('<path d="M' + x0 + ' ' + (y0p + ph) + 'h' + pw + '" stroke="rgba(255,255,255,.22)"/>');
+      if (r === rows - 1 || k + cols >= teams.length) {
+        o.push('<text x="' + X(M.roll) + '" y="' + (y0p + ph + 15) + '" text-anchor="middle" style="font-size:10.5px">' + M.roll + '</text>');
+        o.push('<text x="' + xe + '" y="' + (y0p + ph + 15) + '" text-anchor="end" style="font-size:10.5px">' + t.g + '</text>');
+      }
+    });
+    boxes.forEach(function (b, i) { o.push('<rect class="hit" data-i="' + i + '" x="' + b.x + '" y="' + b.y + '" width="' + b.w + '" height="' + b.h + '" fill="transparent"/>'); });
+    o.push('</svg>');
+    el.innerHTML = o.join('');
+    var tp = tip(el), svg = el.querySelector('svg');
+    Array.prototype.forEach.call(svg.querySelectorAll('.hit'), function (h) {
+      h.addEventListener('pointerenter', function (ev) {
+        var t = boxes[+h.getAttribute('data-i')].t, p = svgPoint(svg, ev);
+        tp.show('<b>' + esc(t.name) + '</b><br>First half: ' + t.first.toFixed(2) + ' runs given up per game<br>Second half: ' + t.second.toFixed(2) +
+          ' (' + sg(t.change, 2) + ')<br>Point differential: ' + sg(t.pd_first, 1) + ' to ' + sg(t.pd_second, 1), p.px, p.py);
+      });
+      h.addEventListener('pointerleave', tp.hide);
+    });
+  }
+
+  /* Figure 12: change in runs given up against change in point differential. */
+  function drawCalChange(el, W) {
+    var M = S.calendar.main, F = M.change_fit, narrow = W < 520, H = narrow ? 320 : 380, L = 66, R = 16, T = 28, B = 46, PW = W - L - R, PH = H - T - B;
+    var xm = 0, ym = 0; M.teams.forEach(function (t) { xm = Math.max(xm, Math.abs(t.pd_change)); ym = Math.max(ym, Math.abs(t.change)); });
+    xm = Math.ceil(xm / 4) * 4; ym = Math.ceil(ym * 4) / 4;
+    var X = function (v) { return L + (v + xm) / (2 * xm) * PW; }, Y = function (v) { return T + (ym - v) / (2 * ym) * PH; };
+    var o = [open(W, H, 'Scatter plot of 30 teams: change in runs given up against change in point differential from the first half of the season to the second. The dots fall along a line sloping down; the correlation is ' + fx(F.r, 2) + '.')];
+    o.push('<defs><clipPath id="clip12"><rect x="' + L + '" y="' + T + '" width="' + PW + '" height="' + PH + '"/></clipPath></defs>');
+    ticks(-xm, xm, narrow ? 4 : 6).forEach(function (v) {
+      o.push('<path d="M' + X(v) + ' ' + T + 'V' + (T + PH) + '" stroke="' + (v === 0 ? 'rgba(255,255,255,.28)' : C.grid) + '"/>');
+      o.push('<text x="' + X(v) + '" y="' + (T + PH + 18) + '" text-anchor="middle">' + sg(v, 0) + '</text>');
+    });
+    ticks(-ym, ym, 4).forEach(function (v) {
+      o.push('<path d="M' + L + ' ' + Y(v) + 'H' + (L + PW) + '" stroke="' + (v === 0 ? 'rgba(255,255,255,.28)' : C.grid) + '"/>');
+      o.push('<text x="' + (L - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + sg(v, 2) + '</text>');
+    });
+    o.push('<path clip-path="url(#clip12)" d="M' + X(-xm) + ' ' + Y(F.a + F.b * -xm) + 'L' + X(xm) + ' ' + Y(F.a + F.b * xm) + '" stroke="' + C.ink + '" stroke-width="1.5"/>');
+    var hl = { CHA: 'Hornets', MEM: 'Grizzlies' };
+    M.teams.forEach(function (t) { if (!hl[t.abbr]) o.push('<circle cx="' + X(t.pd_change) + '" cy="' + Y(t.change) + '" r="4.5" fill="' + C.bg + '" stroke="' + C.given + '" stroke-width="1.6"/>'); });
+    M.teams.forEach(function (t) {
+      var lb = hl[t.abbr]; if (!lb) return;
+      var px = X(t.pd_change), py = Y(t.change), wl = lb.length * 7.5, right = px + 10 + wl <= L + PW;   /* label on whichever side has room */
+      o.push('<circle cx="' + px + '" cy="' + py + '" r="6" fill="' + C.made + '" stroke="' + C.bg + '" stroke-width="2"/>');
+      o.push('<text class="strong" x="' + (right ? px + 10 : px - 10) + '" y="' + (py + 4) + '" text-anchor="' + (right ? 'start' : 'end') + '" style="fill:' + C.made + '">' + lb + '</text>');
+    });
+    o.push('<text class="lab" x="' + (L + PW - 4) + '" y="' + (T - 10) + '" text-anchor="end">r = ' + fx(F.r, 2) + ', n = 30</text>');
+    o.push('<text x="' + (L + PW / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Change in point differential per game</text>');
+    o.push('<text transform="translate(13 ' + (T + PH / 2) + ') rotate(-90)" text-anchor="middle">Change in runs given up per game</text>');
+    o.push('</svg>');
+    el.innerHTML = o.join('');
+    nearest(el, W, M.teams.map(function (t) { return { x: X(t.pd_change), y: Y(t.change), t: t }; }), function (q) {
+      var t = q.t;
+      return '<b>' + esc(t.name) + '</b><br>Runs given up: ' + t.first.toFixed(2) + ' to ' + t.second.toFixed(2) + ' (' + sg(t.change, 2) + ')<br>Point differential: ' +
+        sg(t.pd_first, 1) + ' to ' + sg(t.pd_second, 1) + ' (' + sg(t.pd_change, 1) + ')';
+    });
+  }
+
+  /* Figure 13: how far off each way of predicting the second half was. */
+  function drawCalPredict(el, W) {
+    var CS = S.calendar.seasons.slice().reverse(), narrow = W < 520, L = 74, R = 18, T = 8, RH = 40, B = 44, PW = W - L - R, H = T + CS.length * RH + B;
+    var x0 = 0.2, x1 = 0.5, X = function (v) { return L + (v - x0) / (x1 - x0) * PW; };
+    var o = [open(W, H, 'Dot plot of the average miss for three ways of predicting each team\u2019s second-half runs given up, five seasons. The league average misses the most.')];
+    [0.2, 0.3, 0.4, 0.5].forEach(function (v) {
+      o.push('<path d="M' + X(v) + ' ' + T + 'V' + (T + CS.length * RH) + '" stroke="' + C.grid + '"/>');
+      o.push('<text x="' + X(v) + '" y="' + (T + CS.length * RH + 18) + '" text-anchor="middle">' + v.toFixed(2) + '</text>');
+    });
+    CS.forEach(function (c, i) {
+      var y = T + i * RH + RH / 2, vals = [c.err_avg, c.err_team, c.err_pd];
+      o.push('<text x="' + (L - 12) + '" y="' + (y + 4) + '" text-anchor="end" style="fill:' + C.body + '">' + c.season + '</text>');
+      o.push('<path d="M' + X(Math.min.apply(null, vals)) + ' ' + y + 'H' + X(Math.max.apply(null, vals)) + '" stroke="rgba(255,255,255,.18)" stroke-width="2"/>');
+      o.push('<circle cx="' + X(c.err_avg) + '" cy="' + y + '" r="5.5" fill="' + C.bg + '" stroke="' + C.given + '" stroke-width="2"/>');
+      o.push('<circle cx="' + X(c.err_team) + '" cy="' + y + '" r="5.5" fill="' + C.ink + '" stroke="' + C.bg + '" stroke-width="1.5"/>');
+      o.push('<circle cx="' + X(c.err_pd) + '" cy="' + y + '" r="5.5" fill="' + C.made + '" stroke="' + C.bg + '" stroke-width="1.5"/>');
+      o.push('<rect class="hit" data-i="' + i + '" x="0" y="' + (T + i * RH) + '" width="' + W + '" height="' + RH + '" fill="transparent"/>');
+    });
+    o.push('<text x="' + (L + PW / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Average miss, runs given up per game (lower is better)</text>');
+    o.push('</svg>');
+    el.innerHTML = o.join('');
+    var tp = tip(el), svg = el.querySelector('svg');
+    Array.prototype.forEach.call(svg.querySelectorAll('.hit'), function (h) {
+      h.addEventListener('pointerenter', function (ev) {
+        var c = CS[+h.getAttribute('data-i')], p = svgPoint(svg, ev);
+        tp.show('<b>' + c.season + '</b><br>League\u2019s first-half average: ' + c.err_avg.toFixed(2) + '<br>Team\u2019s first-half runs: ' + c.err_team.toFixed(2) +
+          '<br>Team\u2019s first-half point differential: ' + c.err_pd.toFixed(2), p.px, p.py);
+      });
+      h.addEventListener('pointerleave', tp.hide);
     });
   }
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Which NBA teams give up scoring runs? · Robert Butts</title>
 <link rel="canonical" href="https://robert-butts.com/nba-runs/">
-<meta name="description" content="A working paper on every scoring run of 6 or more points in the 2025-26 NBA regular season: how often runs happen, whether they decide games, and which teams give them up.">
+<meta name="description" content="A working paper on every scoring run of 6 or more points in the 2025-26 NBA regular season: how often runs happen, whether they decide games, which teams give them up, and whether the time of year matters.">
 <meta property="og:title" content="Which NBA teams give up scoring runs?">
 <meta property="og:description" content="Every scoring run in the 2025-26 NBA regular season, counted with one fixed rule and measured against team strength.">
 <meta property="og:image" content="https://robert-butts.com/nba-runs/share.jpg">
@@ -91,6 +91,8 @@
 .rp-legend i.line{height:2px; width:18px}
 .rp-legend i.ring{width:10px; height:10px; border-radius:50%; background:none; border:2px solid var(--kc)}
 .rp-legend i.outline{background:none; border:2px solid var(--kc); width:10px; height:10px}
+.rp-legend i.dot{width:10px; height:10px; border-radius:50%}
+.rp-legend i.dash{height:0; width:18px; background:none; border-top:2px dashed var(--kc)}
 .rp-fig figcaption{margin-top:12px; font-size:14.5px; line-height:1.6; color:var(--cap); max-width:820px}
 .rp-fig figcaption b{color:var(--ink); font-weight:600}
 .rp-tip{position:absolute; z-index:6; pointer-events:none; max-width:270px; background:#0A0D12; border:1px solid #2E3845; border-radius:8px;
@@ -237,7 +239,7 @@
 
 <section class="rp-summary" aria-labelledby="summaryH">
   <h2 id="summaryH">Summary</h2>
-  <p>This paper counts every scoring run of 6 or more points in the 2025-26 NBA regular season, using ESPN play-by-play data for 1,229 games. Teams made 10.1 runs per game between them, and 3.0 of those were large runs of 10 points or more. The team that made more runs won 84 percent of the time. The Washington Wizards gave up the most runs, 5.79 per game, and the Oklahoma City Thunder gave up the fewest, 4.32. Team strength explains 93 percent of the difference between teams. Beyond team strength, how many runs a team gave up did not repeat from one half of its schedule to the other.</p>
+  <p>This paper counts every scoring run of 6 or more points in the 2025-26 NBA regular season, using ESPN play-by-play data for 1,229 games. Teams made 10.1 runs per game between them, and 3.0 of those were large runs of 10 points or more. The team that made more runs won 84 percent of the time. The Washington Wizards gave up the most runs, 5.79 per game, and the Oklahoma City Thunder gave up the fewest, 4.32. Team strength explains 93 percent of the difference between teams. Beyond team strength, how many runs a team gave up did not repeat from one half of its schedule to the other. The time of year made little difference for the league, and teams whose run rates changed during the season mostly did so by getting better or worse overall.</p>
 </section>
 
 <div class="rp-body">
@@ -263,7 +265,7 @@
   </figure>
 
   <p>Broadcasters called both moments "runs," and everyone watching knew what that meant. But the word has no official definition. One recap of the Orlando game described <a href="https://www.thescore.com/nba/news/3486982" target="_blank" rel="noopener">a 21-0 run</a>. Another described <a href="https://www.si.com/nba/rockets/onsi/news/rockets-win-thriller-over-magic-on-the-road-in-epic-comeback" target="_blank" rel="noopener">a 24-4 run</a> over the last four minutes of the quarter. Both describe the same stretch, and they count it differently.</p>
-  <p>To study runs across a whole season, the definition has to be fixed before anything is counted. This paper sets one, counts every run in the 2025-26 regular season, and asks three questions. How often do runs happen? Do runs decide games? And which teams give them up?</p>
+  <p>To study runs across a whole season, the definition has to be fixed before anything is counted. This paper sets one, counts every run in the 2025-26 regular season, and asks four questions. How often do runs happen? Do runs decide games? Which teams give them up? And does the time of year matter?</p>
 </section>
 
 <!-- ===== 2 ===== -->
@@ -427,12 +429,66 @@
     <p class="rp-table-note">Note: Values are correlations across the 30 teams. Runs given up is the raw count per game. Beyond strength is runs given up minus what point differential predicts, with the line fitted separately for each half or season.</p>
   </div>
 
-  <p>In other words, once team strength is taken into account, the number of runs a team gives up looks mostly like noise. The Heat and the Lakers in Figure 6 may simply have been lucky or unlucky. This matters for the next part of this project. Ranking coaches by runs given up would mostly rank their rosters and their luck. A better test looks at specific decisions, and the most famous one is the timeout.</p>
+  <p>In other words, once team strength is taken into account, the number of runs a team gives up looks mostly like noise. The Heat and the Lakers in Figure 6 may simply have been lucky or unlucky.</p>
 </section>
 
 <!-- ===== 8 ===== -->
 <section id="s8" aria-labelledby="h8">
-  <h2 id="h8">8. What comes next: timeouts</h2>
+  <h2 id="h8">8. Does the time of year matter?</h2>
+  <p>An NBA regular season runs from October to April. Early in the season, teams are still settling their rotations, and by April some are resting players or looking ahead to the playoffs. If changes like these affect how games are played, runs should rise or fall with the calendar.</p>
+  <p>For the league as a whole, the month made little difference. Across five regular seasons, the average team made 4.95 runs per game in January, the quietest month, and 5.05 in April, the busiest, a gap of about 2 percent (Figure 10). The busiest month also changed from year to year: April in 2021-22, November in 2022-23, February in 2023-24, March in 2024-25, and November again in 2025-26. In 2025-26, the gap between November (5.21) and January (4.96) was bigger than the normal month-to-month wobble. But with seven months in each of five seasons, a gap like that is likely to appear somewhere by chance, and November had been one of the quietest months in 2021-22. The steadier change came from one season to the next: runs crept up from 4.91 per team per game in 2021-22 to 5.06 in 2025-26.</p>
+
+  <figure class="rp-fig" id="fig10">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig10plot"></div></div>
+    <div class="rp-legend" aria-hidden="true">
+      <span><i class="line" style="--kc:#75AADB"></i>2025-26, with each month's 95 percent range</span>
+      <span><i class="line" style="--kc:#5C6878"></i>2021-22 to 2024-25</span>
+      <span><i class="line" style="--kc:#E8EDF4"></i>All five seasons combined</span>
+    </div>
+    <figcaption><b>Figure 10. Runs barely change from month to month.</b> All runs per team per game in each month of five regular seasons. October and April have fewer games, so their values move more.</figcaption>
+  </figure>
+
+  <p>A more useful question is whether a single team can change. Figure 11 follows each team through 2025-26 with a rolling average of the runs it gave up over its last 20 games. A 20-game average moves around even when nothing about a team changes. For a team with a steady rate, it stays within about 0.63 runs of the team's season average 95 percent of the time, shown by the gray band in each panel. Across all 30 teams, the lines stayed inside their bands 94 percent of the time.</p>
+  <p>The Charlotte Hornets changed the most. They gave up 5.05 runs per game in the first half of their schedule and 4.15 in the second half, the fewest of any team over that stretch. Their point differential rose by 9.8 points per game at the same time. The Memphis Grizzlies went the other way, from 5.27 runs given up to 5.88, while their point differential fell by 10.1 points.</p>
+
+  <figure class="rp-fig" id="fig11">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig11plot"></div></div>
+    <div class="rp-legend" aria-hidden="true">
+      <span><i class="line" style="--kc:#75AADB"></i>Runs given up, average of the last 20 games</span>
+      <span><i style="--kc:rgba(232,237,244,.22)"></i>Normal range around the team's season average</span>
+      <span><i class="dash" style="--kc:#8B97A7"></i>League average</span>
+    </div>
+    <figcaption><b>Figure 11. Most teams stayed inside their normal range.</b> Each panel is one team, 2025-26 regular season, from its 20th game to its last. Panels are sorted from the team whose runs given up fell the most between the first and second halves of its schedule to the team whose runs given up rose the most; the number in each panel is that change, in runs per game.</figcaption>
+  </figure>
+
+  <p>Figure 12 shows the same pattern for all 30 teams. A team's change in runs given up closely followed its change in point differential, with a correlation of −0.85 in 2025-26 and between −0.68 and −0.85 in each of the five seasons. The changes were also only a little larger than chance. When each team's games are split into two halves at random, teams' changes have a standard deviation of about 0.31 runs per game; the real first and second halves had 0.38. Teams that improved their run rate mostly did it by becoming better teams, which matches what section 7 found.</p>
+
+  <figure class="rp-fig" id="fig12">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig12plot"></div></div>
+    <div class="rp-legend" aria-hidden="true">
+      <span><i class="ring" style="--kc:#8B97A7"></i>Team</span>
+      <span><i class="line" style="--kc:#E8EDF4"></i>Fitted line</span>
+    </div>
+    <figcaption><b>Figure 12. Teams that got better gave up fewer runs.</b> Each dot is a team: its change in point differential per game (across) and its change in runs given up per game (up), from the first half of the 2025-26 regular season to the second. The line is an ordinary least squares fit.</figcaption>
+  </figure>
+
+  <p>That also makes late-season runs fairly easy to predict. Figure 13 compares three guesses for each team's second half. In 2025-26, using a team's first-half runs missed by 0.31 runs per game on average, using its first-half point differential missed by 0.29, and giving every team the league average missed by 0.46. Point differential was the better guess in four of the five seasons, and both beat the league average in every season. A team's point differential says about as much about the runs it will give up as its past runs do.</p>
+
+  <figure class="rp-fig" id="fig13">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig13plot"></div></div>
+    <div class="rp-legend" aria-hidden="true">
+      <span><i class="ring" style="--kc:#8B97A7"></i>League's first-half average</span>
+      <span><i class="dot" style="--kc:#E8EDF4"></i>Team's first-half runs given up</span>
+      <span><i class="dot" style="--kc:#75AADB"></i>Team's first-half point differential</span>
+    </div>
+    <figcaption><b>Figure 13. Point differential predicts late-season runs as well as runs do.</b> The average miss, in runs given up per game, when each team's second-half runs given up are predicted three ways, five regular seasons. Lower is better.</figcaption>
+  </figure>
+</section>
+
+<!-- ===== 9 ===== -->
+<section id="s9" aria-labelledby="h9">
+  <h2 id="h9">9. What comes next: timeouts</h2>
+  <p>Once team strength is taken into account, the number of runs a team gives up looks mostly like noise, so ranking coaches by runs given up would mostly rank their rosters and their luck. A better test looks at specific decisions, and the most famous one is the timeout.</p>
   <p>Coaches act as if timeouts stop runs. During 59 percent of large runs, the team giving up the run called a timeout before the run ended. The share was 34 percent for medium runs and 18 percent for short ones. Both opening games include one: Orlando called a timeout at 76-64, and Houston called one at 16-5. Both runs kept going.</p>
   <p>That does not mean timeouts fail. A run that continues after a timeout is still counted as one run, so these numbers cannot tell whether the timeout helped. Coaches also tend to call timeouts once a run is already large, and large runs tend to end soon anyway, so a fair test must compare runs with a timeout to similar runs without one. Published research is mixed. <a href="#ref-saavedra">Saavedra, Mukherjee, and Bagrow (2012)</a> found that timeouts play a minor role in scoring, and <a href="#ref-assis">Assis, Assunção, and Vaz-de-Melo (2020)</a> found no effect. <a href="#ref-gibbs">Gibbs, Elmore, and Fosdick (2022)</a> matched runs with and without timeouts to estimate the effect more carefully.</p>
   <p>The next paper in this series will use the same run rules to ask which coaches' timeouts actually work.</p>
@@ -497,6 +553,7 @@
   <p><b>Runs.</b> A scoring event is any play that changes the score. A play in which both scores change at once counts for neither team. Runs follow the rules in section 2: all runs of 6 or more points within 4 minutes of game time, starting and ending with the scoring team's baskets, and unanswered runs of 6 or more points. Both stop at the end of each quarter. Because runs stop at quarter breaks, a run that reporters describe across two quarters counts as two runs here. For example, the Golden State Warriors' 21-0 run in Game 6 of the 2022 NBA Finals counts as 11-0 and 10-0.</p>
   <p><b>Team strength.</b> Point differential is a team's average final margin. The line in Figure 6 is an ordinary least squares fit of runs given up per game on point differential per game across the 30 teams, and the band is the 95 percent confidence interval for the fitted line. Expected runs given up is the line's value at a team's point differential.</p>
   <p><b>Close-game rate.</b> The score margin was tracked between every scoring event, so each team's minutes within 9 points are known. The close-game rate is the number of runs given up that began with the margin within 9 points, divided by those minutes and multiplied by 48.</p>
+  <p><b>Time of year.</b> Monthly values are all runs per team per game in the regular season games played that month. Each 95 percent range is 1.96 standard errors, using the game-to-game spread within the month. For the halves, each team's games were put in date order and split into its first 41 and last 41 (40 and 41 for the two teams with 81 games). The normal range for a 20-game rolling average is 1.96 times the typical game-to-game swing around a team's own average (1.44 runs) divided by the square root of 20, which treats games as independent. The random comparison splits each team's games into two halves at random 200 times (fixed seed, 2026). The point differential guess uses a line fitted across the 30 teams between first-half point differential and first-half runs given up. The average miss is the mean absolute error across the 30 teams.</p>
   <p><b>Stability.</b> Each team's regular season games were numbered by date and split into odd and even games. In each half, runs given up per game were compared with point differential using a line fitted to that half alone. The season-to-season figures use the full-season line for each season.</p>
   <p><b>Timeouts.</b> A timeout counts if it is a full timeout charged to the team giving up the run, falls between the run's first and last baskets, and is not one of the two mandatory timeouts in each quarter (NBA Rule 5).</p>
   <p><b>Code.</b> Every number on this page comes from one Python script, <a href="build_runs.py" download>build_runs.py</a>, which rebuilds the data files from the explorer's game files. <a href="figures.csv" download>figures.csv</a> lists every number with its source.</p>

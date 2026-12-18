@@ -303,6 +303,179 @@ Stability,2023-24 to 2024-25: runs given up,0.548,r,2025-26 regular season,ESPN 
 Stability,2023-24 to 2024-25: given up vs. expected,0.4577,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Stability,2024-25 to 2025-26: runs given up,0.5633,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Stability,2024-25 to 2025-26: given up vs. expected,-0.0546,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, whole season",4.9077,runs per team-game,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October",4.9892,"runs per team-game (95% range plus or minus 0.1865, 93 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November",4.8356,"runs per team-game (95% range plus or minus 0.1303, 225 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December",4.7823,"runs per team-game (95% range plus or minus 0.119, 209 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January",4.8485,"runs per team-game (95% range plus or minus 0.1171, 231 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February",4.9018,"runs per team-game (95% range plus or minus 0.138, 163 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March",5.0328,"runs per team-game (95% range plus or minus 0.1243, 229 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April",5.1688,"runs per team-game (95% range plus or minus 0.2018, 80 games)",2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"First half vs. second half of each team's schedule, runs given up",0.5664,r,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Change in runs given up vs. change in point differential, first half to second half",-0.6796,r,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Spread of teams' changes in runs given up, first half to second half",0.3454,runs per game (standard deviation),2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Same spread when each team's games are split at random (average of 200 splits),0.3104,runs per game (standard deviation),2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the league's first-half average: average miss,0.3178,runs per game,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half runs: average miss,0.2854,runs per game,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half point differential: average miss,0.2505,runs per game,2021-22 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, whole season",4.9756,runs per team-game,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October",4.9314,"runs per team-game (95% range plus or minus 0.2016, 102 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November",5.0631,"runs per team-game (95% range plus or minus 0.1206, 222 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December",5.0428,"runs per team-game (95% range plus or minus 0.123, 222 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January",4.9434,"runs per team-game (95% range plus or minus 0.1183, 221 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February",4.9356,"runs per team-game (95% range plus or minus 0.1678, 163 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March",4.8865,"runs per team-game (95% range plus or minus 0.111, 229 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April",5.0357,"runs per team-game (95% range plus or minus 0.2066, 70 games)",2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"First half vs. second half of each team's schedule, runs given up",0.6699,r,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Change in runs given up vs. change in point differential, first half to second half",-0.7556,r,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Spread of teams' changes in runs given up, first half to second half",0.2491,runs per game (standard deviation),2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Same spread when each team's games are split at random (average of 200 splits),0.2985,runs per game (standard deviation),2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the league's first-half average: average miss,0.2884,runs per game,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half runs: average miss,0.2289,runs per game,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half point differential: average miss,0.245,runs per game,2022-23 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, whole season",4.9699,runs per team-game,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October",4.8796,"runs per team-game (95% range plus or minus 0.2287, 54 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November",4.9635,"runs per team-game (95% range plus or minus 0.1216, 219 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December",5.0169,"runs per team-game (95% range plus or minus 0.1249, 207 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January",4.9654,"runs per team-game (95% range plus or minus 0.1242, 231 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February",5.0201,"runs per team-game (95% range plus or minus 0.143, 174 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March",4.9326,"runs per team-game (95% range plus or minus 0.1106, 230 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April",4.9478,"runs per team-game (95% range plus or minus 0.1833, 115 games)",2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"First half vs. second half of each team's schedule, runs given up",0.5972,r,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Change in runs given up vs. change in point differential, first half to second half",-0.7249,r,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Spread of teams' changes in runs given up, first half to second half",0.3311,runs per game (standard deviation),2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Same spread when each team's games are split at random (average of 200 splits),0.3118,runs per game (standard deviation),2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the league's first-half average: average miss,0.2862,runs per game,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half runs: average miss,0.2764,runs per game,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half point differential: average miss,0.236,runs per game,2023-24 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, whole season",5.0333,runs per team-game,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October",4.8873,"runs per team-game (95% range plus or minus 0.2146, 71 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November",5.0023,"runs per team-game (95% range plus or minus 0.1193, 222 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December",5.0497,"runs per team-game (95% range plus or minus 0.1414, 191 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January",5.033,"runs per team-game (95% range plus or minus 0.1205, 227 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February",5.0,"runs per team-game (95% range plus or minus 0.1359, 176 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March",5.0924,"runs per team-game (95% range plus or minus 0.1115, 238 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April",5.0905,"runs per team-game (95% range plus or minus 0.1574, 105 games)",2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"First half vs. second half of each team's schedule, runs given up",0.6178,r,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Change in runs given up vs. change in point differential, first half to second half",-0.7506,r,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Spread of teams' changes in runs given up, first half to second half",0.3836,runs per game (standard deviation),2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Same spread when each team's games are split at random (average of 200 splits),0.3072,runs per game (standard deviation),2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the league's first-half average: average miss,0.3696,runs per game,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half runs: average miss,0.3187,runs per game,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half point differential: average miss,0.2992,runs per game,2024-25 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, whole season",5.0557,runs per team-game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October",5.0938,"runs per team-game (95% range plus or minus 0.1846, 80 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November",5.2055,"runs per team-game (95% range plus or minus 0.125, 219 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December",5.0736,"runs per team-game (95% range plus or minus 0.1212, 197 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January",4.9591,"runs per team-game (95% range plus or minus 0.11, 232 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February",4.9699,"runs per team-game (95% range plus or minus 0.149, 166 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March",5.0418,"runs per team-game (95% range plus or minus 0.1076, 239 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April",5.0625,"runs per team-game (95% range plus or minus 0.1843, 96 games)",2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"First half vs. second half of each team's schedule, runs given up",0.6713,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Change in runs given up vs. change in point differential, first half to second half",-0.8521,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Spread of teams' changes in runs given up, first half to second half",0.3827,runs per game (standard deviation),2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Same spread when each team's games are split at random (average of 200 splits),0.3101,runs per game (standard deviation),2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the league's first-half average: average miss,0.4623,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half runs: average miss,0.3144,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Second-half runs given up predicted by the team's first-half point differential: average miss,0.2924,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, October, five seasons combined",4.9625,runs per team-game (400 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, November, five seasons combined",5.0131,runs per team-game (1107 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, December, five seasons combined",4.9917,runs per team-game (1026 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, January, five seasons combined",4.9496,runs per team-game (1142 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, February, five seasons combined",4.9667,runs per team-game (842 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, March, five seasons combined",4.9983,runs per team-game (1165 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"All runs per team per game, April, five seasons combined",5.0547,runs per team-game (466 games),2021-22 to 2025-26 regular seasons,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,Normal range of a 20-game rolling average around a team's season average,0.6315,plus or minus runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Atlanta Hawks: runs given up per game, first half of the season",4.9756,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Atlanta Hawks: runs given up per game, second half of the season",4.7317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Atlanta Hawks: change in point differential, first half to second half",4.8293,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Brooklyn Nets: runs given up per game, first half of the season",5.3171,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Brooklyn Nets: runs given up per game, second half of the season",5.8537,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Brooklyn Nets: change in point differential, first half to second half",-9.2439,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Boston Celtics: runs given up per game, first half of the season",4.5366,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Boston Celtics: runs given up per game, second half of the season",4.3659,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Boston Celtics: change in point differential, first half to second half",1.5366,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Charlotte Hornets: runs given up per game, first half of the season",5.0488,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Charlotte Hornets: runs given up per game, second half of the season",4.1463,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Charlotte Hornets: change in point differential, first half to second half",9.8049,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Chicago Bulls: runs given up per game, first half of the season",5.3,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Chicago Bulls: runs given up per game, second half of the season",5.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Chicago Bulls: change in point differential, first half to second half",-4.2817,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Cleveland Cavaliers: runs given up per game, first half of the season",5.0732,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Cleveland Cavaliers: runs given up per game, second half of the season",4.3659,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Cleveland Cavaliers: change in point differential, first half to second half",4.122,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Dallas Mavericks: runs given up per game, first half of the season",5.0732,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Dallas Mavericks: runs given up per game, second half of the season",5.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Dallas Mavericks: change in point differential, first half to second half",-3.0732,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Denver Nuggets: runs given up per game, first half of the season",4.7805,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Denver Nuggets: runs given up per game, second half of the season",4.7561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Denver Nuggets: change in point differential, first half to second half",-0.3902,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Detroit Pistons: runs given up per game, first half of the season",4.6829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Detroit Pistons: runs given up per game, second half of the season",4.2439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Detroit Pistons: change in point differential, first half to second half",1.7805,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Golden State Warriors: runs given up per game, first half of the season",5.0976,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Golden State Warriors: runs given up per game, second half of the season",5.2927,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Golden State Warriors: change in point differential, first half to second half",-5.7073,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Houston Rockets: runs given up per game, first half of the season",4.7561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Houston Rockets: runs given up per game, second half of the season",4.6829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Houston Rockets: change in point differential, first half to second half",-2.3902,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Indiana Pacers: runs given up per game, first half of the season",5.5366,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Indiana Pacers: runs given up per game, second half of the season",5.5854,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Indiana Pacers: change in point differential, first half to second half",-0.5122,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"LA Clippers: runs given up per game, first half of the season",5.05,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"LA Clippers: runs given up per game, second half of the season",4.7561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"LA Clippers: change in point differential, first half to second half",4.9762,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Los Angeles Lakers: runs given up per game, first half of the season",4.9024,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Los Angeles Lakers: runs given up per game, second half of the season",4.561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Los Angeles Lakers: change in point differential, first half to second half",4.2927,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Memphis Grizzlies: runs given up per game, first half of the season",5.2683,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Memphis Grizzlies: runs given up per game, second half of the season",5.878,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Memphis Grizzlies: change in point differential, first half to second half",-10.122,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Miami Heat: runs given up per game, first half of the season",5.4146,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Miami Heat: runs given up per game, second half of the season",5.0244,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Miami Heat: change in point differential, first half to second half",1.4878,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Milwaukee Bucks: runs given up per game, first half of the season",5.1707,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Milwaukee Bucks: runs given up per game, second half of the season",5.7073,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Milwaukee Bucks: change in point differential, first half to second half",-5.7317,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Minnesota Timberwolves: runs given up per game, first half of the season",4.7317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Minnesota Timberwolves: runs given up per game, second half of the season",5.2195,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Minnesota Timberwolves: change in point differential, first half to second half",-4.8537,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New Orleans Pelicans: runs given up per game, first half of the season",5.5122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New Orleans Pelicans: runs given up per game, second half of the season",5.439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New Orleans Pelicans: change in point differential, first half to second half",6.0732,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New York Knicks: runs given up per game, first half of the season",5.0244,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New York Knicks: runs given up per game, second half of the season",4.4146,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"New York Knicks: change in point differential, first half to second half",5.1951,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Oklahoma City Thunder: runs given up per game, first half of the season",4.2927,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Oklahoma City Thunder: runs given up per game, second half of the season",4.3415,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Oklahoma City Thunder: change in point differential, first half to second half",-4.1463,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Orlando Magic: runs given up per game, first half of the season",4.9756,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Orlando Magic: runs given up per game, second half of the season",4.9268,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Orlando Magic: change in point differential, first half to second half",-1.4634,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Philadelphia 76ers: runs given up per game, first half of the season",4.9268,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Philadelphia 76ers: runs given up per game, second half of the season",5.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Philadelphia 76ers: change in point differential, first half to second half",-3.0488,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Phoenix Suns: runs given up per game, first half of the season",4.878,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Phoenix Suns: runs given up per game, second half of the season",5.0488,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Phoenix Suns: change in point differential, first half to second half",-2.1463,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Portland Trail Blazers: runs given up per game, first half of the season",5.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Portland Trail Blazers: runs given up per game, second half of the season",4.9024,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Portland Trail Blazers: change in point differential, first half to second half",5.4634,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"San Antonio Spurs: runs given up per game, first half of the season",4.5854,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"San Antonio Spurs: runs given up per game, second half of the season",4.5122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"San Antonio Spurs: change in point differential, first half to second half",6.3171,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Sacramento Kings: runs given up per game, first half of the season",5.6829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Sacramento Kings: runs given up per game, second half of the season",5.5122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Sacramento Kings: change in point differential, first half to second half",1.0244,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Toronto Raptors: runs given up per game, first half of the season",5,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Toronto Raptors: runs given up per game, second half of the season",4.8049,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Toronto Raptors: change in point differential, first half to second half",2.6341,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Utah Jazz: runs given up per game, first half of the season",5.7317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Utah Jazz: runs given up per game, second half of the season",5.5122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Utah Jazz: change in point differential, first half to second half",-0.7561,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Washington Wizards: runs given up per game, first half of the season",5.878,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Washington Wizards: runs given up per game, second half of the season",5.7073,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Time of year,"Washington Wizards: change in point differential, first half to second half",-1.561,points per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Timeouts,Short runs with a timeout called by the team giving up the run,0.179,share of 5349 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Timeouts,Medium runs with a timeout called by the team giving up the run,0.339,share of 3344 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Timeouts,Large runs with a timeout called by the team giving up the run,0.59,share of 3734 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations

@@ -22,6 +22,9 @@ The run rules match the explorer (see claude/runs_analysis_handoff.md):
     the bigger margin is kept, then fewer points against, then the
     shorter stretch, then the earlier start.
   Both kinds stop at the end of each quarter.
+
+The time-of-year section compares random splits of each team's games,
+using a fixed seed (2026), so its numbers can be rebuilt exactly.
 """
 
 import collections
@@ -29,6 +32,7 @@ import csv
 import json
 import math
 import os
+import random
 import statistics as st
 import sys
 from datetime import date
@@ -36,6 +40,9 @@ from datetime import date
 RUN_MIN = 6        # the smallest run counted
 RUN_WINDOW = 240   # all runs: 4 minutes of game time
 LARGE = 10         # large runs are 10 points or more
+SEED = 2026
+SPLITS = 200       # random splits of each team's games (time-of-year section)
+ROLL = 20          # games in each team's rolling average (time-of-year section)
 T_CRIT_28 = 2.048407   # t value for a 95% interval with 28 degrees of freedom (30 teams)
 STAGES = {"Regular season": 0, "Play-In Tournament": 1, "Playoffs": 2}
 
@@ -309,7 +316,8 @@ def story(src, season, all_seasons):
         teams=team_rows,
         opening=[opening(401810707, "HOU", "21-0"), opening(401811012, "HOU", "24-0")],
         demo=demo,
-        stability=stability(src, all_seasons))
+        stability=stability(src, all_seasons),
+        calendar=calendar(src, all_seasons, season))
     return out
 
 
@@ -346,6 +354,77 @@ def stability(src, seasons):
                           raw=r4(st.correlation([per[a]['given'][x] for x in tm], [per[b]['given'][x] for x in tm]))))
     return dict(seasons=[dict(season=s, r_strength=r4(per[s]["r"]), split_adjusted=r4(per[s]["split_adjusted"]),
                               split_raw=r4(per[s]["split_raw"])) for s in ss], years=years)
+
+
+def calendar(src, seasons, main_season):
+    """Does the time of year matter? Runs by month for every season, and each team's first half against its second half."""
+    rng = random.Random(SEED)
+    out = dict(seasons=[], all_months=None, main=None)
+    pooled = collections.defaultdict(lambda: [0, 0])          # month number -> [runs, team-games]
+    order = ["10", "11", "12", "01", "02", "03", "04"]
+    for season in seasons:
+        ix, rows = load_games(src, season)
+        by_month = collections.defaultdict(list)              # month -> runs per team in each game
+        team = collections.defaultdict(list)                  # team -> [given, point margin, date] for each game, in date order
+        for row in rows:
+            if row["stage"] != "Regular season": continue
+            g = json.load(open(os.path.join(src, season, "g", f"{row['id']}.json")))
+            A = allruns(events(g), RUN_MIN, RUN_WINDOW)
+            by_home = sum(1 for r in A if r[5] == 1); by_away = len(A) - by_home
+            by_month[row["date"][5:7]].append(len(A) / 2)
+            pooled[row["date"][5:7]][0] += len(A); pooled[row["date"][5:7]][1] += 2
+            team[row["h"]].append((by_away, row["hs"] - row["as"], row["date"]))
+            team[row["a"]].append((by_home, row["as"] - row["hs"], row["date"]))
+        months = []
+        for m in order:
+            v = by_month.get(m, [])
+            if len(v) < 2: continue
+            months.append([m, r4(st.mean(v)), r4(1.96 * st.stdev(v) / math.sqrt(len(v))), len(v)])
+        all_games = [x for m in by_month for x in by_month[m]]
+        # first half of each team's schedule against the second half
+        lst = sorted(team)
+        half = {}
+        for x in lst:
+            gs = team[x]; h = len(gs) // 2
+            f, l = gs[:h], gs[h:]
+            half[x] = dict(g=len(gs), first=st.mean(a[0] for a in f), second=st.mean(a[0] for a in l),
+                           pd_first=st.mean(a[1] for a in f), pd_second=st.mean(a[1] for a in l))
+        d_given = [half[x]["second"] - half[x]["first"] for x in lst]
+        d_pd = [half[x]["pd_second"] - half[x]["pd_first"] for x in lst]
+        spreads = []
+        for k in range(SPLITS):
+            d = []
+            for x in lst:
+                v = [a[0] for a in team[x]]; rng.shuffle(v); h = len(v) // 2
+                d.append(st.mean(v[h:]) - st.mean(v[:h]))
+            spreads.append(st.pstdev(d))
+        firsts = [half[x]["first"] for x in lst]; seconds = [half[x]["second"] for x in lst]
+        fit, _ = ols([half[x]["pd_first"] for x in lst], firsts)
+        err_avg = st.mean(abs(s2 - st.mean(firsts)) for s2 in seconds)
+        err_team = st.mean(abs(s2 - f1) for s2, f1 in zip(seconds, firsts))
+        err_pd = st.mean(abs(half[x]["second"] - (fit["a"] + fit["b"] * half[x]["pd_first"])) for x in lst)
+        out["seasons"].append(dict(season=season, games=len(all_games), avg=r4(st.mean(all_games)), months=months,
+                                   r_halves=r4(st.correlation(firsts, seconds)), r_change=r4(st.correlation(d_given, d_pd)),
+                                   spread_real=r4(st.pstdev(d_given)), spread_random=r4(st.mean(spreads)),
+                                   err_avg=r4(err_avg), err_team=r4(err_team), err_pd=r4(err_pd)))
+        if season == main_season:
+            within = [a[0] - st.mean(b[0] for b in team[x]) for x in lst for a in team[x]]   # game-to-game swings around each team's average
+            sd = st.pstdev(within)
+            rows_t = []
+            for x in lst:
+                v = [a[0] for a in team[x]]
+                roll = [r3(st.mean(v[k - ROLL + 1:k + 1])) for k in range(ROLL - 1, len(v))]
+                H = half[x]
+                rows_t.append(dict(abbr=x, name=ix["teams"][x]["name"], short=ix["teams"][x]["short"], g=H["g"], avg=r4(st.mean(v)),
+                                   first=r4(H["first"]), second=r4(H["second"]), change=r4(H["second"] - H["first"]),
+                                   pd_first=r4(H["pd_first"]), pd_second=r4(H["pd_second"]), pd_change=r4(H["pd_second"] - H["pd_first"]),
+                                   roll=roll))
+            cf, _ = ols([t["pd_change"] for t in rows_t], [t["change"] for t in rows_t])
+            out["main"] = dict(season=season, league_avg=r4(st.mean(all_games)), game_sd=r4(sd),
+                               band=r4(1.96 * sd / math.sqrt(ROLL)), roll=ROLL, splits=SPLITS,
+                               change_fit=dict(a=r4(cf["a"]), b=r4(cf["b"]), r=r4(cf["r"])), teams=rows_t)
+    out["all_months"] = [[m, r4(pooled[m][0] / pooled[m][1]), pooled[m][1] // 2] for m in order if pooled[m][1]]
+    return out
 
 
 # ---- 3. every number on the page, as a CSV ----
@@ -397,12 +476,37 @@ def figures_csv(S, path):
     for y in S["stability"]["years"]:
         rows.append(("Stability", f"{y['seasons']}: runs given up", y["raw"], "r"))
         rows.append(("Stability", f"{y['seasons']}: given up vs. expected", y["adjusted"], "r"))
+    C = S["calendar"]
+    names = {"10": "October", "11": "November", "12": "December", "01": "January", "02": "February", "03": "March", "04": "April"}
+    for c in C["seasons"]:
+        lab = c["season"] + " regular season"
+        rows.append(("Time of year", "All runs per team per game, whole season", c["avg"], "runs per team-game", lab))
+        for m, v, hw, n in c["months"]:
+            rows.append(("Time of year", f"All runs per team per game, {names[m]}", v, f"runs per team-game (95% range plus or minus {hw}, {n} games)", lab))
+        for key, text, unit in (("r_halves", "First half vs. second half of each team's schedule, runs given up", "r"),
+                                ("r_change", "Change in runs given up vs. change in point differential, first half to second half", "r"),
+                                ("spread_real", "Spread of teams' changes in runs given up, first half to second half", "runs per game (standard deviation)"),
+                                ("spread_random", f"Same spread when each team's games are split at random (average of {C['main']['splits']} splits)", "runs per game (standard deviation)"),
+                                ("err_avg", "Second-half runs given up predicted by the league's first-half average: average miss", "runs per game"),
+                                ("err_team", "Second-half runs given up predicted by the team's first-half runs: average miss", "runs per game"),
+                                ("err_pd", "Second-half runs given up predicted by the team's first-half point differential: average miss", "runs per game")):
+            rows.append(("Time of year", text, c[key], unit, lab))
+    for m, v, n in C["all_months"]:
+        rows.append(("Time of year", f"All runs per team per game, {names[m]}, five seasons combined", v, f"runs per team-game ({n} games)", "2021-22 to 2025-26 regular seasons"))
+    M = C["main"]
+    rows.append(("Time of year", f"Normal range of a {M['roll']}-game rolling average around a team's season average", M["band"], "plus or minus runs per game"))
+    for t in M["teams"]:
+        rows.append(("Time of year", f"{t['name']}: runs given up per game, first half of the season", t["first"], "runs"))
+        rows.append(("Time of year", f"{t['name']}: runs given up per game, second half of the season", t["second"], "runs"))
+        rows.append(("Time of year", f"{t['name']}: change in point differential, first half to second half", t["pd_change"], "points per game"))
     for t in S["timeouts"]:
         rows.append(("Timeouts", f"{t['tier'].capitalize()} runs with a timeout called by the team giving up the run", t["share"], f"share of {t['runs']} runs"))
     with open(path, "w", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["section", "figure", "value", "unit", "season", "source"])
-        for sec, fig, val, unit in rows: w.writerow([sec, fig, val, unit, S["season"] + " regular season", src])
+        for row in rows:
+            sec, fig, val, unit = row[:4]
+            w.writerow([sec, fig, val, unit, row[4] if len(row) > 4 else S["season"] + " regular season", src])
 
 
 def main():
