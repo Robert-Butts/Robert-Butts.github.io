@@ -1,0 +1,323 @@
+section,figure,value,unit,season,source
+League,Regular season games,1229,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,All runs of 6+ points,12427,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,"All runs per game, both teams",10.111,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,All runs per team per game,5.056,runs per team-game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,"Unanswered runs of 6+ points per game, both teams",8.425,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Short runs (6 to 7 points),5349,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Medium runs (8 to 9 points),3344,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Large runs (10+ points),3734,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,"Large runs per game, both teams",3.038,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Minutes of play per large run,15.882,minutes,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Average run: points for,11.007,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Average run: points against,2.417,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,"Median run length, first basket to last",139.0,seconds,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Team-games with no large run given up,0.172,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+League,Next basket by the same team that just scored,0.439,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Shuffle test,All runs per game in shuffled games,12.372,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Shuffle test,Unanswered runs per game in shuffled games,11.801,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Shuffle test,"Next basket by the same team, shuffled games",0.496,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 6 points per game, real games",2.375,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 6 points per game, shuffled games",2.365,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 7 points per game, real games",1.977,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 7 points per game, shuffled games",1.967,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 8 points per game, real games",1.52,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 8 points per game, shuffled games",1.697,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 9 points per game, real games",1.201,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 9 points per game, shuffled games",1.411,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 10 points per game, real games",0.979,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 10 points per game, shuffled games",1.184,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 11 points per game, real games",0.686,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 11 points per game, shuffled games",0.952,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 12 points per game, real games",0.514,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 12 points per game, shuffled games",0.766,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 13 points per game, real games",0.337,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 13 points per game, shuffled games",0.592,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 14 points per game, real games",0.227,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 14 points per game, shuffled games",0.45,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 15 points per game, real games",0.15,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 15 points per game, shuffled games",0.319,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 16+ points per game, real games",0.146,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,"All runs of 16+ points per game, shuffled games",0.668,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,Games where one team made more runs,1018,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Of those, games won by the team with more runs",854,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,Games where the teams made the same number of runs,211,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,Games where one team made the single biggest run,1082,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Of those, games won by the team that made the biggest run",818,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference -5 or fewer",0.0,share of 73 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference -4",0.017,share of 116 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference -3",0.061,share of 181 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference -2",0.139,share of 280 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference -1",0.304,share of 368 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference 0",0.5,share of 422 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference +1",0.696,share of 368 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference +2",0.861,share of 280 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference +3",0.939,share of 181 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference +4",0.983,share of 116 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Winning,"Win share, run difference +5 or more",1.0,share of 73 team-games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Team strength,Fit intercept,5.0557,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Team strength,Fit slope,-0.06352,runs per point,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Team strength,Slope standard error,0.00329,runs per point,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Team strength,R squared,0.9301,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Team strength,Correlation,-0.9644,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Runs made per game,5.3415,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Runs given up per game,4.8537,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Large runs given up per game,1.5244,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Given up vs. expected,-0.0487,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Point differential per game,2.4146,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Games with no large run given up,9,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Runs given up per 48 minutes within 9 points,4.7016,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Atlanta Hawks: Share of runs given up while leading by 10+,0.2839,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Runs made per game,4.2927,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Runs given up per game,5.5854,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Large runs given up per game,1.6463,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Given up vs. expected,-0.1048,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Point differential per game,-9.9878,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Games with no large run given up,13,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Runs given up per 48 minutes within 9 points,5.9322,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Brooklyn Nets: Share of runs given up while leading by 10+,0.1288,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Runs made per game,5.378,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Runs given up per game,4.4512,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Large runs given up per game,1.2317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Given up vs. expected,-0.1157,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Point differential per game,7.6951,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Games with no large run given up,19,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Runs given up per 48 minutes within 9 points,4.0842,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Boston Celtics: Share of runs given up while leading by 10+,0.3753,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Runs made per game,5.2561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Runs given up per game,4.5976,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Large runs given up per game,1.378,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Given up vs. expected,-0.1514,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Point differential per game,4.8293,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Games with no large run given up,17,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Runs given up per 48 minutes within 9 points,4.8289,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Charlotte Hornets: Share of runs given up while leading by 10+,0.2891,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Runs made per game,4.679,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Runs given up per game,5.3827,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Large runs given up per game,1.8025,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Given up vs. expected,-0.0298,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Point differential per game,-5.6173,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Games with no large run given up,8,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Runs given up per 48 minutes within 9 points,5.6696,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Chicago Bulls: Share of runs given up while leading by 10+,0.1376,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Runs made per game,5.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Runs given up per game,4.7195,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Large runs given up per game,1.4756,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Given up vs. expected,-0.0751,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Point differential per game,4.1098,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Games with no large run given up,13,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Runs given up per 48 minutes within 9 points,4.7002,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Cleveland Cavaliers: Share of runs given up while leading by 10+,0.2946,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Runs made per game,4.6829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Runs given up per game,5.2683,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Large runs given up per game,1.6707,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Given up vs. expected,-0.1375,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Point differential per game,-5.5122,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Games with no large run given up,13,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Runs given up per 48 minutes within 9 points,5.5988,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Dallas Mavericks: Share of runs given up while leading by 10+,0.162,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Runs made per game,5.561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Runs given up per game,4.7683,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Large runs given up per game,1.439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Given up vs. expected,0.0395,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Point differential per game,5.1463,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Games with no large run given up,13,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Runs given up per 48 minutes within 9 points,4.4074,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Denver Nuggets: Share of runs given up while leading by 10+,0.312,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Runs made per game,5.5732,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Runs given up per game,4.4634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Large runs given up per game,1.3171,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Given up vs. expected,-0.0741,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Point differential per game,8.1585,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Games with no large run given up,19,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Runs given up per 48 minutes within 9 points,3.9739,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Detroit Pistons: Share of runs given up while leading by 10+,0.388,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Runs made per game,5.1585,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Runs given up per game,5.1951,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Large runs given up per game,1.6585,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Given up vs. expected,0.1038,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Point differential per game,-0.561,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Games with no large run given up,9,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Runs given up per 48 minutes within 9 points,5.2251,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Golden State Warriors: Share of runs given up while leading by 10+,0.2183,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Runs made per game,5.1829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Runs given up per game,4.7195,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Large runs given up per game,1.1463,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Given up vs. expected,-0.0046,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Point differential per game,5.2195,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Games with no large run given up,19,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Runs given up per 48 minutes within 9 points,4.5241,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Houston Rockets: Share of runs given up while leading by 10+,0.2997,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Runs made per game,4.6707,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Runs given up per game,5.561,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Large runs given up per game,1.8537,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Given up vs. expected,-0.0021,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Point differential per game,-7.9878,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Games with no large run given up,8,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Runs given up per 48 minutes within 9 points,6.002,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Indiana Pacers: Share of runs given up while leading by 10+,0.1535,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Runs made per game,5.1235,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Runs given up per game,4.9012,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Large runs given up per game,1.321,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Given up vs. expected,-0.0596,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Point differential per game,1.4938,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Games with no large run given up,16,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Runs given up per 48 minutes within 9 points,5.046,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,LA Clippers: Share of runs given up while leading by 10+,0.2846,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Runs made per game,5.0122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Runs given up per game,4.7317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Large runs given up per game,1.3171,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Given up vs. expected,-0.2124,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Point differential per game,1.7561,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Games with no large run given up,21,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Runs given up per 48 minutes within 9 points,4.6622,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Los Angeles Lakers: Share of runs given up while leading by 10+,0.2809,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Runs made per game,4.878,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Runs given up per game,5.5732,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Large runs given up per game,1.7805,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Given up vs. expected,0.1356,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Point differential per game,-6.0122,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Games with no large run given up,9,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Runs given up per 48 minutes within 9 points,5.8799,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Memphis Grizzlies: Share of runs given up while leading by 10+,0.1597,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Runs made per game,5.4268,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Runs given up per game,5.2195,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Large runs given up per game,1.5976,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Given up vs. expected,0.3118,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Point differential per game,2.3293,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Games with no large run given up,14,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Runs given up per 48 minutes within 9 points,5.0843,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Miami Heat: Share of runs given up while leading by 10+,0.3037,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Runs made per game,4.7805,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Runs given up per game,5.439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Large runs given up per game,1.7805,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Given up vs. expected,-0.011,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Point differential per game,-6.2073,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Games with no large run given up,8,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Runs given up per 48 minutes within 9 points,5.6345,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Milwaukee Bucks: Share of runs given up while leading by 10+,0.1547,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Runs made per game,5.3049,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Runs given up per game,4.9756,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Large runs given up per game,1.439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Given up vs. expected,0.1329,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Point differential per game,3.3537,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Games with no large run given up,17,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Runs given up per 48 minutes within 9 points,4.7848,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Minnesota Timberwolves: Share of runs given up while leading by 10+,0.2647,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Runs made per game,4.9512,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Runs given up per game,5.4756,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Large runs given up per game,1.7317,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Given up vs. expected,0.1341,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Point differential per game,-4.5,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Games with no large run given up,8,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Runs given up per 48 minutes within 9 points,5.7443,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New Orleans Pelicans: Share of runs given up while leading by 10+,0.1492,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Runs made per game,5.2073,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Runs given up per game,4.7195,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Large runs given up per game,1.1341,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Given up vs. expected,0.0658,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Point differential per game,6.3293,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Games with no large run given up,25,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Runs given up per 48 minutes within 9 points,5.0227,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,New York Knicks: Share of runs given up while leading by 10+,0.2661,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Runs made per game,5.5976,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Runs given up per game,4.3171,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Large runs given up per game,0.9878,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Given up vs. expected,-0.0306,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Point differential per game,11.1463,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Games with no large run given up,24,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Runs given up per 48 minutes within 9 points,3.9242,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Oklahoma City Thunder: Share of runs given up while leading by 10+,0.4011,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Runs made per game,5.0,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Runs given up per game,4.9512,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Large runs given up per game,1.6098,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Given up vs. expected,-0.0642,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Point differential per game,0.6341,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Games with no large run given up,14,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Runs given up per 48 minutes within 9 points,4.5395,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Orlando Magic: Share of runs given up while leading by 10+,0.2537,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Runs made per game,4.8293,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Runs given up per game,5.1951,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Large runs given up per game,1.5122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Given up vs. expected,0.1278,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Point differential per game,-0.1829,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Games with no large run given up,11,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Runs given up per 48 minutes within 9 points,4.9307,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Philadelphia 76ers: Share of runs given up while leading by 10+,0.2465,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Runs made per game,5.1098,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Runs given up per game,4.9634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Large runs given up per game,1.4024,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Given up vs. expected,0.0007,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Point differential per game,1.4634,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Games with no large run given up,17,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Runs given up per 48 minutes within 9 points,4.8147,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Phoenix Suns: Share of runs given up while leading by 10+,0.2776,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Runs made per game,5.0122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Runs given up per game,5.1829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Large runs given up per game,1.439,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Given up vs. expected,0.1086,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Point differential per game,-0.2927,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Games with no large run given up,16,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Runs given up per 48 minutes within 9 points,5.25,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Portland Trail Blazers: Share of runs given up while leading by 10+,0.2188,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Runs made per game,5.6585,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Runs given up per game,4.5488,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Large runs given up per game,1.2927,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Given up vs. expected,0.0206,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Point differential per game,8.3049,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Games with no large run given up,14,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Runs given up per 48 minutes within 9 points,4.0831,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,San Antonio Spurs: Share of runs given up while leading by 10+,0.4343,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Runs made per game,4.4146,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Runs given up per game,5.5976,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Large runs given up per game,1.7073,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Given up vs. expected,-0.0933,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Point differential per game,-10.0,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Games with no large run given up,10,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Runs given up per 48 minutes within 9 points,6.0163,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Sacramento Kings: Share of runs given up while leading by 10+,0.1198,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Runs made per game,5.122,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Runs given up per game,4.9024,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Large runs given up per game,1.4146,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Given up vs. expected,0.0265,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Point differential per game,2.8293,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Games with no large run given up,20,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Runs given up per 48 minutes within 9 points,4.9191,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Toronto Raptors: Share of runs given up while leading by 10+,0.2786,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Runs made per game,4.622,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Runs given up per game,5.622,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Large runs given up per game,1.9634,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Given up vs. expected,0.031,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Point differential per game,-8.4268,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Games with no large run given up,10,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Runs given up per 48 minutes within 9 points,5.8829,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Utah Jazz: Share of runs given up while leading by 10+,0.141,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Runs made per game,4.378,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Runs given up per game,5.7927,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Large runs given up per game,2.0,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Given up vs. expected,-0.0237,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Point differential per game,-11.9756,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Games with no large run given up,8,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Runs given up per 48 minutes within 9 points,6.698,runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Teams,Washington Wizards: Share of runs given up while leading by 10+,0.1053,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2021-22: odd vs. even games, runs given up",0.6771,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2021-22: odd vs. even games, given up vs. expected",0.2176,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2022-23: odd vs. even games, runs given up",0.6257,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2022-23: odd vs. even games, given up vs. expected",0.0798,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2023-24: odd vs. even games, runs given up",0.7737,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2023-24: odd vs. even games, given up vs. expected",0.1228,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2024-25: odd vs. even games, runs given up",0.6828,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2024-25: odd vs. even games, given up vs. expected",0.2858,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2025-26: odd vs. even games, runs given up",0.7851,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,"2025-26: odd vs. even games, given up vs. expected",0.0002,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2021-22 to 2022-23: runs given up,0.5682,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2021-22 to 2022-23: given up vs. expected,0.3988,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2022-23 to 2023-24: runs given up,0.3492,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2022-23 to 2023-24: given up vs. expected,0.2204,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2023-24 to 2024-25: runs given up,0.548,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2023-24 to 2024-25: given up vs. expected,0.4577,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2024-25 to 2025-26: runs given up,0.5633,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Stability,2024-25 to 2025-26: given up vs. expected,-0.0546,r,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Timeouts,Short runs with a timeout called by the team giving up the run,0.179,share of 5349 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Timeouts,Medium runs with a timeout called by the team giving up the run,0.339,share of 3344 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Timeouts,Large runs with a timeout called by the team giving up the run,0.59,share of 3734 runs,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
