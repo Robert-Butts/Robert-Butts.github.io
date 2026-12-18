@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Which NBA teams give up scoring runs? · Robert Butts</title>
 <link rel="canonical" href="https://robert-butts.com/nba-runs/">
-<meta name="description" content="A working paper on every scoring run of 6 or more points in the 2025-26 NBA regular season: how often runs happen, whether chance would produce as many, whether they decide games, and which teams give them up.">
+<meta name="description" content="A working paper on every scoring run of 6 or more points in the 2025-26 NBA regular season: how often runs happen, whether they decide games, and which teams give them up.">
 <meta property="og:title" content="Which NBA teams give up scoring runs?">
-<meta property="og:description" content="Every scoring run in the 2025-26 NBA regular season, counted with one fixed rule and tested against chance.">
+<meta property="og:description" content="Every scoring run in the 2025-26 NBA regular season, counted with one fixed rule and measured against team strength.">
 <meta property="og:image" content="https://robert-butts.com/nba-runs/share.jpg">
 <meta property="og:type" content="article">
 
@@ -30,8 +30,8 @@
   If the data is rebuilt, check the text against it.
   The run rules match the explorer (claude/runs_analysis_handoff.md).
   Its card on deep-dives.html (id "runs") uses share.jpg, a picture of
-  Figure 7 that is also the link preview, and the "scatter" shape in
-  home-shapes.js. Rebuild share.jpg if the Figure 7 numbers change.
+  Figure 6 that is also the link preview, and the "scatter" shape in
+  home-shapes.js. Rebuild share.jpg if the Figure 6 numbers change.
   ============================================================
 -->
 
@@ -42,7 +42,7 @@
 
 <style>
 /* ===== Page styles for this working paper only ===== */
-.rp{--serif:'IBM Plex Serif', Georgia, serif; --ink:#E8EDF4; --body:#C9D2DD; --cap:#8B97A7; --rule:#2E3845; --made:#75AADB; --given:#8B97A7; --chance:#F0B95A}
+.rp{--serif:'IBM Plex Serif', Georgia, serif; --ink:#E8EDF4; --body:#C9D2DD; --cap:#8B97A7; --rule:#2E3845; --made:#75AADB; --given:#8B97A7; --timeout:#F0B95A}
 .rp-col{max-width:900px; margin:0 auto; padding:0 24px}
 .rp-head{padding:140px 0 26px}
 .rp-kicker{font-family:var(--body-font, 'IBM Plex Sans'), sans-serif; font-size:15px; color:var(--cap); margin:0 0 12px}
@@ -113,7 +113,7 @@
 .rp-seg input:checked + span{background:var(--ink); border-color:var(--ink); color:#0E1116; position:relative; z-index:1}
 .rp-seg input:focus-visible + span{outline:2px solid var(--made); outline-offset:2px; position:relative; z-index:2}
 .rp-btn{font:inherit; font-family:'IBM Plex Sans', sans-serif; font-size:14px; min-height:40px; padding:0 15px; color:var(--ink); background:#161B23; border:1px solid #2E3845; border-radius:6px; cursor:pointer; transition:border-color .15s ease}
-.rp-btn:hover{border-color:var(--chance)}
+.rp-btn:hover{border-color:var(--timeout)}
 .rp-btn:focus-visible{outline:2px solid var(--made); outline-offset:2px}
 .rp-btn[disabled]{opacity:.45; cursor:default; border-color:#2E3845}
 .rp-select{font:inherit; font-family:'IBM Plex Sans', sans-serif; font-size:15px; color:var(--ink); min-height:40px; min-width:230px; padding:0 36px 0 12px; border:1px solid #2E3845; border-radius:6px; cursor:pointer; appearance:none; -webkit-appearance:none;
@@ -237,7 +237,7 @@
 
 <section class="rp-summary" aria-labelledby="summaryH">
   <h2 id="summaryH">Summary</h2>
-  <p>This paper counts every scoring run of 6 or more points in the 2025-26 NBA regular season, using ESPN play-by-play data for 1,229 games. Teams made 10.1 runs per game between them, and 3.0 of those were large runs of 10 points or more. Real games produced 18 percent fewer runs than the same baskets put in a random order, and only about a fifth as many runs of 16 points or more, because the ball changes hands after a score. The team that made more runs won 84 percent of the time. The Washington Wizards gave up the most runs, 5.79 per game, and the Oklahoma City Thunder gave up the fewest, 4.32. Team strength explains 93 percent of the difference between teams. Beyond team strength, how many runs a team gave up did not repeat from one half of its schedule to the other.</p>
+  <p>This paper counts every scoring run of 6 or more points in the 2025-26 NBA regular season, using ESPN play-by-play data for 1,229 games. Teams made 10.1 runs per game between them, and 3.0 of those were large runs of 10 points or more. The team that made more runs won 84 percent of the time. The Washington Wizards gave up the most runs, 5.79 per game, and the Oklahoma City Thunder gave up the fewest, 4.32. Team strength explains 93 percent of the difference between teams. Beyond team strength, how many runs a team gave up did not repeat from one half of its schedule to the other.</p>
 </section>
 
 <div class="rp-body">
@@ -263,7 +263,7 @@
   </figure>
 
   <p>Broadcasters called both moments "runs," and everyone watching knew what that meant. But the word has no official definition. One recap of the Orlando game described <a href="https://www.thescore.com/nba/news/3486982" target="_blank" rel="noopener">a 21-0 run</a>. Another described <a href="https://www.si.com/nba/rockets/onsi/news/rockets-win-thriller-over-magic-on-the-road-in-epic-comeback" target="_blank" rel="noopener">a 24-4 run</a> over the last four minutes of the quarter. Both describe the same stretch, and they count it differently.</p>
-  <p>To study runs across a whole season, the definition has to be fixed before anything is counted. This paper sets one, counts every run in the 2025-26 regular season, and asks four questions. How often do runs happen? Would chance alone produce as many? Do runs decide games? And which teams give them up?</p>
+  <p>To study runs across a whole season, the definition has to be fixed before anything is counted. This paper sets one, counts every run in the 2025-26 regular season, and asks three questions. How often do runs happen? Do runs decide games? And which teams give them up?</p>
 </section>
 
 <!-- ===== 2 ===== -->
@@ -295,13 +295,6 @@
           <label><input type="radio" name="demoSize" value="10"><span>10</span></label>
         </div>
       </fieldset>
-      <div class="rp-field">
-        <span>Test it against chance (section 4)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap">
-          <button class="rp-btn" id="demoShuffle" type="button">Shuffle the baskets</button>
-          <button class="rp-btn" id="demoReset" type="button" disabled>Put them back</button>
-        </div>
-      </div>
     </div>
     <div class="rp-plotwrap"><div class="rp-plot" id="fig2plot"></div></div>
     <p class="rp-readout" id="demoReadout" aria-live="polite"></p>
@@ -311,7 +304,7 @@
       <span><i class="line" style="--kc:#E8EDF4"></i>Suns' lead</span>
       <span><i class="ring" style="--kc:#F0B95A"></i>Rockets timeout</span>
     </div>
-    <figcaption><b>Figure 2. The rules at work.</b> Every basket in the first quarter of Rockets at Suns, April 7, 2026, from 12:00 to 0:00 on the clock. Shaded stretches are the runs each rule finds, in the color of the team that made them. Shuffling keeps every basket and every time on the clock, but puts the baskets in a random order.</figcaption>
+    <figcaption><b>Figure 2. The rules at work.</b> Every basket in the first quarter of Rockets at Suns, April 7, 2026, from 12:00 to 0:00 on the clock. Shaded stretches are the runs each rule finds, in the color of the team that made them.</figcaption>
   </figure>
 </section>
 
@@ -330,79 +323,56 @@
 
 <!-- ===== 4 ===== -->
 <section id="s4" aria-labelledby="h4">
-  <h2 id="h4">4. Would chance do the same?</h2>
-  <p>A skeptic would ask a fair question here. Teams score in bunches by chance alone, the same way a coin can land on heads five times in a row. If runs are mostly chance, real games should have about as many runs as games in which the same baskets happen in a random order.</p>
-  <p>To test this, every game was shuffled 20 times. Within each quarter, the baskets were put in a random order and given the same times on the clock, so each team scored the same points in each quarter as it really did. Then the runs were counted again with the same rules. You can try it on one quarter with the "Shuffle the baskets" button in Figure 2.</p>
-  <p>The result runs against the idea that runs feed on themselves. <span class="k" style="--kc:#75AADB">Real games</span> had 10.1 runs per game, and <span class="k outline" style="--kc:#F0B95A">shuffled games</span> had 12.4, so real games had 18 percent fewer. The gap grows with the size of the run (Figure 4). Real games had about as many 6- and 7-point runs as shuffled games, but only about a fifth as many runs of 16 points or more: 0.15 per game, compared with 0.67.</p>
+  <h2 id="h4">4. Do runs decide games?</h2>
+  <p>Runs are made of points, so a team that makes more runs usually scores more points. The question is how strong that link is. In 1,018 games, one team made more runs than the other. That team won 854 of them, or 84 percent. In the other 211 games, the two teams made the same number of runs. In the 1,082 games where one team made the single biggest run, that team won 76 percent of the time.</p>
+  <p>Figure 4 shows how quickly the odds change. A team that made one more run than its opponent won 70 percent of the time. With two more runs, it won 86 percent of the time, and with three more, 94 percent.</p>
 
   <figure class="rp-fig" id="fig4">
     <div class="rp-plotwrap"><div class="rp-plot" id="fig4plot"></div></div>
-    <div class="rp-legend" aria-hidden="true">
-      <span><i style="--kc:#75AADB"></i>Real games</span>
-      <span><i class="outline" style="--kc:#F0B95A"></i>Shuffled games (average of 20 copies)</span>
-    </div>
-    <figcaption><b>Figure 4. Real games have fewer big runs than chance would produce.</b> Panel A shows all runs per game by size, 2025-26 regular season. Panel B shows real games as a percent of shuffled games at each size; 100 percent would mean chance produced the same number.</figcaption>
-  </figure>
-
-  <p>The main reason is simple. After a team scores, the other team gets the ball, so scoring tends to alternate. In real games, the team that had just scored also scored the next basket 44 percent of the time. In shuffled games, it was 50 percent. <a href="#ref-gabel">Gabel and Redner (2012)</a> found the same pattern in four earlier NBA seasons and described scoring as an "anti-persistent" random walk: close to random, with a slight pull toward alternating.</p>
-  <aside class="rp-note">
-    <p><b>Note.</b> This test does not prove that momentum is absent. Shuffling baskets ignores possessions, so it is a rough baseline, not an exact model of basketball. A stricter test would shuffle possessions instead of baskets. What the test does show is that runs are not rare events that need a special explanation. A random order of the same baskets produces even more of them.</p>
-    <p>The question of streaks in basketball has a long history. <a href="#ref-gvt">Gilovich, Vallone, and Tversky (1985)</a> argued that fans see hot streaks in shooting that are close to random. <a href="#ref-miller">Miller and Sanjurjo (2018)</a> later showed that the method used in that study was biased against finding streaks, and the debate continues.</p>
-  </aside>
-</section>
-
-<!-- ===== 5 ===== -->
-<section id="s5" aria-labelledby="h5">
-  <h2 id="h5">5. Do runs decide games?</h2>
-  <p>Runs are made of points, so a team that makes more runs usually scores more points. The question is how strong that link is. In 1,018 games, one team made more runs than the other. That team won 854 of them, or 84 percent. In the other 211 games, the two teams made the same number of runs. In the 1,082 games where one team made the single biggest run, that team won 76 percent of the time.</p>
-  <p>Figure 5 shows how quickly the odds change. A team that made one more run than its opponent won 70 percent of the time. With two more runs, it won 86 percent of the time, and with three more, 94 percent.</p>
-
-  <figure class="rp-fig" id="fig5">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig5plot"></div></div>
-    <figcaption><b>Figure 5. Each extra run is worth a lot.</b> The share of games won by the difference between a team's runs and its opponent's runs, 2025-26 regular season. Each team in each game counts once, so the chart is balanced around 50 percent. Differences of 5 or more are grouped. The numbers under the axis are team-games.</figcaption>
+    <figcaption><b>Figure 4. Each extra run is worth a lot.</b> The share of games won by the difference between a team's runs and its opponent's runs, 2025-26 regular season. Each team in each game counts once, so the chart is balanced around 50 percent. Differences of 5 or more are grouped. The numbers under the axis are team-games.</figcaption>
   </figure>
 
   <p>The two opening games are a reminder that these are tendencies, not rules. In Orlando, the Magic made four runs to the Rockets' two, but Houston made the biggest one and won. In Phoenix, the Suns made the biggest run, and Houston won by making five runs to the Suns' two.</p>
 </section>
 
-<!-- ===== 6 ===== -->
-<section id="s6" aria-labelledby="h6">
-  <h2 id="h6">6. Who gives up runs?</h2>
-  <p>The average team gave up 5.06 runs per game. The Washington Wizards gave up the most, 5.79 per game. Figure 6 compares the Wizards with an average team at each run size. They gave up more runs than average at 9 of the 11 sizes, and they made fewer than average at every size from 7 to 15 points.</p>
+<!-- ===== 5 ===== -->
+<section id="s5" aria-labelledby="h5">
+  <h2 id="h5">5. Who gives up runs?</h2>
+  <p>The average team gave up 5.06 runs per game. The Washington Wizards gave up the most, 5.79 per game. Figure 5 compares the Wizards with an average team at each run size. They gave up more runs than average at 9 of the 11 sizes, and they made fewer than average at every size from 7 to 15 points.</p>
 
-  <figure class="rp-fig" id="fig6">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig6plot"></div></div>
+  <figure class="rp-fig" id="fig5">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig5plot"></div></div>
     <div class="rp-legend" aria-hidden="true">
       <span><i style="--kc:#75AADB"></i>Runs made by the Wizards</span>
       <span><i style="--kc:#8B97A7"></i>Runs given up by the Wizards</span>
       <span><i class="line" style="--kc:#E8EDF4"></i>Average team, scaled to 82 games</span>
     </div>
-    <figcaption><b>Figure 6. The Wizards' runs, by size.</b> Runs made rise above the center line and runs given up hang below it, 2025-26 regular season. Size is the margin of the run, so a 12-4 run has a size of 8. Runs of 16 or more points are grouped.</figcaption>
+    <figcaption><b>Figure 5. The Wizards' runs, by size.</b> Runs made rise above the center line and runs given up hang below it, 2025-26 regular season. Size is the margin of the run, so a 12-4 run has a size of 8. Runs of 16 or more points are grouped.</figcaption>
   </figure>
 
-  <p>Raw counts like these mostly measure how good a team is. Weaker teams fall behind more often, and they give up more runs. Figure 7 plots runs given up per game against point differential, a common measure of team strength, for all 30 teams. The fitted line has a slope of −0.064 (standard error 0.003), so each extra point of point differential goes with about 0.06 fewer runs given up per game. Point differential explains 93 percent of the variation between teams.</p>
+  <p>Raw counts like these mostly measure how good a team is. Weaker teams fall behind more often, and they give up more runs. Figure 6 plots runs given up per game against point differential, a common measure of team strength, for all 30 teams. The fitted line has a slope of −0.064 (standard error 0.003), so each extra point of point differential goes with about 0.06 fewer runs given up per game. Point differential explains 93 percent of the variation between teams.</p>
   <p>Measured against that line, the Wizards gave up about as many runs as a team with a −12.0 point differential would be expected to give up. The Miami Heat sat furthest above the line, giving up 0.31 more runs per game than expected. The Los Angeles Lakers sat furthest below it, at 0.21 fewer.</p>
 
-  <figure class="rp-fig" id="fig7">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig7plot"></div></div>
+  <figure class="rp-fig" id="fig6">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig6plot"></div></div>
     <div class="rp-legend" aria-hidden="true">
       <span><i class="ring" style="--kc:#8B97A7"></i>Team</span>
       <span><i class="line" style="--kc:#E8EDF4"></i>Fitted line</span>
       <span><i style="--kc:rgba(232,237,244,.16)"></i>95 percent confidence band</span>
     </div>
-    <figcaption><b>Figure 7. Better teams give up fewer runs.</b> Runs given up per game and point differential per game, all 30 teams, 2025-26 regular season. The line is an ordinary least squares fit. Teams above the line gave up more runs than their point differential predicts.</figcaption>
+    <figcaption><b>Figure 6. Better teams give up fewer runs.</b> Runs given up per game and point differential per game, all 30 teams, 2025-26 regular season. The line is an ordinary least squares fit. Teams above the line gave up more runs than their point differential predicts.</figcaption>
   </figure>
 
   <div class="rp-tablewrap">
     <p class="rp-table-t"><b>Table 1.</b> The eight teams that gave up the most runs per game, 2025-26 regular season</p>
     <table class="rp-table" id="table1"></table>
-    <p class="rp-table-note">Note: All values are runs per game. Each of these teams played 82 games. Expected is the number of runs given up predicted by the line in Figure 7. Difference is runs given up minus expected.</p>
+    <p class="rp-table-note">Note: All values are runs per game. Each of these teams played 82 games. Expected is the number of runs given up predicted by the line in Figure 6. Difference is runs given up minus expected.</p>
   </div>
 </section>
 
-<!-- ===== 7 ===== -->
-<section id="s7" aria-labelledby="h7">
-  <h2 id="h7">7. The teams that rarely give up runs</h2>
+<!-- ===== 6 ===== -->
+<section id="s6" aria-labelledby="h6">
+  <h2 id="h6">6. The teams that rarely give up runs</h2>
   <p>The Oklahoma City Thunder gave up the fewest runs in the league, 4.32 per game, which is 25 percent fewer than the Wizards. They also gave up the fewest large runs, 0.99 per game against a league average of 1.52. At the same time, they made the second-most runs, 5.60 per game, behind San Antonio's 5.66. Their net of +1.28 runs per game was the best in the NBA.</p>
 
   <div class="rp-tablewrap">
@@ -412,43 +382,43 @@
   </div>
 
   <p>Three things stand out about the Thunder.</p>
-  <p><b>Many of their runs given up came when they mattered least.</b> Of the runs the Thunder gave up, 40 percent began when they already led by 10 or more. For the average team, it was 24 percent. A run that cuts a 20-point lead to 10 rarely changes a game. Figure 8 sorts each team's runs given up by the score when the run began.</p>
+  <p><b>Many of their runs given up came when they mattered least.</b> Of the runs the Thunder gave up, 40 percent began when they already led by 10 or more. For the average team, it was 24 percent. A run that cuts a 20-point lead to 10 rarely changes a game. Figure 7 sorts each team's runs given up by the score when the run began.</p>
 
-  <figure class="rp-fig" id="fig8">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig8plot"></div></div>
+  <figure class="rp-fig" id="fig7">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig7plot"></div></div>
     <div class="rp-legend" aria-hidden="true">
       <span><i style="--kc:#75AADB"></i>Began within 9 points</span>
       <span><i style="--kc:#C9D2DD"></i>Began while leading by 10+</span>
       <span><i style="--kc:#5C6878"></i>Began while trailing by 10+</span>
     </div>
-    <figcaption><b>Figure 8. When the Thunder gave up a run, they were often already far ahead.</b> Runs given up per game by the score when each run began, for the five teams that gave up the fewest runs, the average team, and the Wizards, 2025-26 regular season.</figcaption>
+    <figcaption><b>Figure 7. When the Thunder gave up a run, they were often already far ahead.</b> Runs given up per game by the score when each run began, for the five teams that gave up the fewest runs, the average team, and the Wizards, 2025-26 regular season.</figcaption>
   </figure>
 
   <p><b>They gave up the fewest runs in close games, too.</b> Strong teams spend less time in close games, so a fair comparison counts runs given up with the score within 9 points per 48 minutes spent within 9 points. By that measure, the Thunder gave up 3.9 runs, the lowest in the league. The average team gave up 5.1, and the Wizards gave up 6.7.</p>
-  <p><b>It lasted all season.</b> The Thunder gave up fewer runs than the league average in every month of the season (Figure 9). Their highest month, February, was still below the league's lowest.</p>
+  <p><b>It lasted all season.</b> The Thunder gave up fewer runs than the league average in every month of the season (Figure 8). Their highest month, February, was still below the league's lowest.</p>
 
-  <figure class="rp-fig" id="fig9">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig9plot"></div></div>
+  <figure class="rp-fig" id="fig8">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig8plot"></div></div>
     <div class="rp-legend" aria-hidden="true">
       <span><i class="line" style="--kc:#75AADB"></i>Thunder</span>
       <span><i class="line" style="--kc:#5C6878"></i>Celtics, Pistons, Spurs, and Hornets</span>
       <span><i class="line" style="--kc:#E8EDF4"></i>League average</span>
     </div>
-    <figcaption><b>Figure 9. The Thunder stayed below the league average every month.</b> Runs given up per game by month, 2025-26 regular season. October and April include fewer games, so they move more.</figcaption>
+    <figcaption><b>Figure 8. The Thunder stayed below the league average every month.</b> Runs given up per game by month, 2025-26 regular season. October and April include fewer games, so they move more.</figcaption>
   </figure>
 
   <p>Two more teams are worth a look. The New York Knicks, who went on to win the 2026 championship, gave up no large runs in 25 of their 82 games, the most in the league and one more than the Thunder. And the Charlotte Hornets gave up the fifth-fewest runs despite a 44-38 record, ahead of 11 teams with better records.</p>
 </section>
 
-<!-- ===== 8 ===== -->
-<section id="s8" aria-labelledby="h8">
-  <h2 id="h8">8. Is avoiding runs a skill?</h2>
+<!-- ===== 7 ===== -->
+<section id="s7" aria-labelledby="h7">
+  <h2 id="h7">7. Is avoiding runs a skill?</h2>
   <p>If some teams have a real knack for avoiding runs, such as a coach who stops them early, that knack should show up again and again. A simple test is to split each team's season into its odd-numbered and even-numbered games and compare the two halves.</p>
-  <p>Raw counts repeat well. The correlation between the two halves was 0.79, because good teams stay good. But the part that team strength does not explain, a team's distance from the line in Figure 7, did not repeat at all in 2025-26. The correlation between the two halves was 0.00 (Figure 10). In the four seasons before, it ranged from 0.08 to 0.29, and from one season to the next it ranged from −0.05 to 0.46 (Table 3).</p>
+  <p>Raw counts repeat well. The correlation between the two halves was 0.79, because good teams stay good. But the part that team strength does not explain, a team's distance from the line in Figure 6, did not repeat at all in 2025-26. The correlation between the two halves was 0.00 (Figure 9). In the four seasons before, it ranged from 0.08 to 0.29, and from one season to the next it ranged from −0.05 to 0.46 (Table 3).</p>
 
-  <figure class="rp-fig" id="fig10">
-    <div class="rp-plotwrap"><div class="rp-plot" id="fig10plot"></div></div>
-    <figcaption><b>Figure 10. Beyond team strength, the pattern does not repeat.</b> Each dot is a team. The axes show runs given up per game compared with what point differential predicts, in odd-numbered games (across) and even-numbered games (up), 2025-26 regular season. A real skill would line the dots up from lower left to upper right.</figcaption>
+  <figure class="rp-fig" id="fig9">
+    <div class="rp-plotwrap"><div class="rp-plot" id="fig9plot"></div></div>
+    <figcaption><b>Figure 9. Beyond team strength, the pattern does not repeat.</b> Each dot is a team. The axes show runs given up per game compared with what point differential predicts, in odd-numbered games (across) and even-numbered games (up), 2025-26 regular season. A real skill would line the dots up from lower left to upper right.</figcaption>
   </figure>
 
   <div class="rp-tablewrap">
@@ -457,12 +427,12 @@
     <p class="rp-table-note">Note: Values are correlations across the 30 teams. Runs given up is the raw count per game. Beyond strength is runs given up minus what point differential predicts, with the line fitted separately for each half or season.</p>
   </div>
 
-  <p>In other words, once team strength is taken into account, the number of runs a team gives up looks mostly like noise. The Heat and the Lakers in Figure 7 may simply have been lucky or unlucky. This matters for the next part of this project. Ranking coaches by runs given up would mostly rank their rosters and their luck. A better test looks at specific decisions, and the most famous one is the timeout.</p>
+  <p>In other words, once team strength is taken into account, the number of runs a team gives up looks mostly like noise. The Heat and the Lakers in Figure 6 may simply have been lucky or unlucky. This matters for the next part of this project. Ranking coaches by runs given up would mostly rank their rosters and their luck. A better test looks at specific decisions, and the most famous one is the timeout.</p>
 </section>
 
-<!-- ===== 9 ===== -->
-<section id="s9" aria-labelledby="h9">
-  <h2 id="h9">9. What comes next: timeouts</h2>
+<!-- ===== 8 ===== -->
+<section id="s8" aria-labelledby="h8">
+  <h2 id="h8">8. What comes next: timeouts</h2>
   <p>Coaches act as if timeouts stop runs. During 59 percent of large runs, the team giving up the run called a timeout before the run ended. The share was 34 percent for medium runs and 18 percent for short ones. Both opening games include one: Orlando called a timeout at 76-64, and Houston called one at 16-5. Both runs kept going.</p>
   <p>That does not mean timeouts fail. A run that continues after a timeout is still counted as one run, so these numbers cannot tell whether the timeout helped. Coaches also tend to call timeouts once a run is already large, and large runs tend to end soon anyway, so a fair test must compare runs with a timeout to similar runs without one. Published research is mixed. <a href="#ref-saavedra">Saavedra, Mukherjee, and Bagrow (2012)</a> found that timeouts play a minor role in scoring, and <a href="#ref-assis">Assis, Assunção, and Vaz-de-Melo (2020)</a> found no effect. <a href="#ref-gibbs">Gibbs, Elmore, and Fosdick (2022)</a> matched runs with and without timeouts to estimate the effect more carefully.</p>
   <p>The next paper in this series will use the same run rules to ask which coaches' timeouts actually work.</p>
@@ -525,9 +495,8 @@
   <h2 id="hM">Data and methods</h2>
   <p><b>Data.</b> The play-by-play comes from ESPN, as collected by the <a href="https://github.com/sportsdataverse/sportsdataverse-data" target="_blank" rel="noopener">SportsDataverse</a> project, and is the same data used by the <a href="../nba-games/">NBA Game Explorer</a>. The paper covers 1,229 of the 1,230 regular season games. One game, the Los Angeles Clippers at the Chicago Bulls on January 20, 2026, has no play-by-play from ESPN. The NBA Cup Championship does not count in the standings and is left out. In two games, ESPN's plays do not add up to the official final score; both are included. The appendix's "Plus playoffs" view adds the Play-In Tournament and the playoffs.</p>
   <p><b>Runs.</b> A scoring event is any play that changes the score. A play in which both scores change at once counts for neither team. Runs follow the rules in section 2: all runs of 6 or more points within 4 minutes of game time, starting and ending with the scoring team's baskets, and unanswered runs of 6 or more points. Both stop at the end of each quarter. Because runs stop at quarter breaks, a run that reporters describe across two quarters counts as two runs here. For example, the Golden State Warriors' 21-0 run in Game 6 of the 2022 NBA Finals counts as 11-0 and 10-0.</p>
-  <p><b>Team strength.</b> Point differential is a team's average final margin. The line in Figure 7 is an ordinary least squares fit of runs given up per game on point differential per game across the 30 teams, and the band is the 95 percent confidence interval for the fitted line. Expected runs given up is the line's value at a team's point differential.</p>
+  <p><b>Team strength.</b> Point differential is a team's average final margin. The line in Figure 6 is an ordinary least squares fit of runs given up per game on point differential per game across the 30 teams, and the band is the 95 percent confidence interval for the fitted line. Expected runs given up is the line's value at a team's point differential.</p>
   <p><b>Close-game rate.</b> The score margin was tracked between every scoring event, so each team's minutes within 9 points are known. The close-game rate is the number of runs given up that began with the margin within 9 points, divided by those minutes and multiplied by 48.</p>
-  <p><b>Shuffle test.</b> For each game, the scoring events in each quarter were put in a random order and assigned to the original times on the clock. Each game was shuffled 20 times with a fixed random seed (2026), and runs were counted with the same rules. The average across the 20 copies ranged from 12.3 to 12.5 runs per game, so 20 copies are enough for a stable baseline.</p>
   <p><b>Stability.</b> Each team's regular season games were numbered by date and split into odd and even games. In each half, runs given up per game were compared with point differential using a line fitted to that half alone. The season-to-season figures use the full-season line for each season.</p>
   <p><b>Timeouts.</b> A timeout counts if it is a full timeout charged to the team giving up the run, falls between the run's first and last baskets, and is not one of the two mandatory timeouts in each quarter (NBA Rule 5).</p>
   <p><b>Code.</b> Every number on this page comes from one Python script, <a href="build_runs.py" download>build_runs.py</a>, which rebuilds the data files from the explorer's game files. <a href="figures.csv" download>figures.csv</a> lists every number with its source.</p>
@@ -537,13 +506,8 @@
 <section id="references" aria-labelledby="hR">
   <h2 id="hR">References</h2>
   <ul class="rp-refs">
-    <li id="ref-arkes">Arkes, J., &amp; Martinez, J. (2011). Finally, evidence for a momentum effect in the NBA. <i>Journal of Quantitative Analysis in Sports, 7</i>(3). <a href="https://doi.org/10.2202/1559-0410.1304" target="_blank" rel="noopener">doi.org/10.2202/1559-0410.1304</a></li>
     <li id="ref-assis">Assis, N., Assunção, R., &amp; Vaz-de-Melo, P. O. S. (2020). Stop the clock: Are timeout effects real? <i>arXiv preprint</i> 2009.06750. <a href="https://arxiv.org/abs/2009.06750" target="_blank" rel="noopener">arxiv.org/abs/2009.06750</a></li>
-    <li id="ref-bareli">Bar-Eli, M., Avugos, S., &amp; Raab, M. (2006). Twenty years of "hot hand" research: Review and critique. <i>Psychology of Sport and Exercise, 7</i>, 525-553.</li>
-    <li id="ref-gabel">Gabel, A., &amp; Redner, S. (2012). Random walk picture of basketball scoring. <i>Journal of Quantitative Analysis in Sports, 8</i>(1). <a href="https://doi.org/10.1515/1559-0410.1416" target="_blank" rel="noopener">doi.org/10.1515/1559-0410.1416</a></li>
     <li id="ref-gibbs">Gibbs, C. P., Elmore, R., &amp; Fosdick, B. K. (2022). The causal effect of a timeout at stopping an opposing run in the NBA. <i>Annals of Applied Statistics, 16</i>, 1359-1379. <a href="https://doi.org/10.1214/21-AOAS1545" target="_blank" rel="noopener">doi.org/10.1214/21-AOAS1545</a></li>
-    <li id="ref-gvt">Gilovich, T., Vallone, R., &amp; Tversky, A. (1985). The hot hand in basketball: On the misperception of random sequences. <i>Cognitive Psychology, 17</i>(3), 295-314.</li>
-    <li id="ref-miller">Miller, J. B., &amp; Sanjurjo, A. (2018). Surprised by the hot hand fallacy? A truth in the law of small numbers. <i>Econometrica, 86</i>(6), 2019-2047. <a href="https://doi.org/10.3982/ECTA14943" target="_blank" rel="noopener">doi.org/10.3982/ECTA14943</a></li>
     <li id="ref-saavedra">Saavedra, S., Mukherjee, S., &amp; Bagrow, J. P. (2012). Is coaching experience associated with effective use of timeouts in basketball? <i>Scientific Reports, 2</i>, 676. <a href="https://www.nature.com/articles/srep00676" target="_blank" rel="noopener">nature.com/articles/srep00676</a></li>
   </ul>
   <p class="rp-fine">This page is not affiliated with, endorsed by, or sponsored by the NBA, ESPN, or any team. Game recaps quoted in section 1 are linked where they appear.</p>

@@ -22,9 +22,6 @@ The run rules match the explorer (see claude/runs_analysis_handoff.md):
     the bigger margin is kept, then fewer points against, then the
     shorter stretch, then the earlier start.
   Both kinds stop at the end of each quarter.
-
-The shuffle test uses a fixed seed (2026), so the page's numbers can be
-rebuilt exactly. It takes about 15 seconds.
 """
 
 import collections
@@ -32,7 +29,6 @@ import csv
 import json
 import math
 import os
-import random
 import statistics as st
 import sys
 from datetime import date
@@ -40,8 +36,6 @@ from datetime import date
 RUN_MIN = 6        # the smallest run counted
 RUN_WINDOW = 240   # all runs: 4 minutes of game time
 LARGE = 10         # large runs are 10 points or more
-SHUFFLES = 20      # shuffled copies of every game
-SEED = 2026
 T_CRIT_28 = 2.048407   # t value for a 95% interval with 28 degrees of freedom (30 teams)
 STAGES = {"Regular season": 0, "Play-In Tournament": 1, "Playoffs": 2}
 
@@ -153,25 +147,7 @@ def season_runs(src, season):
 
 
 # ---- 2. the story: every figure's numbers ----
-def shuffled(E, rng):
-    byq = collections.defaultdict(list)
-    for e in E: byq[e['per']].append(e)
-    out = []
-    for p in sorted(byq):
-        evs = byq[p]; pts = [(e['dh'], e['da'], e['side']) for e in evs]; rng.shuffle(pts)
-        for e, (dh, da, s) in zip(evs, pts): out.append(dict(i=e['i'], t=e['t'], per=p, dh=dh, da=da, side=s))
-    return out
-
-
 def size_bin(m): return min(m, 16) - RUN_MIN          # 6..15 and 16+
-
-
-def same_next(E):
-    same = tot = 0
-    for x, y in zip(E, E[1:]):
-        if x['per'] == y['per'] and x['side'] and y['side']:
-            tot += 1; same += x['side'] == y['side']
-    return same, tot
 
 
 def story(src, season, all_seasons):
@@ -183,11 +159,9 @@ def story(src, season, all_seasons):
                  sizes_made=[0] * 11, sizes_given=[0] * 11, seen=0, half=[dict(g=0, pd=0, given=0), dict(g=0, pd=0, given=0)])
          for a in teams}
     league = dict(games=len(reg), minutes=0.0, all_sizes=[0] * 11, un_sizes=[0] * 11, tiers=[0, 0, 0], margin_sum=0, for_sum=0,
-                  against_sum=0, durations=[], given_per_tg=collections.Counter(), same=0, tot=0)
-    shuf = dict(all_sizes=[0] * 11, un_sizes=[0] * 11, n_all=0, n_un=0, same=0, tot=0, rep_totals=[0] * SHUFFLES)
+                  against_sum=0, durations=[], given_per_tg=collections.Counter())
     winning = dict(diff_n=collections.Counter(), diff_w=collections.Counter(), more_n=0, more_w=0, ties=0, big_n=0, big_w=0)
     to_tiers = [[0, 0], [0, 0], [0, 0]]   # [runs, runs with a chosen timeout by the team giving up the run]
-    rng = random.Random(SEED)
     big_runs = []
 
     for row in reg:
@@ -196,7 +170,6 @@ def story(src, season, all_seasons):
         league["minutes"] += end / 60
         h, a = row["h"], row["a"]; win = h if row["hs"] > row["as"] else a
         ar = allruns(E, RUN_MIN, RUN_WINDOW); un = unanswered(E, RUN_MIN)
-        s, t = same_next(E); league["same"] += s; league["tot"] += t
         for x in (h, a):
             T[x]["seen"] += 1
         for x, us, them in ((h, row["hs"], row["as"]), (a, row["as"], row["hs"])):
@@ -248,14 +221,6 @@ def story(src, season, all_seasons):
             winning["more_n"] += 1; winning["more_w"] += (h if runs_by[h] > runs_by[a] else a) == win
         if big.get(h, 0) != big.get(a, 0):   # one team made the single biggest run
             winning["big_n"] += 1; winning["big_w"] += (h if big.get(h, 0) > big.get(a, 0) else a) == win
-        # the shuffle test
-        for rep in range(SHUFFLES):
-            S = shuffled(E, rng)
-            sa = allruns(S, RUN_MIN, RUN_WINDOW); su = unanswered(S, RUN_MIN)
-            for r in sa: shuf["all_sizes"][size_bin(r[0])] += 1
-            for r in su: shuf["un_sizes"][size_bin(r[3])] += 1
-            shuf["n_all"] += len(sa); shuf["n_un"] += len(su); shuf["rep_totals"][rep] += len(sa)
-            s2, t2 = same_next(S); shuf["same"] += s2; shuf["tot"] += t2
 
     G = league["games"]; TG = 2 * G
     lst = sorted(T)
@@ -317,7 +282,7 @@ def story(src, season, all_seasons):
 
     big_runs.sort(key=lambda r: (-r[0], r[1], r[2]))
     out = dict(
-        season=season, built=date.today().isoformat(), seed=SEED, shuffles=SHUFFLES,
+        season=season, built=date.today().isoformat(),
         league=dict(games=G, team_games=TG, minutes=r3(league["minutes"]), runs=sum(league["tiers"]),
                     runs_pg=r3(sum(league["tiers"]) / G), runs_ptg=r3(sum(league["tiers"]) / TG),
                     unanswered=sum(league["un_sizes"]), unanswered_pg=r3(sum(league["un_sizes"]) / G),
@@ -329,16 +294,12 @@ def story(src, season, all_seasons):
                     sizes=[r3(v / G) for v in league["all_sizes"]], un_sizes=[r3(v / G) for v in league["un_sizes"]],
                     given_per_tg=sorted(league["given_per_tg"].items()),
                     zero_large_share=r3(sum(T[x]["zero_large"] for x in lst) / TG),
-                    same_next=r3(league["same"] / league["tot"]), close_rate=r3(close_rate_league),
+                    close_rate=r3(close_rate_league),
                     lead10_share=r3(sum(T[x]["lead_bins"][2] for x in lst) / sum(T[x]["given"] for x in lst)),
                     lead_bins=[r3(sum(T[x]["lead_bins"][k] for x in lst) / TG) for k in range(3)],
                     large_given_pg=r3(sum(T[x]["large"] for x in lst) / TG),
                     months=months, month_avg=[r3(lg_month[m]) for m in months],
                     biggest=[dict(m=r[0], o=r[1], date=r[2], by=r[3], ag=r[4], id=r[5]) for r in big_runs[:5]]),
-        shuffle=dict(runs_pg=r3(shuf["n_all"] / G / SHUFFLES), unanswered_pg=r3(shuf["n_un"] / G / SHUFFLES),
-                     sizes=[r3(v / G / SHUFFLES) for v in shuf["all_sizes"]], un_sizes=[r3(v / G / SHUFFLES) for v in shuf["un_sizes"]],
-                     rep_min=r3(min(shuf["rep_totals"]) / G), rep_max=r3(max(shuf["rep_totals"]) / G),
-                     same_next=r3(shuf["same"] / shuf["tot"])),
         winning=dict(diff=[[d, winning["diff_n"][d], r3(winning["diff_w"][d] / winning["diff_n"][d])] for d in range(-5, 6)],
                      more_w=winning["more_w"], more_n=winning["more_n"], ties=winning["ties"], big_n=winning["big_n"], big_w=winning["big_w"]),
         fit=dict(a=round(fit["a"], 4), b=round(fit["b"], 5), seb=round(fit["seb"], 5), r=round(fit["r"], 4), r2=round(fit["r2"], 4), n=fit["n"], band=band),
@@ -390,7 +351,7 @@ def stability(src, seasons):
 # ---- 3. every number on the page, as a CSV ----
 def figures_csv(S, path):
     src = "ESPN play-by-play via SportsDataverse; author's calculations"
-    L = S["league"]; sh = S["shuffle"]; W = S["winning"]; F = S["fit"]
+    L = S["league"]; W = S["winning"]; F = S["fit"]
     rows = [
         ("League", "Regular season games", L["games"], "games"),
         ("League", "All runs of 6+ points", L["runs"], "runs"),
@@ -406,15 +367,10 @@ def figures_csv(S, path):
         ("League", "Average run: points against", L["mean_against"], "points"),
         ("League", "Median run length, first basket to last", L["median_secs"], "seconds"),
         ("League", "Team-games with no large run given up", L["zero_large_share"], "share"),
-        ("League", "Next basket by the same team that just scored", L["same_next"], "share"),
-        ("Shuffle test", "All runs per game in shuffled games", sh["runs_pg"], "runs per game"),
-        ("Shuffle test", "Unanswered runs per game in shuffled games", sh["unanswered_pg"], "runs per game"),
-        ("Shuffle test", "Next basket by the same team, shuffled games", sh["same_next"], "share"),
     ]
     for k, s in enumerate(range(6, 17)):
         lab = f"{s}+" if s == 16 else str(s)
-        rows.append(("Run sizes", f"All runs of {lab} points per game, real games", L["sizes"][k], "runs per game"))
-        rows.append(("Run sizes", f"All runs of {lab} points per game, shuffled games", sh["sizes"][k], "runs per game"))
+        rows.append(("Run sizes", f"All runs of {lab} points per game", L["sizes"][k], "runs per game"))
     rows += [
         ("Winning", "Games where one team made more runs", W["more_n"], "games"),
         ("Winning", "Of those, games won by the team with more runs", W["more_w"], "games"),
@@ -444,7 +400,7 @@ def figures_csv(S, path):
     for t in S["timeouts"]:
         rows.append(("Timeouts", f"{t['tier'].capitalize()} runs with a timeout called by the team giving up the run", t["share"], f"share of {t['runs']} runs"))
     with open(path, "w", newline="") as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator="\n")
         w.writerow(["section", "figure", "value", "unit", "season", "source"])
         for sec, fig, val, unit in rows: w.writerow([sec, fig, val, unit, S["season"] + " regular season", src])
 
@@ -461,8 +417,7 @@ def main():
     with open(os.path.join(out, "data", f"story-{season}.json"), "w") as f: json.dump(S, f, separators=(",", ":"))
     figures_csv(S, os.path.join(out, "figures.csv"))
     L = S["league"]
-    print(f"{season}: {L['games']} regular season games, {L['runs']} all runs ({L['runs_pg']} per game); "
-          f"shuffled games {S['shuffle']['runs_pg']} per game")
+    print(f"{season}: {L['games']} regular season games, {L['runs']} all runs ({L['runs_pg']} per game)")
 
 
 if __name__ == "__main__":

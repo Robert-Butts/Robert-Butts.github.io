@@ -16,7 +16,7 @@
   /* ---- 1. settings and helpers ----------------------------- */
   var SEASON = '2025-26';
   var C = { ink: '#E8EDF4', body: '#C9D2DD', cap: '#8B97A7', faint: '#5C6878', grid: 'rgba(255,255,255,.07)', axis: '#8B97A7',
-            made: '#75AADB', given: '#8B97A7', chance: '#F0B95A', bg: '#0E1116' };
+            made: '#75AADB', given: '#8B97A7', timeout: '#F0B95A', bg: '#0E1116' };
   var SIZES = ['6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16+'];
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var LONG_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -100,7 +100,7 @@
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (d) { S = d; drawStory(); })
     .catch(function () {
-      ['fig1a', 'fig1b', 'fig2plot', 'fig3plot', 'fig4plot', 'fig5plot', 'fig6plot', 'fig7plot', 'fig8plot', 'fig9plot', 'fig10plot'].forEach(function (id) {
+      ['fig1a', 'fig1b', 'fig2plot', 'fig3plot', 'fig4plot', 'fig5plot', 'fig6plot', 'fig7plot', 'fig8plot', 'fig9plot'].forEach(function (id) {
         var el = $(id); if (el) el.innerHTML = '<p class="rp-readout">The figures could not be loaded. Please refresh the page to try again.</p>';
       });
     });
@@ -112,17 +112,16 @@
     chart('fig1b', function (el, W) { drawFlow(el, W, S.opening[1], 'Suns'); });
     demoInit();
     chart('fig3plot', drawGivenPerGame);
-    chart('fig4plot', drawShuffle);
-    chart('fig5plot', drawWinning);
-    chart('fig6plot', function (el, W) {
+    chart('fig4plot', drawWinning);
+    chart('fig5plot', function (el, W) {
       var t = team('WSH');
       var avg = S.league.sizes.map(function (v) { return v / 2 * t.g; });
       backToBack(el, W, t.sizes_made, t.sizes_given, avg, { team: t.short, games: t.g, kind: 1 });
     });
-    chart('fig7plot', drawStrength);
-    chart('fig8plot', drawLeadBins);
-    chart('fig9plot', drawMonths);
-    chart('fig10plot', drawSplit);
+    chart('fig6plot', drawStrength);
+    chart('fig7plot', drawLeadBins);
+    chart('fig8plot', drawMonths);
+    chart('fig9plot', drawSplit);
     tables();
   }
 
@@ -160,7 +159,7 @@
     o.push('<path d="' + d + '" fill="none" stroke="' + C.ink + '" stroke-width="1.6" stroke-linejoin="round"/>');
     g.timeouts.forEach(function (to) {
       var cx = X(to[0]), cy = Y(mAt(to[0]));
-      o.push('<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + C.bg + '" stroke="' + C.chance + '" stroke-width="2"/>');
+      o.push('<circle cx="' + cx + '" cy="' + cy + '" r="5.5" fill="' + C.bg + '" stroke="' + C.timeout + '" stroke-width="2"/>');
       var who = to[1] === 'team' ? 'Rockets' : oppShort, label = who + ' timeout';
       // place the label just right of the run, at the height where the score line stays clear of it
       var lx0 = rx1 + 7, lw = label.length * 6.8, t0 = (lx0 - L) / PW * end, t1 = (lx0 + lw - L) / PW * end, best = null;
@@ -175,7 +174,7 @@
         if (!best || hit < best.hit) best = { dy: dy, hit: hit };
       });
       var ly = cy + best.dy;
-      o.push('<path d="M' + (cx + 5) + ' ' + cy + 'L' + (rx1 + 4) + ' ' + (ly - 2) + '" stroke="' + C.chance + '" stroke-width="1"/>');
+      o.push('<path d="M' + (cx + 5) + ' ' + cy + 'L' + (rx1 + 4) + ' ' + (ly - 2) + '" stroke="' + C.timeout + '" stroke-width="1"/>');
       o.push('<text class="lab" x="' + lx0 + '" y="' + (ly + 2) + '">' + label + '</text>');
     });
     o.push('<line class="xh" x1="0" x2="0" y1="' + T + '" y2="' + (T + PH) + '" stroke="rgba(255,255,255,.4)" visibility="hidden"/>');
@@ -226,53 +225,7 @@
     });
   }
 
-  /* Figure 4: real games against shuffled games, by run size. */
-  function drawShuffle(el, W) {
-    var real = S.league.sizes, sh = S.shuffle.sizes, narrow = W < 480;
-    var L = 46, R = 8, T = 38, H1 = narrow ? 190 : 210, GAP = 64, H2 = narrow ? 130 : 140, B = 44, PW = W - L - R, H = T + H1 + GAP + H2 + B;
-    var mx = Math.max.apply(null, real.concat(sh)), tk = ticks(0, mx, 4); if (tk[tk.length - 1] < mx) tk.push(tk[tk.length - 1] + tk[1]);
-    var top = tk[tk.length - 1], Y1 = function (v) { return T + H1 - v / top * H1; };
-    var T2 = T + H1 + GAP, Y2 = function (v) { return T2 + H2 - v / 120 * H2; };
-    var bw = PW / SIZES.length;
-    var o = [open(W, H, 'Two panels comparing runs per game in real games and shuffled games by run size. Real games have about as many short runs but far fewer large runs.')];
-    o.push('<text class="strong" x="0" y="' + (T - 22) + '" style="font-size:13.5px">A. Runs per game by size</text>');
-    tk.forEach(function (v) {
-      o.push('<path d="M' + L + ' ' + Y1(v) + 'H' + (L + PW) + '" stroke="' + (v === 0 ? 'rgba(255,255,255,.32)' : C.grid) + '"/>');
-      o.push('<text x="' + (L - 7) + '" y="' + (Y1(v) + 4) + '" text-anchor="end">' + tickText(v, 1) + '</text>');
-    });
-    SIZES.forEach(function (s, i) {
-      var cx = L + bw * (i + .5);
-      o.push('<rect x="' + (cx - bw * .26) + '" y="' + Y1(real[i]) + '" width="' + (bw * .52) + '" height="' + (Y1(0) - Y1(real[i])) + '" fill="' + C.made + '"/>');
-      o.push('<rect x="' + (cx - bw * .36) + '" y="' + Y1(sh[i]) + '" width="' + (bw * .72) + '" height="' + (Y1(0) - Y1(sh[i])) + '" fill="none" stroke="' + C.chance + '" stroke-width="1.8"/>');
-      o.push('<text x="' + cx + '" y="' + (T + H1 + 17) + '" text-anchor="middle">' + s + '</text>');
-    });
-    o.push('<text class="strong" x="0" y="' + (T2 - 18) + '" style="font-size:13.5px">B. Real games as a percent of shuffled games</text>');
-    [0, 50, 100].forEach(function (v) {
-      o.push('<path d="M' + L + ' ' + Y2(v) + 'H' + (L + PW) + '" stroke="' + (v === 100 ? C.chance : v === 0 ? 'rgba(255,255,255,.32)' : C.grid) + '"' + (v === 100 ? ' stroke-width="1.4"' : '') + '/>');
-      o.push('<text x="' + (L - 7) + '" y="' + (Y2(v) + 4) + '" text-anchor="end">' + v + '%</text>');
-    });
-    SIZES.forEach(function (s, i) {
-      var cx = L + bw * (i + .5), r = real[i] / sh[i] * 100;
-      o.push('<path d="M' + cx + ' ' + Y2(100) + 'V' + Y2(r) + '" stroke="' + C.made + '" stroke-width="2"/>');
-      o.push('<circle cx="' + cx + '" cy="' + Y2(r) + '" r="4.5" fill="' + C.made + '" stroke="' + C.bg + '" stroke-width="1.5"/>');
-      if (i === 0 || i === SIZES.length - 1 || (!narrow && i % 2 === 0)) o.push('<text class="lab" x="' + cx + '" y="' + (Y2(r) + (r > 96 ? -10 : 17)) + '" text-anchor="middle">' + Math.round(r) + '%</text>');
-      o.push('<text x="' + cx + '" y="' + (T2 + H2 + 17) + '" text-anchor="middle">' + s + '</text>');
-    });
-    o.push('<text x="' + (L + PW / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Run size in points (the margin of the run)</text>');
-    for (var i = 0; i < SIZES.length; i++) o.push('<rect class="hit" data-i="' + i + '" x="' + (L + bw * i) + '" y="' + T + '" width="' + bw + '" height="' + (T2 + H2 - T) + '" fill="transparent"/>');
-    o.push('</svg>');
-    el.innerHTML = o.join('');
-    var tp = tip(el), svg = el.querySelector('svg');
-    Array.prototype.forEach.call(svg.querySelectorAll('.hit'), function (h) {
-      h.addEventListener('pointerenter', function (ev) {
-        var i = +h.getAttribute('data-i'), p = svgPoint(svg, ev);
-        tp.show('<b>' + (i === SIZES.length - 1 ? 'Runs of 16 or more' : SIZES[i] + '-point runs') + '</b><br>Real games: ' + real[i].toFixed(2) + ' per game<br>Shuffled games: ' + sh[i].toFixed(2) + ' per game<br>Real as a percent of shuffled: ' + Math.round(real[i] / sh[i] * 100) + '%', p.px, p.py);
-      });
-      h.addEventListener('pointerleave', tp.hide);
-    });
-  }
-
-  /* Figure 5: share of games won by run difference. */
+  /* Figure 4: share of games won by run difference. */
   function drawWinning(el, W) {
     var data = S.winning.diff, narrow = W < 480, H = narrow ? 270 : 300, L = 46, R = 14, T = 16, B = 62, PW = W - L - R, PH = H - T - B;
     var bw = PW / data.length, X = function (i) { return L + bw * (i + .5); }, Y = function (v) { return T + PH - v * PH; };
@@ -306,7 +259,7 @@
     });
   }
 
-  /* Figure 6 and the appendix: runs made (up) and given up (down), by size. */
+  /* Figure 5 and the appendix: runs made (up) and given up (down), by size. */
   function backToBack(el, W, made, given, avg, o2) {
     var narrow = W < 480, L = narrow ? 44 : 56, R = 8, T = 14, PH = narrow ? 260 : 300, B = 50, H = T + PH + B, PW = W - L - R;
     var mid = T + PH / 2, half = PH / 2 - 6, mx = 1;
@@ -352,7 +305,7 @@
     el._show = function (i) { if (i < 0) { hide(); return; } show(i, (L + bw * (i + .5)) * el.clientWidth / W, T * el.clientWidth / W + 20); };
   }
 
-  /* Figure 7: runs given up against point differential. */
+  /* Figure 6: runs given up against point differential. */
   function drawStrength(el, W) {
     var narrow = W < 520, H = narrow ? 330 : 420, L = 56, R = 16, T = 34, B = 46, PW = W - L - R, PH = H - T - B;
     var x0 = -15, x1 = 15, y0 = 4.0, y1 = 6.0;
@@ -409,7 +362,7 @@
     svg.addEventListener('pointerleave', tp.hide);
   }
 
-  /* Figure 8: runs given up by the score when each run began. */
+  /* Figure 7: runs given up by the score when each run began. */
   function drawLeadBins(el, W) {
     var rows = ['OKC', 'BOS', 'DET', 'SA', 'CHA', 'AVG', 'WSH'].map(function (a) {
       if (a === 'AVG') return { name: 'Average team', bins: S.league.lead_bins, avg: true };
@@ -453,7 +406,7 @@
     });
   }
 
-  /* Figure 9: runs given up per game by month. */
+  /* Figure 8: runs given up per game by month. */
   function drawMonths(el, W) {
     var months = S.league.months, n = months.length, narrow = W < 520, H = narrow ? 270 : 300, L = 44, R = narrow ? 62 : 74, T = 14, B = 34, PW = W - L - R, PH = H - T - B;
     var y0 = 3.0, y1 = 6.0, X = function (i) { return L + i / (n - 1) * PW; }, Y = function (v) { return T + (y1 - v) / (y1 - y0) * PH; };
@@ -491,7 +444,7 @@
     });
   }
 
-  /* Figure 10: odd games against even games, beyond team strength. */
+  /* Figure 9: odd games against even games, beyond team strength. */
   function drawSplit(el, W) {
     var narrow = W < 520, H = narrow ? 320 : 380, L = 52, R = 16, T = 24, B = 48, PW = W - L - R, PH = H - T - B;
     var lim = 0.6, X = function (v) { return L + (v + lim) / (2 * lim) * PW; }, Y = function (v) { return T + (lim - v) / (2 * lim) * PH; };
@@ -589,26 +542,14 @@
     return out.sort(function (x, y) { return x.a - y.a; });
   }
 
-  var D = { kind: 1, size: 6, baskets: null, shuffled: false, chart: null };
+  var D = { kind: 1, size: 6, baskets: null, chart: null };
   function demoInit() {
-    D.real = S.demo.baskets.map(function (b) { return b.slice(); });
-    D.baskets = D.real;
+    D.baskets = S.demo.baskets;
     Array.prototype.forEach.call(document.querySelectorAll('input[name="demoKind"]'), function (r) {
       r.addEventListener('change', function () { if (r.checked) { D.kind = +r.value; D.chart.run(true); } });
     });
     Array.prototype.forEach.call(document.querySelectorAll('input[name="demoSize"]'), function (r) {
       r.addEventListener('change', function () { if (r.checked) { D.size = +r.value; D.chart.run(true); } });
-    });
-    $('demoShuffle').addEventListener('click', function () {
-      var times = D.real.map(function (b) { return b[0]; }), rest = D.real.map(function (b) { return [b[1], b[2]]; });
-      for (var i = rest.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
-      D.baskets = times.map(function (t, i) { return [t, rest[i][0], rest[i][1]]; });
-      D.shuffled = true; $('demoReset').disabled = false; $('demoShuffle').textContent = 'Shuffle again';
-      D.chart.run(true);
-    });
-    $('demoReset').addEventListener('click', function () {
-      D.baskets = D.real; D.shuffled = false; $('demoReset').disabled = true; $('demoShuffle').textContent = 'Shuffle the baskets';
-      D.chart.run(true);
     });
     D.chart = chart('fig2plot', drawDemo);
   }
@@ -617,7 +558,7 @@
     return { E: E, runs: D.kind === 1 ? allruns(E, D.size, 240) : unanswered(E, D.size) };
   }
   function drawDemo(el, W) {
-    var narrow = W < 520, L = 40, R = 10, T = 34, LH = narrow ? 96 : 110, GAP = 18, SH = narrow ? 92 : 104, B = 30, PW = W - L - R;
+    var narrow = W < 520, L = 40, R = 10, T = 24, LH = narrow ? 96 : 110, GAP = 18, SH = narrow ? 92 : 104, B = 30, PW = W - L - R;
     var H = T + LH + GAP + SH + B, X = function (t) { return L + t / 720 * PW; };
     var home = S.demo.home === 'PHX' ? 'Suns' : S.demo.home, away = S.demo.away === 'HOU' ? 'Rockets' : S.demo.away;
     var R0 = findRuns(D.baskets), E = R0.E, runs = R0.runs;
@@ -628,7 +569,6 @@
     var Y = function (m) { return T + (hi - m) / (hi - lo) * LH; };
     var mid = T + LH + GAP + SH / 2, unit = (SH / 2 - 6) / 4.5;
     var o = [open(W, H, 'Every basket of the first quarter of Rockets at Suns, with the runs found under the chosen rule shaded.')];
-    o.push('<text class="strong" x="0" y="13" style="font-size:13px">' + (D.shuffled ? 'Shuffled order' : 'Real order') + '</text>');
     runs.forEach(function (r) {
       var x0 = X(E[r.a].t) - 5, x1 = X(E[r.b].t) + 5, mineH = r.side === 1;
       o.push('<rect x="' + x0 + '" y="' + T + '" width="' + (x1 - x0) + '" height="' + (LH + GAP + SH) + '" fill="' + (mineH ? 'rgba(117,170,219,.2)' : 'rgba(139,151,167,.22)') + '"/>');
@@ -654,10 +594,10 @@
       else o.push('<rect x="' + x + '" y="' + (mid + off + 1) + '" width="5" height="' + (hgt - 1) + '" fill="' + C.given + '"/>');
       stack[key] = off + hgt;
     });
-    if (!D.shuffled) S.demo.timeouts.forEach(function (to) {
+    S.demo.timeouts.forEach(function (to) {
       if (to[2] !== 0) return;
       var cx = X(to[0]);
-      o.push('<circle cx="' + cx + '" cy="' + mid + '" r="5" fill="' + C.bg + '" stroke="' + C.chance + '" stroke-width="2"/>');
+      o.push('<circle cx="' + cx + '" cy="' + mid + '" r="5" fill="' + C.bg + '" stroke="' + C.timeout + '" stroke-width="2"/>');
       o.push('<text class="lab" x="' + (cx + 8) + '" y="' + (mid + SH / 2 - 2) + '">' + (to[1] === 2 ? away : home) + ' timeout</text>');
     });
     [0, 180, 360, 540, 720].forEach(function (t) { o.push('<text x="' + X(t) + '" y="' + (H - 8) + '" text-anchor="' + (t === 0 ? 'start' : t === 720 ? 'end' : 'middle') + '">' + mmss(720 - t) + '</text>'); });
@@ -667,11 +607,7 @@
       return '<b>' + (r.side === 1 ? home : away) + ' ' + r.us + '-' + r.them + '</b> (' + mmss(720 - E[r.a].t) + ' to ' + mmss(720 - E[r.b].t) + ')';
     });
     var rule = D.kind === 1 ? 'The all runs rule' : 'The unanswered rule', many = function (n) { return n + ' run' + (n === 1 ? '' : 's'); };
-    var txt = runs.length ? rule + ' finds ' + many(runs.length) + ' of ' + D.size + ' or more points: ' + list.join('; ') + '.' : rule + ' finds no runs of ' + D.size + ' or more points in this order.';
-    if (D.shuffled) {
-      var realN = (D.kind === 1 ? allruns(eventsFrom(D.real), D.size, 240) : unanswered(eventsFrom(D.real), D.size)).length;
-      txt += ' The real order had ' + many(realN) + '.';
-    }
+    var txt = runs.length ? rule + ' finds ' + many(runs.length) + ' of ' + D.size + ' or more points: ' + list.join('; ') + '.' : rule + ' finds no runs of ' + D.size + ' or more points in this quarter.';
     $('demoReadout').innerHTML = txt;
   }
 
@@ -842,7 +778,7 @@
       h += '<tr data-t="' + t.abbr + '"><td class="t"><button type="button" data-t="' + t.abbr + '">' + esc(t.name) + '</button></td><td>' + t.games + '</td><td>' + t.madePG.toFixed(2) + '</td><td>' + t.givenPG.toFixed(2) + '</td><td>' + sg(t.net, 2) + '</td><td>' + t.largePG.toFixed(2) + '</td><td>' + sg(t.resid, 2) + '</td><td>' + sg(t.pd, 1) + '</td></tr>';
     });
     $('apTable').innerHTML = h + '</tbody>';
-    $('apTableNote').textContent = 'Note: An average team made and gave up ' + A.C.avgPG.toFixed(2) + ' runs per game, ' + A.C.avgLargePG.toFixed(2) + ' of them large. Given up vs. expected compares each team with a line fitted to these ' + A.C.list.length + ' teams, as in Figure 7. Select a team to show it above.';
+    $('apTableNote').textContent = 'Note: An average team made and gave up ' + A.C.avgPG.toFixed(2) + ' runs per game, ' + A.C.avgLargePG.toFixed(2) + ' of them large. Given up vs. expected compares each team with a line fitted to these ' + A.C.list.length + ' teams, as in Figure 6. Select a team to show it above.';
     Array.prototype.forEach.call($('apTable').querySelectorAll('th button'), function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-k'), col = COLS.filter(function (c) { return c.key === k; })[0];

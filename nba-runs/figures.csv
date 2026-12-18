@@ -13,32 +13,17 @@ League,Average run: points for,11.007,points,2025-26 regular season,ESPN play-by
 League,Average run: points against,2.417,points,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 League,"Median run length, first basket to last",139.0,seconds,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 League,Team-games with no large run given up,0.172,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-League,Next basket by the same team that just scored,0.439,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Shuffle test,All runs per game in shuffled games,12.372,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Shuffle test,Unanswered runs per game in shuffled games,11.801,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Shuffle test,"Next basket by the same team, shuffled games",0.496,share,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 6 points per game, real games",2.375,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 6 points per game, shuffled games",2.365,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 7 points per game, real games",1.977,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 7 points per game, shuffled games",1.967,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 8 points per game, real games",1.52,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 8 points per game, shuffled games",1.697,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 9 points per game, real games",1.201,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 9 points per game, shuffled games",1.411,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 10 points per game, real games",0.979,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 10 points per game, shuffled games",1.184,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 11 points per game, real games",0.686,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 11 points per game, shuffled games",0.952,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 12 points per game, real games",0.514,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 12 points per game, shuffled games",0.766,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 13 points per game, real games",0.337,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 13 points per game, shuffled games",0.592,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 14 points per game, real games",0.227,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 14 points per game, shuffled games",0.45,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 15 points per game, real games",0.15,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 15 points per game, shuffled games",0.319,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 16+ points per game, real games",0.146,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
-Run sizes,"All runs of 16+ points per game, shuffled games",0.668,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 6 points per game,2.375,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 7 points per game,1.977,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 8 points per game,1.52,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 9 points per game,1.201,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 10 points per game,0.979,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 11 points per game,0.686,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 12 points per game,0.514,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 13 points per game,0.337,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 14 points per game,0.227,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 15 points per game,0.15,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
+Run sizes,All runs of 16+ points per game,0.146,runs per game,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Winning,Games where one team made more runs,1018,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Winning,"Of those, games won by the team with more runs",854,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations
 Winning,Games where the teams made the same number of runs,211,games,2025-26 regular season,ESPN play-by-play via SportsDataverse; author's calculations

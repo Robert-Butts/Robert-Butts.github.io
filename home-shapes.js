@@ -22,7 +22,7 @@
      split   a block of student dots with the online share pulled
              away, as in the page's opening dot field ............... Is Ohio's messaging on charter schools slanted?
      scatter each team's runs given up against its point differential,
-             with the fitted line (Figure 7 of the paper) .......... Which NBA teams give up scoring runs?
+             with the fitted line (Figure 6 of the paper) .......... Which NBA teams give up scoring runs?
    ============================================================ */
 window.HOME_SHAPES = (function () {
   'use strict';
@@ -220,7 +220,7 @@ window.HOME_SHAPES = (function () {
     });
   };
 
-  /* ---- scatter: Figure 7 of the runs paper. Each team is one square: runs given up per game (up) against
+  /* ---- scatter: Figure 6 of the runs paper. Each team is one square: runs given up per game (up) against
      point differential (across), 2025-26. The fitted line runs white through a faint band, and the Wizards
      (top left) and the Thunder (bottom right) are blue ---- */
   var TEAMS = [[-12.0, 5.79, 1], [-10.0, 5.60], [-10.0, 5.59], [-8.4, 5.62], [-8.0, 5.56], [-6.2, 5.44], [-6.0, 5.57], [-5.6, 5.38],
