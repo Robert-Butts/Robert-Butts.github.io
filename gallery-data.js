@@ -6,6 +6,11 @@
    To finish another chart, give it a "lesson" (sample data and
    R code), an "ohio" entry, and a "famous" list, then add its
    files to templates/ and images/gallery/.
+   "seen" is the "Seen in" line: places people might run into the
+   chart. It follows the words "Seen in", so start it with a small
+   letter. "rarity" does not show on the charts. It sets how far each
+   strand reaches in the gallery's 3D map (strands.js) and how often
+   Chart Sense deals the chart.
    "stories" will hold links to future deep dives that use the chart.
    A lesson can also have "variations": other ways to draw the same CSV
    file. Each one needs templates/<chart>-<variation>.R and
@@ -93,7 +98,7 @@ window.GALLERY = {
    "name": "Diverging Bar Chart",
    "family": "deviation",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "budget reports, year-over-year sales reports",
    "rarity": "Common",
    "serves": "Showing which groups sit above or below a reference point.",
    "needs": [
@@ -202,7 +207,7 @@ window.GALLERY = {
    "name": "Spine Chart",
    "family": "deviation",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "reports that compare men and women",
    "rarity": "Rare",
    "serves": "Splitting each group into two opposing sides around a center.",
    "needs": [
@@ -296,7 +301,7 @@ window.GALLERY = {
    "name": "Diverging Stacked Bar",
    "family": "deviation",
    "alt": [],
-   "level": "Advanced",
+   "seen": "opinion polls, course and employee surveys",
    "rarity": "Uncommon",
    "serves": "Comparing agreement and disagreement across survey questions.",
    "needs": [
@@ -499,7 +504,7 @@ window.GALLERY = {
    "name": "Surplus and Deficit Line",
    "family": "deviation",
    "alt": [],
-   "level": "Advanced",
+   "seen": "trade balance and government budget reports",
    "rarity": "Rare",
    "serves": "Showing when a value ran above or below its baseline over time.",
    "needs": [
@@ -688,7 +693,7 @@ window.GALLERY = {
    "name": "Scatter Plot",
    "family": "correlation",
    "alt": [],
-   "level": "Beginner",
+   "seen": "science papers, statistics classes",
    "rarity": "Common",
    "serves": "Relationships, correlations, clusters, and outliers.",
    "needs": [
@@ -1357,7 +1362,7 @@ window.GALLERY = {
    "name": "Heat Map",
    "family": "correlation",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "business dashboards, genetics research",
    "rarity": "Common",
    "serves": "Scanning a grid to find high, low, or changing values.",
    "needs": [
@@ -1746,7 +1751,7 @@ window.GALLERY = {
    "name": "Bubble Chart",
    "family": "correlation",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "world development charts, business presentations",
    "rarity": "Common",
    "serves": "A scatter plot with a third variable carried by size.",
    "needs": [
@@ -1918,7 +1923,7 @@ window.GALLERY = {
    "alt": [
     "change"
    ],
-   "level": "Intermediate",
+   "seen": "climate charts of rain and temperature, sales reports",
    "rarity": "Common",
    "serves": "Showing two different measures over the same time span.",
    "needs": [
@@ -2039,7 +2044,7 @@ window.GALLERY = {
    "alt": [
     "change"
    ],
-   "level": "Advanced",
+   "seen": "economics articles, data journalism",
    "rarity": "Rare",
    "serves": "Tracing how two measures moved together through time.",
    "needs": [
@@ -2210,7 +2215,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Beginner",
+   "seen": "news rankings, survey reports",
    "rarity": "Common",
    "serves": "Showing who leads and who trails at a glance.",
    "needs": [
@@ -2322,7 +2327,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Beginner",
+   "seen": "news rankings, business dashboards",
    "rarity": "Common",
    "serves": "Ranking a handful of items with vertical columns.",
    "needs": [
@@ -2402,7 +2407,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Beginner",
+   "seen": "data journalism, analytics blogs",
    "rarity": "Common",
    "serves": "Bar chart comparisons with less ink and a lighter look.",
    "needs": [
@@ -2506,7 +2511,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Intermediate",
+   "seen": "survey reports, stories about pay gaps",
    "rarity": "Common",
    "serves": "Clean comparisons with less visual weight than bars.",
    "needs": [
@@ -2618,7 +2623,7 @@ window.GALLERY = {
    "name": "Ordered Proportional Symbol",
    "family": "ranking",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "infographics about company or country size",
    "rarity": "Rare",
    "serves": "Ranking with sized circles when impression matters more than precision.",
    "needs": [
@@ -2706,7 +2711,7 @@ window.GALLERY = {
    "alt": [
     "distribution"
    ],
-   "level": "Intermediate",
+   "seen": "data journalism, reports that compare regions",
    "rarity": "Uncommon",
    "serves": "Placing every case as a dot on one line to compare positions.",
    "needs": [
@@ -2927,7 +2932,7 @@ window.GALLERY = {
    "alt": [
     "change"
    ],
-   "level": "Intermediate",
+   "seen": "before-and-after comparisons in news stories",
    "rarity": "Uncommon",
    "serves": "Showing who rose and who fell between two moments.",
    "needs": [
@@ -3056,7 +3061,7 @@ window.GALLERY = {
    "name": "Bump Chart",
    "family": "ranking",
    "alt": [],
-   "level": "Advanced",
+   "seen": "sports league standings, music chart rankings",
    "rarity": "Uncommon",
    "serves": "Tracking how rankings shuffle over time.",
    "needs": [
@@ -3365,7 +3370,7 @@ window.GALLERY = {
    "name": "Histogram",
    "family": "distribution",
    "alt": [],
-   "level": "Beginner",
+   "seen": "statistics classes, photo editing apps",
    "rarity": "Common",
    "serves": "Seeing the shape of one numeric variable.",
    "needs": [
@@ -5019,7 +5024,7 @@ window.GALLERY = {
    "name": "Box Plot",
    "family": "distribution",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "statistics classes, research papers",
    "rarity": "Common",
    "serves": "Comparing distributions across groups.",
    "needs": [
@@ -5988,7 +5993,7 @@ window.GALLERY = {
    "name": "Population Pyramid",
    "family": "distribution",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "census reports, geography classes",
    "rarity": "Uncommon",
    "serves": "Comparing two groups across ordered bands like age.",
    "needs": [
@@ -6137,7 +6142,7 @@ window.GALLERY = {
    "name": "Barcode Plot",
    "family": "distribution",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "genetics research, some newspaper graphics",
    "rarity": "Rare",
    "serves": "Showing every single value as a fine line.",
    "needs": [
@@ -7471,7 +7476,7 @@ window.GALLERY = {
    "name": "Beeswarm Plot",
    "family": "distribution",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "biology papers, data journalism",
    "rarity": "Uncommon",
    "serves": "Showing every case while keeping the distribution shape visible.",
    "needs": [
@@ -8221,7 +8226,7 @@ window.GALLERY = {
    "name": "Violin Plot",
    "family": "distribution",
    "alt": [],
-   "level": "Advanced",
+   "seen": "biology and psychology papers",
    "rarity": "Uncommon",
    "serves": "Showing the full shape of each group's distribution.",
    "needs": [
@@ -9190,7 +9195,7 @@ window.GALLERY = {
    "name": "Cumulative Curve",
    "family": "distribution",
    "alt": [],
-   "level": "Advanced",
+   "seen": "income inequality studies, product testing reports",
    "rarity": "Rare",
    "serves": "Reading what share of cases fall below any value.",
    "needs": [
@@ -10444,7 +10449,7 @@ window.GALLERY = {
    "name": "Density Plot",
    "family": "distribution",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "statistics classes, data science notebooks",
    "rarity": "Common",
    "serves": "Seeing the smooth shape of one numeric variable, and comparing a few groups on one axis.",
    "needs": [
@@ -12005,7 +12010,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Intermediate",
+   "seen": "science papers, medical studies",
    "rarity": "Common",
    "serves": "Showing an average together with how uncertain it is.",
    "needs": [
@@ -12734,7 +12739,7 @@ window.GALLERY = {
    "name": "Span Chart",
    "family": "distribution",
    "alt": [],
-   "level": "Beginner",
+   "seen": "weather forecasts, salary range guides",
    "rarity": "Uncommon",
    "serves": "Showing the low-to-high range of a value for each of several groups.",
    "needs": [
@@ -12853,7 +12858,7 @@ window.GALLERY = {
    "name": "Line Chart",
    "family": "change",
    "alt": [],
-   "level": "Beginner",
+   "seen": "stock prices, weather apps, news stories",
    "rarity": "Common",
    "serves": "Trends, growth, decline, seasonality, or any change over time.",
    "needs": [
@@ -13032,7 +13037,7 @@ window.GALLERY = {
    "name": "Small Multiples",
    "family": "change",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "news graphics that compare states or countries",
    "rarity": "Uncommon",
    "serves": "Showing several small versions of the same chart, one for each group.",
    "needs": [
@@ -13431,7 +13436,7 @@ window.GALLERY = {
    "name": "Area Chart",
    "family": "change",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "energy reports, website traffic dashboards",
    "rarity": "Common",
    "serves": "Showing volume or accumulated change over time.",
    "needs": [
@@ -13670,7 +13675,7 @@ window.GALLERY = {
    "name": "Calendar Heat Map",
    "family": "change",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "GitHub profiles, habit tracking apps",
    "rarity": "Uncommon",
    "serves": "Spotting daily and weekly rhythms across a year.",
    "needs": [
@@ -15194,7 +15199,7 @@ window.GALLERY = {
    "name": "Candlestick Chart",
    "family": "change",
    "alt": [],
-   "level": "Advanced",
+   "seen": "stock and crypto trading apps",
    "rarity": "Uncommon",
    "serves": "Showing the range and direction of a value within each period.",
    "needs": [
@@ -15445,7 +15450,7 @@ window.GALLERY = {
    "name": "Fan Chart",
    "family": "change",
    "alt": [],
-   "level": "Advanced",
+   "seen": "central bank inflation forecasts",
    "rarity": "Rare",
    "serves": "Showing a forecast and how uncertain it becomes.",
    "needs": [
@@ -15575,7 +15580,7 @@ window.GALLERY = {
    "alt": [
     "part"
    ],
-   "level": "Advanced",
+   "seen": "interactive news features, music listening histories",
    "rarity": "Rare",
    "serves": "Showing how several categories swell and shrink over time.",
    "needs": [
@@ -15944,7 +15949,7 @@ window.GALLERY = {
    "name": "Gantt Chart",
    "family": "change",
    "alt": [],
-   "level": "Beginner",
+   "seen": "project plans, construction schedules",
    "rarity": "Common",
    "serves": "Showing when tasks start and end, and which ones overlap.",
    "needs": [
@@ -16080,7 +16085,7 @@ window.GALLERY = {
    "name": "Nightingale Rose Chart",
    "family": "change",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "Florence Nightingale's work, wind direction reports",
    "rarity": "Rare",
    "serves": "Showing a value that repeats through a cycle, such as the months of a year.",
    "needs": [
@@ -16192,7 +16197,7 @@ window.GALLERY = {
    "name": "Bar Chart",
    "family": "magnitude",
    "alt": [],
-   "level": "Beginner",
+   "seen": "news stories, school and work reports",
    "rarity": "Common",
    "serves": "Comparing values across groups.",
    "needs": [
@@ -16278,7 +16283,7 @@ window.GALLERY = {
    "alt": [
     "change"
    ],
-   "level": "Beginner",
+   "seen": "news stories, business reports",
    "rarity": "Common",
    "serves": "Comparing values with vertical bars, especially across a few periods.",
    "needs": [
@@ -16366,7 +16371,7 @@ window.GALLERY = {
    "name": "Pictogram",
    "family": "magnitude",
    "alt": [],
-   "level": "Beginner",
+   "seen": "infographics, public health posters",
    "rarity": "Uncommon",
    "serves": "Making counts friendly with repeated icons.",
    "needs": [
@@ -16446,7 +16451,7 @@ window.GALLERY = {
    "name": "Grouped Bar Chart",
    "family": "magnitude",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "survey results, business reports",
    "rarity": "Common",
    "serves": "Comparing subgroups side by side within each category.",
    "needs": [
@@ -16555,7 +16560,7 @@ window.GALLERY = {
    "name": "Proportional Symbol Chart",
    "family": "magnitude",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "infographics that compare very large and small amounts",
    "rarity": "Uncommon",
    "serves": "Showing rough size differences with scaled circles.",
    "needs": [
@@ -16629,7 +16634,7 @@ window.GALLERY = {
    "name": "Radar Chart",
    "family": "magnitude",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "sports video games, player scouting reports",
    "rarity": "Uncommon",
    "serves": "Comparing a few cases across several measures at once.",
    "needs": [
@@ -16748,7 +16753,7 @@ window.GALLERY = {
    "name": "Bullet Chart",
    "family": "magnitude",
    "alt": [],
-   "level": "Advanced",
+   "seen": "business dashboards that track goals",
    "rarity": "Rare",
    "serves": "Showing progress against a target in tight space.",
    "needs": [
@@ -16866,7 +16871,7 @@ window.GALLERY = {
    "alt": [
     "correlation"
    ],
-   "level": "Advanced",
+   "seen": "engineering design studies, data science research",
    "rarity": "Rare",
    "serves": "Tracing how cases behave across many measures.",
    "needs": [
@@ -17015,7 +17020,7 @@ window.GALLERY = {
    "name": "Pie Chart",
    "family": "part",
    "alt": [],
-   "level": "Beginner",
+   "seen": "business presentations, budget summaries",
    "rarity": "Common",
    "serves": "Simple parts of one whole.",
    "needs": [
@@ -17099,7 +17104,7 @@ window.GALLERY = {
    "name": "Donut Chart",
    "family": "part",
    "alt": [],
-   "level": "Beginner",
+   "seen": "budgeting apps, business dashboards",
    "rarity": "Common",
    "serves": "A pie chart with center space for a headline number.",
    "needs": [
@@ -17173,7 +17178,7 @@ window.GALLERY = {
    "name": "Waffle Chart",
    "family": "part",
    "alt": [],
-   "level": "Beginner",
+   "seen": "infographics, explanations of health risks",
    "rarity": "Uncommon",
    "serves": "Making percents countable, one square per percent.",
    "needs": [
@@ -17243,7 +17248,7 @@ window.GALLERY = {
    "name": "Venn Diagram",
    "family": "part",
    "alt": [],
-   "level": "Beginner",
+   "seen": "math classes, presentations, internet memes",
    "rarity": "Uncommon",
    "serves": "Showing what groups share and what they do not.",
    "needs": [
@@ -17319,7 +17324,7 @@ window.GALLERY = {
    "name": "Stacked Bar Chart",
    "family": "part",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "election and survey results, energy reports",
    "rarity": "Common",
    "serves": "Showing totals and how each total is divided into parts.",
    "needs": [
@@ -17453,7 +17458,7 @@ window.GALLERY = {
    "name": "Treemap",
    "family": "part",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "stock market maps, disk space tools",
    "rarity": "Common",
    "serves": "Showing many parts of a whole, even in nested levels.",
    "needs": [
@@ -17588,7 +17593,7 @@ window.GALLERY = {
    "name": "Marimekko Chart",
    "family": "part",
    "alt": [],
-   "level": "Advanced",
+   "seen": "consulting presentations, market share reports",
    "rarity": "Rare",
    "serves": "Showing two part-to-whole breakdowns in one rectangle.",
    "needs": [
@@ -17722,7 +17727,7 @@ window.GALLERY = {
    "name": "Sunburst Chart",
    "family": "part",
    "alt": [],
-   "level": "Advanced",
+   "seen": "coffee flavor wheels, disk space tools",
    "rarity": "Rare",
    "serves": "Showing a hierarchy as rings spreading from the center.",
    "needs": [
@@ -17856,7 +17861,7 @@ window.GALLERY = {
    "name": "Circle Packing",
    "family": "part",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "interactive data visualization projects",
    "rarity": "Uncommon",
    "serves": "Showing parts of a whole in nested levels, when seeing the groups matters more than exact sizes.",
    "needs": [
@@ -17992,7 +17997,7 @@ window.GALLERY = {
    "name": "Dot Map",
    "family": "spatial",
    "alt": [],
-   "level": "Beginner",
+   "seen": "store locators, crime maps, earthquake maps",
    "rarity": "Common",
    "serves": "Showing exactly where each thing is, with one mark for one thing.",
    "needs": [
@@ -18197,7 +18202,7 @@ window.GALLERY = {
    "name": "Proportional Symbol Map",
    "family": "spatial",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "earthquake maps, COVID-19 case maps",
    "rarity": "Common",
    "serves": "Showing totals at places without distorting by land size.",
    "needs": [
@@ -18365,7 +18370,7 @@ window.GALLERY = {
    "alt": [
     "magnitude"
    ],
-   "level": "Intermediate",
+   "seen": "COVID-19 maps in the news, population maps",
    "rarity": "Rare",
    "serves": "Comparing totals across places when a few are far larger than the rest.",
    "needs": [
@@ -18783,7 +18788,7 @@ window.GALLERY = {
    "name": "Dot Density Map",
    "family": "spatial",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "census maps of where people live",
    "rarity": "Uncommon",
    "serves": "Showing where things concentrate with one dot per amount.",
    "needs": [
@@ -19201,7 +19206,7 @@ window.GALLERY = {
    "name": "Hexbin Map",
    "family": "spatial",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "basketball shot charts, city data maps",
    "rarity": "Uncommon",
    "serves": "Showing where points crowd together when there are too many dots to read.",
    "needs": [
@@ -19333,7 +19338,7 @@ window.GALLERY = {
    "name": "Choropleth Map",
    "family": "spatial",
    "alt": [],
-   "level": "Advanced",
+   "seen": "election results, public health maps",
    "rarity": "Common",
    "serves": "Showing how a value changes across places.",
    "needs": [
@@ -19753,7 +19758,7 @@ window.GALLERY = {
    "alt": [
     "correlation"
    ],
-   "level": "Advanced",
+   "seen": "public health and geography research papers",
    "rarity": "Rare",
    "serves": "Showing where two measures are high together, and where they part ways.",
    "needs": [
@@ -20266,7 +20271,7 @@ window.GALLERY = {
    "alt": [
     "flow"
    ],
-   "level": "Advanced",
+   "seen": "migration maps, trade maps",
    "rarity": "Rare",
    "serves": "Showing movement between places and how much.",
    "needs": [
@@ -20429,7 +20434,7 @@ window.GALLERY = {
    "name": "Contour Map",
    "family": "spatial",
    "alt": [],
-   "level": "Advanced",
+   "seen": "hiking maps, weather maps",
    "rarity": "Rare",
    "serves": "Showing how a continuous value rises and falls across an area.",
    "needs": [
@@ -29050,7 +29055,7 @@ window.GALLERY = {
    "name": "Height Map",
    "family": "spatial",
    "alt": [],
-   "level": "Advanced",
+   "seen": "3D terrain models, population maps shared online",
    "rarity": "Rare",
    "serves": "Making the highest places impossible to miss.",
    "needs": [
@@ -29181,7 +29186,7 @@ window.GALLERY = {
    "name": "Scaled Cartogram",
    "family": "spatial",
    "alt": [],
-   "level": "Advanced",
+   "seen": "election maps sized by population",
    "rarity": "Rare",
    "serves": "Resizing places by data instead of land area.",
    "needs": [
@@ -29600,7 +29605,7 @@ window.GALLERY = {
    "name": "Equalized Cartogram",
    "family": "spatial",
    "alt": [],
-   "level": "Advanced",
+   "seen": "state-by-state maps in the news",
    "rarity": "Rare",
    "serves": "Giving every place equal visual weight, like one tile per county.",
    "needs": [
@@ -30297,7 +30302,7 @@ window.GALLERY = {
    "alt": [
     "part"
    ],
-   "level": "Intermediate",
+   "seen": "company earnings reports, budget reviews",
    "rarity": "Uncommon",
    "serves": "Showing how a total was built up or drained step by step.",
    "needs": [
@@ -30383,7 +30388,7 @@ window.GALLERY = {
    "name": "Sankey Diagram",
    "family": "flow",
    "alt": [],
-   "level": "Advanced",
+   "seen": "energy flow reports, budget graphics on social media",
    "rarity": "Uncommon",
    "serves": "Showing how a quantity splits and merges across stages.",
    "needs": [
@@ -30518,7 +30523,7 @@ window.GALLERY = {
    "name": "Chord Diagram",
    "family": "flow",
    "alt": [],
-   "level": "Advanced",
+   "seen": "genetics research, migration studies",
    "rarity": "Rare",
    "serves": "Showing connections among many groups at once.",
    "needs": [
@@ -30673,7 +30678,7 @@ window.GALLERY = {
    "name": "Network Diagram",
    "family": "flow",
    "alt": [],
-   "level": "Advanced",
+   "seen": "social network studies, note-taking apps",
    "rarity": "Uncommon",
    "serves": "Showing who connects to whom.",
    "needs": [
@@ -30874,7 +30879,7 @@ window.GALLERY = {
    "name": "Tree Diagram",
    "family": "flow",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "family trees, company org charts",
    "rarity": "Uncommon",
    "serves": "Showing how things branch into groups, from a known hierarchy or from clustering.",
    "needs": [
@@ -31025,7 +31030,7 @@ window.GALLERY = {
    "name": "Arc Diagram",
    "family": "flow",
    "alt": [],
-   "level": "Intermediate",
+   "seen": "RNA research, studies of books and texts",
    "rarity": "Rare",
    "serves": "Showing connections among items placed in a meaningful order along one line.",
    "needs": [

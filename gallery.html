@@ -25,6 +25,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
+<!-- WHILE THE 3D SCENE LOADS: the room for the 3D map is held open,
+     so the filters do not jump when it arrives. The room closes if the scene cannot start, or has not
+     started after 3 seconds. The .wait3d styles are in the styles below. -->
+<script>
+(function () {
+  var d = document.documentElement, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = function () { d.classList.remove('wait3d'); };
+  if (!still) d.classList.add('js-anim');   /* site.js adds this too; here it keeps the title from showing twice */
+  if (window.WebGLRenderingContext) d.classList.add('wait3d');
+  document.addEventListener('DOMContentLoaded', done);   /* by now the scene has started, or it never will */
+  setTimeout(function () { done(); if (!d.classList.contains('loaded')) d.classList.remove('js-anim'); }, 3000);
+})();
+</script>
 <style>
 /* THE HERO: a 3D map of the gallery (strands.js).
    Beside the title on wide screens, below it on narrower ones; about two thirds of the screen tall. */
@@ -44,11 +58,11 @@
 .st-label b{display:block; font-family:var(--display); font-size:1.02rem; font-weight:600; line-height:1.25}
 .st-label span{display:block; margin-top:5px; font-family:var(--mono); font-size:.66rem; letter-spacing:.04em; line-height:1.5; color:var(--muted)}
 @media (min-width:1000px){
-  .g-hero.has-strands{min-height:max(560px, 66vh); min-height:max(560px, 66svh)}
-  .g-hero.has-strands .ph-b, .g-hero.has-strands .ph-lead, .g-hero.has-strands .ph-d{max-width:min(54%, 620px)}
+  .g-hero:is(.has-strands, .wait3d *){min-height:max(560px, 66vh); min-height:max(560px, 66svh)}
+  .g-hero:is(.has-strands, .wait3d *) .ph-b, .g-hero:is(.has-strands, .wait3d *) .ph-lead, .g-hero:is(.has-strands, .wait3d *) .ph-d{max-width:min(54%, 620px)}
 }
 @media (max-width:999px){
-  .g-hero.has-strands{padding-bottom:min(96vw, 480px)}
+  .g-hero:is(.has-strands, .wait3d *){padding-bottom:min(96vw, 480px)}
 }
 @media (max-width:600px){
   .st-key{white-space:normal; width:min(88vw, 320px); text-align:center; line-height:1.7}

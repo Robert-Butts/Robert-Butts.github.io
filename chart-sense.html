@@ -208,7 +208,7 @@ input[type="search"]::placeholder{color:var(--faint)}
 .custom summary::before{content:""; width:8px; height:8px; border-right:2px solid var(--faint); border-bottom:2px solid var(--faint); transform:rotate(-45deg); transition:transform .2s ease}
 .custom[open] summary::before{transform:rotate(45deg)}
 .custom summary .muted{font-weight:400; font-size:.9rem}
-.custom-grid{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:16px; padding:4px 18px 18px}
+.custom-grid{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; padding:4px 18px 18px}
 .custom label.f{display:grid; gap:6px; font-size:.86rem; color:var(--muted)}
 
 /* ---------- PLAY: a round ---------- */
@@ -232,7 +232,6 @@ input[type="search"]::placeholder{color:var(--faint)}
 .pic.done{border-color:var(--fc); box-shadow:0 0 0 1px var(--fc), 0 20px 60px -20px var(--fc)}
 .pic-tag{position:absolute; left:14px; bottom:14px; padding:6px 12px; border-radius:999px; background:rgba(14,17,22,.88); border:1px solid var(--fc); font-weight:600; font-size:.9rem}
 .spec-name{font-family:var(--display); font-weight:600; font-size:1.5rem; margin-top:16px; line-height:1.2}
-.spec-meta{color:var(--faint); font-size:.9rem; margin-top:2px}
 /* a card of words: a question, a description, or a list of field marks */
 .say{padding:26px 28px; background:var(--panel); border:1px solid var(--line); border-radius:16px}
 .say .s-lead{font-size:.88rem; color:var(--faint); margin-bottom:8px}
@@ -446,9 +445,6 @@ input[type="search"]::placeholder{color:var(--faint)}
         <div class="custom-grid">
           <label class="f">Family
             <select id="f-family"><option value="all">All families</option></select>
-          </label>
-          <label class="f">Difficulty
-            <select id="f-level"><option value="all">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
           </label>
           <label class="f">Focus
             <select id="f-focus">

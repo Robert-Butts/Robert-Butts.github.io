@@ -8,10 +8,11 @@
    Each tool is a small shape built out of triangles, standing
    where it belongs, with a strip of lit floor showing how long
    its sessions run. Its question and name float above it, and
-   both are a link to its warm-up.
+   both are a link that opens the tool.
 
    As the page scrolls, the camera visits each tool while its
-   warm-up is on screen, then pulls back at the end.
+   section is on screen, then pulls back at the end. The link's
+   data-stop names that section.
 
    The tools, where they stand, and the axis labels all come from
    practice.html (the links in <nav class="pr-tools"> and the spans
@@ -120,7 +121,7 @@
   var tools = slice(nav.querySelectorAll('.pr-tool')).map(function (a) {
     var st = parseFloat(a.getAttribute('data-stage')) || 0;
     var t0 = parseFloat(a.getAttribute('data-time')) || 0, t1 = parseFloat(a.getAttribute('data-time-to')) || t0;
-    var id = (a.getAttribute('href') || '').replace('#', '');
+    var id = a.getAttribute('data-stop');
     return {
       el: a, shape: a.getAttribute('data-shape'), st: st, t0: t0, t1: t1,
       sec: id ? document.getElementById(id) : null, feat: a.classList.contains('feat'),

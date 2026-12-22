@@ -677,6 +677,7 @@ a.card{color:inherit}
 .g-tile.big .g-cap h3{font-size:1.35rem}
 .g-tile:hover .g-cap h3{color:var(--fc)}
 .g-meta{font-family:var(--mono); font-size:.68rem; letter-spacing:.04em; color:var(--faint); display:flex; align-items:center; gap:7px}
+.g-seen{font-size:.84rem; line-height:1.45; color:var(--muted); margin-top:2px}
 .g-meta i{width:7px; height:7px; border-radius:50%; background:var(--fc)}
 .g-badge{
   position:absolute; top:10px; left:10px; z-index:2; font-family:var(--mono); font-size:.62rem; letter-spacing:.1em; text-transform:uppercase;
@@ -717,6 +718,8 @@ a.card{color:inherit}
 .c-fam{font-family:var(--mono); font-size:.76rem; letter-spacing:.12em; text-transform:uppercase; color:var(--fc)}
 .c-title h1{font-family:var(--display); font-weight:600; font-size:clamp(2.4rem, 6vw, 4.6rem); line-height:1; letter-spacing:-.03em; margin-top:12px}
 .c-serves{font-size:clamp(1.05rem, 1.6vw, 1.22rem); color:var(--muted); max-width:46ch}
+.c-seen{font-size:.98rem; line-height:1.5; color:var(--muted); max-width:46ch; margin-top:14px}
+.c-seen b{color:var(--text); font-weight:600}
 .c-tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
 .c-tag{font-family:var(--mono); font-size:.7rem; letter-spacing:.04em; padding:5px 11px; border:1px solid var(--line-2); border-radius:99px; color:var(--muted)}
 .c-tag a{color:var(--text)}
@@ -890,6 +893,7 @@ a.c-famous:hover .go{color:var(--fc)}
 @media (max-width:420px){
   .g-cap{padding:10px 11px 12px}
   .g-cap h3{font-size:.92rem}
+  .g-seen{font-size:.76rem}
 }
 .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
 
@@ -1221,6 +1225,10 @@ a.c-famous:hover .go{color:var(--fc)}
   -webkit-mask-image:linear-gradient(180deg, #000 0%, #000 52%, transparent 100%); mask-image:linear-gradient(180deg, #000 0%, #000 52%, transparent 100%)}
 .field3d canvas{display:block; width:100%; height:100%}
 
+/* every 3D scene fades in with this. While a scene loads, the page has the class "wait3d"
+   (added by a short script in the page's head), which keeps the backup version hidden */
+@keyframes sceneIn{from{opacity:0}}
+
 /* ---------- 28. WORK PAGE: THE JOURNEY (journey.js) ----------
    When journey.js runs, it adds the class "jr" to the page and the
    projects become stops on a 3D path: scrolling moves you forward, each
@@ -1230,9 +1238,10 @@ a.c-famous:hover .go{color:var(--fc)}
    sections 25 to 27 above show the page as a regular scroll. */
 .jr main{position:relative}
 .jr-stage{position:sticky; top:0; z-index:0; height:100vh; height:100svh; margin-bottom:-100vh; margin-bottom:-100svh; overflow:hidden; pointer-events:none}
-.jr-stage canvas{display:block; width:100%; height:100%}
+.jr-stage canvas{display:block; width:100%; height:100%; animation:sceneIn .8s ease}
 .jr main > :not(.jr-stage){position:relative; z-index:1}
-.jr .work-head{min-height:100vh; min-height:100svh}
+.jr .work-head, .wait3d .work-head{min-height:100vh; min-height:100svh}
+.wait3d .stage{visibility:hidden}
 .jr .work-head::before{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to right, rgba(14,17,22,.7), rgba(14,17,22,0) 60%)}
 .jr .work-head .wrap{position:relative}
 .jr .stage{margin-top:0; overflow:visible}

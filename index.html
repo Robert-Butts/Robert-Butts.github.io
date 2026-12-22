@@ -42,18 +42,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
+<!-- WHILE THE 3D SCENE LOADS: the backup version of this page (the plain cards) stays hidden,
+     so it does not flash before the scene. It shows if the scene cannot start, or has not started after
+     3 seconds. The .wait3d styles are in the styles below. -->
+<script>
+(function () {
+  var d = document.documentElement, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = function () { d.classList.remove('wait3d'); };
+  if (!still) d.classList.add('js-anim');   /* site.js adds this too; here it keeps the title from showing twice */
+  if (window.WebGLRenderingContext) d.classList.add('wait3d');
+  document.addEventListener('DOMContentLoaded', done);   /* by now the scene has started, or it never will */
+  setTimeout(function () { done(); if (!d.classList.contains('loaded')) d.classList.remove('js-anim'); }, 3000);
+})();
+</script>
 <!-- old links to the About section on this page go to the About page -->
 <script>if (location.hash === '#about') location.replace('about');</script>
 <!-- On a first visit with the 3D scene, the message in the bar starts hidden, and home-hero.js shows it in
      two parts as the story plays. Return visits, reduced motion, and devices without the scene see it at once.
-     If the scene has not started after 5 seconds, the message shows anyway. -->
+     If the scene has not started after 3 seconds, the message shows anyway. -->
 <script>
 (function () {
   var d = document.documentElement, seen = false;
   try { seen = !!sessionStorage.getItem('rb-home-seen'); } catch (e) { /* storage blocked */ }
   if (seen || !window.WebGLRenderingContext || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
   d.classList.add('hh-tell');
-  setTimeout(function () { if (!window.HOME_HERO) d.classList.remove('hh-tell'); }, 5000);
+  setTimeout(function () { if (!window.HOME_HERO) d.classList.remove('hh-tell'); }, 3000);
 })();
 </script>
 
@@ -158,6 +172,18 @@
   .hh-stage, .has-h3d .hp, .hh-btn, .hh-cta, .hh-src, .hh-say > span{transition:none}
   .hh-src i, .hh-cur{animation:none}
 }
+
+/* while the scene loads, the hero already has its full size, the plain cards stay hidden, and the
+   button's place is held, so nothing jumps when the scene starts */
+.wait3d .home-hero{min-height:100vh; min-height:100svh; padding-top:min(56vh, 480px)}
+.wait3d .hh-projects{display:none}
+.wait3d .hh-cta{display:flex !important; visibility:hidden}
+.wait3d .hh-btn[hidden]{display:inline-flex}
+@media (max-width:999px){
+  .wait3d .home-hero{padding-top:calc(66px + min(110vw, 430px))}
+  .wait3d:not(.hh-tell) .home-hero{padding-top:calc(66px + min(150vw, 600px))}
+}
+@media (prefers-reduced-motion:reduce){ .wait3d .hh-cta{display:none !important} }   /* no button without motion */
 </style>
 </head>
 

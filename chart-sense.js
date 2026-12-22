@@ -26,7 +26,7 @@
   FAMS.forEach(f => { FAM[f.key] = f; });
   const CHARTS = G.charts.filter(c => FAM[c.family]).map(c => ({
     key: c.key, name: c.name, fam: c.family, family: FAM[c.family].name, color: FAM[c.family].color,
-    alt: c.alt || [], level: c.level, rarity: c.rarity,
+    alt: c.alt || [], seen: c.seen, rarity: c.rarity,
     traits: c.needs || [], serves: c.serves, watch: c.watch, pairs: c.pairs, question: c.question, hint: c.hint
   }));
   const byKey = k => CHARTS.find(c => c.key === k);
@@ -63,8 +63,8 @@
   const RARITIES = ['Common', 'Uncommon', 'Rare'];
   const focus = () => $('f-focus').value;
   function deckCharts() {
-    const fam = $('f-family').value, lvl = $('f-level').value, f = focus();
-    return CHARTS.filter(c => (fam === 'all' || c.fam === fam) && (lvl === 'all' || c.level === lvl) && (!RARITIES.includes(f) || c.rarity === f));
+    const fam = $('f-family').value, f = focus();
+    return CHARTS.filter(c => (fam === 'all' || c.fam === fam) && (!RARITIES.includes(f) || c.rarity === f));
   }
 
   /* ---------- how a game picks its charts ----------
@@ -127,7 +127,7 @@
   const big = t => '<p class="s-big">' + t + '</p>';
   function picFrame(c, hideName) {
     return '<div class="pic" id="pic" style="--fc:' + c.color + '">' + img(c, hideName ? 'The chart to identify' : undefined) + '</div>' +
-      (hideName ? '' : '<p class="spec-name">' + c.name + '</p><p class="spec-meta">' + c.level + ' &middot; ' + c.rarity + '</p>');
+      (hideName ? '' : '<p class="spec-name">' + c.name + '</p>');
   }
   const showChart = (c, o) => o.text ? say('The chart', big(c.name), c) : picFrame(c, false);
   const opt = (x, c) => ({ label: x.name, chart: x, right: x === c });
@@ -414,7 +414,6 @@
     const FOCUS_SAY = { mostly: 'mostly common charts', Common: 'common charts only', all: 'all charts equally', Uncommon: 'uncommon charts only', Rare: 'rare charts only' };
     const bits = [FOCUS_SAY[focus()]];
     if ($('f-family').value !== 'all') bits.push(FAM[$('f-family').value].name);
-    if ($('f-level').value !== 'all') bits.push($('f-level').value);
     $('custom-sum').textContent = bits.length ? '(' + bits.join(', ') + ')' : '';
   }
 
@@ -572,7 +571,7 @@
   /* ---------- a chart's short card, with a link to its full lesson ---------- */
   function cardHTML(c, newTab) {
     return '<div class="c-head"><div><h3 class="c-name">' + c.name + '</h3>' +
-      '<p class="c-meta"><span class="fam" style="--fc:' + c.color + '">' + c.family + '</span><span>' + c.level + ' &middot; ' + c.rarity + '</span></p></div>' +
+      '<p class="c-meta"><span class="fam" style="--fc:' + c.color + '">' + c.family + '</span><span>Seen in ' + c.seen + '</span></p></div>' +
       '<a class="lesson" href="chart?c=' + encodeURIComponent(c.key) + '"' + (newTab ? ' target="_blank" rel="noopener"' : '') + '>' +
       'Full lesson in the Chart Gallery <span aria-hidden="true">&rarr;</span>' + (newTab ? '<span class="sr-only"> (opens in a new tab)</span>' : '') + '</a></div>' +
       '<div class="c-grid">' +
@@ -637,7 +636,7 @@
       return '<div class="u-row" style="--fc:' + f.color + '"><span class="u-lab"><span class="dot"></span>' + f.name + '</span><div class="u-sq">' +
         list.map(c => {
           const marks = ANGLES.map(ang => knows(c.key, ang));
-          const desc = c.name + ' (' + c.rarity.toLowerCase() + '): ' + ANGLES.map((ang, i) => ANGLE_LABEL[ang] + (marks[i] ? ' done' : ' not yet')).join(', ');
+          const desc = c.name + ': ' + ANGLES.map((ang, i) => ANGLE_LABEL[ang] + (marks[i] ? ' done' : ' not yet')).join(', ');
           return '<button type="button" class="' + (allThree(c.key) ? 'all' : seen(c.key) ? 'seen' : '') + (c.rarity === 'Common' ? '' : ' less') + '" data-key="' + c.key + '" title="' + desc + '" aria-label="' + desc + '">' +
             marks.map(m => '<i' + (m ? ' class="on"' : '') + '></i>').join('') + '</button>';
         }).join('') + '</div><span class="u-n">' + list.filter(c => allThree(c.key)).length + ' of ' + list.length + '</span></div>';
@@ -707,7 +706,7 @@
 
   /* ---------- wiring ---------- */
   $('f-family').insertAdjacentHTML('beforeend', FAMS.map(f => '<option value="' + f.key + '">' + f.name + '</option>').join(''));
-  ['f-family', 'f-level', 'f-focus'].forEach(id => $(id).addEventListener('change', renderStart));
+  ['f-family', 'f-focus'].forEach(id => $(id).addEventListener('change', renderStart));
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   $('groups').addEventListener('click', e => { const m = e.target.closest('.mode'); if (m && !m.disabled) startGame(m.dataset.game); });
   $('back-btn').addEventListener('click', () => { showScreen('start'); renderStart(); toTop(); });

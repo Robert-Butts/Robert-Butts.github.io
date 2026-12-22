@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Practice · Robert Butts</title>
 <link rel="canonical" href="https://robert-butts.com/practice">
-<meta name="description" content="Warm up with five free tools for practicing data analytics: chart fluency, R flashcards, statistical tests, and research design.">
+<meta name="description" content="Five free tools for practicing data analytics: chart fluency, R flashcards, statistical tests, and research design.">
 
 <!--
   ============================================================
   PRACTICE (practice.html)
-  The page is a chart of the practice tools, then one warm-up
-  question from each tool.
+  The page is a chart of the practice tools, then a short stop for
+  each tool: its question, what it is, and a button.
 
   The top of the page: a 3D coordinate plane (drawn by
   practice-chart.js). Each tool stands on the plane where it
@@ -20,10 +20,11 @@
   the links and spans inside <nav class="pr-tools"> and
   <div class="pr-axes"> below. To move a tool, change its
   data-stage (0 to 4, across) and data-time (0 = minutes,
-  1 = an hour, 2 = a day, 3 = a week).
+  1 = an hour, 2 = a day, 3 = a week). Clicking a tool on the
+  chart opens the tool itself (href). data-stop is the id of the
+  tool's section below, where the camera goes as you scroll.
 
-  Below that: one <section class="pr-warm"> per tool, each with
-  its warm-up question. practice.js runs the warm-ups.
+  Below that: one <section class="pr-stop"> per tool.
 
   Returning visitors see one quiet line under a tool's button,
   such as "You have learned 212 of 1,568 cards." It is read from
@@ -31,7 +32,8 @@
   these lines, delete each <p class="pr-progress"> below.
 
   To add a tool: add a link in <nav class="pr-tools"> and a
-  <section class="pr-warm"> with the same id as the link's href.
+  <section class="pr-stop"> with the same id as the link's
+  data-stop.
   Search for EDIT to find the parts to change.
   ============================================================
 -->
@@ -40,6 +42,20 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+
+<!-- WHILE THE 3D SCENE LOADS: the backup version of this page (the plain list of tools) stays hidden,
+     so it does not flash before the scene. It shows if the scene cannot start, or has not started after
+     3 seconds. The .wait3d styles are in the styles below. -->
+<script>
+(function () {
+  var d = document.documentElement, still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var done = function () { d.classList.remove('wait3d'); };
+  if (!still) d.classList.add('js-anim');   /* site.js adds this too; here it keeps the title from showing twice */
+  if (window.WebGLRenderingContext) d.classList.add('wait3d');
+  document.addEventListener('DOMContentLoaded', done);   /* by now the scene has started, or it never will */
+  setTimeout(function () { done(); if (!d.classList.contains('loaded')) d.classList.remove('js-anim'); }, 3000);
+})();
+</script>
 <style>
 /* ---------- PRACTICE PAGE ---------- */
 .pr-main{position:relative}
@@ -48,7 +64,7 @@
 .pr-stage{position:sticky; top:0; height:100vh; margin-bottom:-100vh; z-index:0; overflow:hidden; pointer-events:none}
 .pr-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
 .pr-shade{position:absolute; inset:0; opacity:0; background:linear-gradient(90deg, rgba(14,17,22,.92) 0%, rgba(14,17,22,.72) 36%, rgba(14,17,22,0) 62%)}
-.pr-hero, .pr-warm, .pr-end{position:relative; z-index:1}
+.pr-hero, .pr-stop, .pr-end{position:relative; z-index:1}
 
 /* the title screen */
 .pr-hero{min-height:100vh; padding:0; pointer-events:none}
@@ -79,95 +95,45 @@
   transform-origin:0 0; will-change:transform}
 .pr-ax.t{color:var(--muted); font-size:.74rem}
 
-/* one warm-up per tool */
-.pr-warm{min-height:100vh; display:flex; align-items:center; padding:120px 0}
-.pr-warm > .wrap{width:100%}
+/* one stop per tool */
+.pr-stop{min-height:100vh; display:flex; align-items:center; padding:120px 0}
+.pr-stop > .wrap{width:100%}
 .pr-copy{max-width:560px}
-.pr-warm h2{font-family:var(--display); font-weight:600; font-size:clamp(1.9rem, 3.6vw, 2.8rem); line-height:1.06; letter-spacing:-.02em}
+.pr-stop h2{font-family:var(--display); font-weight:600; font-size:clamp(1.9rem, 3.6vw, 2.8rem); line-height:1.06; letter-spacing:-.02em}
 .pr-desc{color:var(--muted); margin-top:16px; max-width:52ch}
 .pr-desc b{color:var(--tc); font-weight:600}
-.pr-warm.feat h2{font-size:clamp(2.2rem, 4.4vw, 3.3rem)}
+.pr-stop.feat h2{font-size:clamp(2.2rem, 4.4vw, 3.3rem)}
 
-.wu{margin-top:28px; background:rgba(22,27,35,.9); border:1px solid var(--line); border-radius:var(--radius); padding:24px;
-  box-shadow:var(--shadow); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
-.wu-ask{font-family:var(--display); font-weight:600; font-size:1.18rem; line-height:1.3}
-.wu-note{font-size:.86rem; color:var(--muted); margin-top:8px}
-.wu-opts{display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:18px}
-.wu-opts.three{grid-template-columns:1fr}
-.wu-opt{min-height:48px; text-align:left; padding:11px 15px; border:1.5px solid var(--line-2); border-radius:11px; background:var(--panel-2);
-  font-size:.95rem; font-weight:500; transition:border-color .18s ease, background .18s ease, opacity .18s ease}
-.wu-opt:hover:not(:disabled){border-color:var(--tc)}
-.wu-opt:disabled{cursor:default}
-.wu-opt.is-right{border-color:var(--green); background:var(--green-dim)}
-.wu-opt.is-wrong{border-color:var(--red); background:var(--red-dim)}
-.wu-opt.is-out{opacity:.45}
-.wu-fb{margin-top:16px; font-size:.95rem; color:var(--muted)}
-.wu-fb b{color:var(--text); font-weight:600}
-.wu-fb p + p{margin-top:8px}
 .pr-main [hidden]{display:none !important}
 
 .pr-go{margin-top:26px; display:flex; flex-wrap:wrap; align-items:center; gap:14px 20px}
 .pr-btn{background:var(--tc); color:#0E1116; box-shadow:0 12px 30px var(--tc-dim)}
 .pr-btn:hover{box-shadow:0 18px 40px var(--tc-dim)}
-.pr-done .pr-btn{animation:prnudge 1.6s ease 1}
-@keyframes prnudge{0%,100%{transform:none} 30%{transform:translateY(-3px)} 60%{transform:none}}
 .pr-progress{font-size:.9rem; color:var(--muted)}
 .pr-progress b{color:var(--text); font-weight:600}
-
-/* Chart Sense: the slope chart */
-.wu-fig{display:block; width:100%; height:auto; margin-top:6px}
-.wu-fig text{font-family:var(--mono); font-size:12px; fill:var(--muted)}
-
-/* recall(): a flashcard that flips */
-.fc{perspective:1200px; margin-top:4px}
-.fc-in{position:relative; min-height:178px; transition:transform .6s cubic-bezier(.2,.8,.2,1); transform-style:preserve-3d}
-.fc.flipped .fc-in{transform:rotateY(180deg)}
-.fc-face{position:absolute; inset:0; padding:22px; border-radius:12px; border:1.5px solid var(--line-2); background:var(--panel-2);
-  -webkit-backface-visibility:hidden; backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center}
-.fc-back{transform:rotateY(180deg); border-color:var(--blue)}
-.fc-face .wu-ask{font-size:1.3rem}
-.fc-code{font-family:var(--mono); font-size:1.05rem; color:var(--blue); background:#0E1116; border:1px solid var(--line); border-radius:9px; padding:12px 14px; overflow-x:auto}
-.fc-check{font-size:.88rem; color:var(--muted); margin-top:12px}
-.wu-show{margin-top:16px}
-.rate{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-top:12px}
-.rate .wu-opt{text-align:center; padding:10px 6px}
-.rate .wu-opt.is-pick{border-color:var(--blue); background:var(--blue-dim)}
-
-/* Method Finder: a peek at the data */
-.peek{width:100%; border-collapse:collapse; margin-top:16px; font-family:var(--mono); font-size:.82rem}
-.peek th{text-align:left; font-weight:500; color:var(--muted); padding:7px 10px; border-bottom:1px solid var(--line-2)}
-.peek td{padding:6px 10px; border-bottom:1px solid var(--line)}
-.peek td:last-child, .peek th:last-child{text-align:right}
-
-/* Card Builder: the wild card */
-.wild{display:flex; gap:16px; align-items:flex-start; padding:18px; border-radius:12px; background:linear-gradient(160deg, #2A2142, #1B1730);
-  border:1.5px solid rgba(183,156,255,.5)}
-.wild svg{flex:none; width:34px; height:34px}
-.wild p{font-size:1.02rem; line-height:1.5}
 
 /* the end of the page */
 .pr-end{min-height:72vh; padding:60px 0 110px}
 
 @media (max-width: 899px){
-  .pr-shade{background:rgba(14,17,22,.78)}
-  .pr-warm{min-height:0; padding:90px 0}
+  /* the shape sits high on the screen, and the words below it */
+  .pr-shade{background:linear-gradient(to top, rgba(14,17,22,.95) 0%, rgba(14,17,22,.86) 38%, rgba(14,17,22,0) 62%)}
+  .pr-stop{min-height:100vh; min-height:100svh; align-items:flex-end; padding:90px 0 max(9svh, 56px)}
   .pr-copy{max-width:none}
 }
 @media (max-width: 600px){
   .pr-hero .page-head{padding-top:120px}
-  .wu{padding:18px}
-  .wu-opts{grid-template-columns:1fr}
-  .rate{grid-template-columns:repeat(2, minmax(0, 1fr))}
   .pr-3d .pr-tool{width:130px; margin-left:-65px}
   .pr-3d .pr-tool .pr-q{display:none}
   .pr-3d .pr-tool .pr-n{font-size:.7rem}
   .pr-3d .pr-axes{display:none}
   .pr-3d .pr-tool.feat .pr-q{display:none}
 }
-@media (prefers-reduced-motion: reduce){
-  .fc-in{transition:none}
-  .pr-done .pr-btn{animation:none}
-}
+
+/* while the 3D chart loads, the plain list stays hidden; then the chart fades in */
+.wait3d .pr-tools{visibility:hidden}
+.pr-stage canvas{animation:sceneIn .8s ease}
+.pr-3d .pr-tool, .pr-3d .pr-ax{animation:sceneIn .8s ease}
 </style>
 </head>
 
@@ -218,7 +184,7 @@
   <div class="page-head">
     <div class="wrap">
       <h1 class="ph-b">What do you want to practice?</h1>
-      <a class="scroll-cue ph-d" href="#chart-sense"><span class="sc-line" aria-hidden="true"></span>Scroll to warm up with each tool</a>
+      <a class="scroll-cue ph-d" href="#chart-sense"><span class="sc-line" aria-hidden="true"></span>Scroll to see each tool</a>
     </div>
   </div>
 
@@ -226,11 +192,11 @@
        3 read the chart, 4 make the chart. data-time: 0 minutes, 1 an hour, 2 a day, 3 a week
        (data-time-to is how long the longest session runs). data-shape picks its 3D shape. -->
   <nav class="pr-tools" aria-label="The practice tools">
-    <a class="pr-tool feat" href="#chart-sense" data-shape="chart" data-stage="3" data-time="0.3" data-time-to="0.55" style="--tc:var(--red)"><span class="pr-q">Which chart is this?</span><span class="pr-n">Chart Sense</span></a>
-    <a class="pr-tool" href="#card-builder" data-shape="layers" data-stage="0" data-time="1" data-time-to="3" style="--tc:var(--violet)"><span class="pr-q">Is my study designed well?</span><span class="pr-n">Research Card Builder</span></a>
-    <a class="pr-tool" href="#recall" data-shape="cards" data-stage="1" data-time="0.35" data-time-to="0.85" style="--tc:var(--blue)"><span class="pr-q">How do I learn R?</span><span class="pr-n">recall()</span></a>
-    <a class="pr-tool" href="#method-finder" data-shape="branch" data-stage="2" data-time="0.3" data-time-to="0.55" style="--tc:var(--green)"><span class="pr-q">Which test do I run?</span><span class="pr-n">Method Finder</span></a>
-    <a class="pr-tool" href="#challenge" data-shape="nine" data-stage="4" data-time="2" data-time-to="3" style="--tc:var(--amber)"><span class="pr-q">Which chart should I use?</span><span class="pr-n">Visual Vocabulary Challenge</span></a>
+    <a class="pr-tool feat" href="chart-sense" data-stop="chart-sense" data-shape="chart" data-stage="3" data-time="0.3" data-time-to="0.55" style="--tc:var(--red)"><span class="pr-q">Which chart is this?</span><span class="pr-n">Chart Sense</span></a>
+    <a class="pr-tool" href="research-card-builder" data-stop="card-builder" data-shape="layers" data-stage="0" data-time="1" data-time-to="3" style="--tc:var(--violet)"><span class="pr-q">Is my study designed well?</span><span class="pr-n">Research Card Builder</span></a>
+    <a class="pr-tool" href="recall" data-stop="recall" data-shape="cards" data-stage="1" data-time="0.35" data-time-to="0.85" style="--tc:var(--blue)"><span class="pr-q">How do I learn R?</span><span class="pr-n">recall()</span></a>
+    <a class="pr-tool" href="method-finder" data-stop="method-finder" data-shape="branch" data-stage="2" data-time="0.3" data-time-to="0.55" style="--tc:var(--green)"><span class="pr-q">Which test do I run?</span><span class="pr-n">Method Finder</span></a>
+    <a class="pr-tool" href="challenge" data-stop="challenge" data-shape="nine" data-stage="4" data-time="2" data-time-to="3" style="--tc:var(--amber)"><span class="pr-q">Which chart should I use?</span><span class="pr-n">Visual Vocabulary Challenge</span></a>
   </nav>
 
   <!-- EDIT: the axis labels on the chart -->
@@ -249,45 +215,11 @@
 </section>
 
 <!-- ===== 1. CHART SENSE (the featured tool) ===== -->
-<section class="pr-warm feat" id="chart-sense" data-tool="fg" style="--tc:var(--red); --tc-dim:rgba(242,113,111,.28)">
+<section class="pr-stop feat" id="chart-sense" data-tool="fg" style="--tc:var(--red); --tc-dim:rgba(242,113,111,.28)">
   <div class="wrap">
     <div class="pr-copy reveal">
       <h2>Which chart is this?</h2>
-      <p class="pr-desc"><b>Chart Sense</b> is the one I am most proud of. It helps you know 71 chart types from every angle: by sight, by their traits, and by the questions they answer. Here is one round of Name it.</p>
-
-      <div class="wu" data-wu="choice">
-        <svg class="wu-fig" viewBox="0 0 480 220" role="img" aria-label="A chart with two vertical axes, 2020 on the left and 2025 on the right. Five lines connect a value on the left axis to a value on the right axis. Some rise and some fall.">
-          <line x1="110" y1="20" x2="110" y2="190" stroke="#2E3845" stroke-width="1.5"/>
-          <line x1="370" y1="20" x2="370" y2="190" stroke="#2E3845" stroke-width="1.5"/>
-          <text x="110" y="212" text-anchor="middle">2020</text>
-          <text x="370" y="212" text-anchor="middle">2025</text>
-          <g stroke="#5C6878" stroke-width="2.5" stroke-linecap="round">
-            <line x1="110" y1="44" x2="370" y2="70"/>
-            <line x1="110" y1="92" x2="370" y2="58"/>
-            <line x1="110" y1="128" x2="370" y2="150"/>
-            <line x1="110" y1="170" x2="370" y2="176"/>
-          </g>
-          <line x1="110" y1="150" x2="370" y2="34" stroke="#F2716F" stroke-width="3.5" stroke-linecap="round"/>
-          <g fill="#5C6878">
-            <circle cx="110" cy="44" r="5"/><circle cx="370" cy="70" r="5"/>
-            <circle cx="110" cy="92" r="5"/><circle cx="370" cy="58" r="5"/>
-            <circle cx="110" cy="128" r="5"/><circle cx="370" cy="150" r="5"/>
-            <circle cx="110" cy="170" r="5"/><circle cx="370" cy="176" r="5"/>
-          </g>
-          <circle cx="110" cy="150" r="6" fill="#F2716F"/><circle cx="370" cy="34" r="6" fill="#F2716F"/>
-        </svg>
-        <div class="wu-opts">
-          <button class="wu-opt" type="button" data-right>Slope Chart</button>
-          <button class="wu-opt" type="button">Bump Chart</button>
-          <button class="wu-opt" type="button">Line Chart</button>
-          <button class="wu-opt" type="button">Parallel Coordinates</button>
-        </div>
-        <div class="wu-fb" aria-live="polite">
-          <p data-fb="right" hidden><b>Right, a Slope Chart.</b> Two columns of values, and the tilt of each line tells the story. It shows who rose and who fell between two moments.</p>
-          <p data-fb="wrong" hidden><b>Not quite. This is a Slope Chart.</b> Two columns of values, and the tilt of each line tells the story. It shows who rose and who fell between two moments.</p>
-          <p class="wu-after" hidden>Watch out: too many crossing lines turn it into spaghetti.</p>
-        </div>
-      </div>
+      <p class="pr-desc"><b>Chart Sense</b> is the one I am most proud of. It helps you know 71 chart types from every angle: by sight, by their traits, and by the questions they answer.</p>
 
       <div class="pr-go">
         <a class="btn pr-btn" href="chart-sense">Open Chart Sense <span class="arr">&rarr;</span></a>
@@ -298,29 +230,11 @@
 </section>
 
 <!-- ===== 2. RESEARCH CARD BUILDER ===== -->
-<section class="pr-warm" id="card-builder" data-tool="cb" style="--tc:var(--violet); --tc-dim:rgba(183,156,255,.28)">
+<section class="pr-stop" id="card-builder" data-tool="cb" style="--tc:var(--violet); --tc-dim:rgba(183,156,255,.28)">
   <div class="wrap">
     <div class="pr-copy reveal">
       <h2>Is my study designed well?</h2>
       <p class="pr-desc"><b>The Research Card Builder</b> deals you the pieces of a research study and puts you on the clock. Every hand includes a wild card, a trap that real studies fall into, revealed up front so you can plan around it.</p>
-
-      <div class="wu" data-wu="choice">
-        <div class="wild">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" stroke="#B79CFF" stroke-width="1.8" stroke-linejoin="round"/></svg>
-          <p>Your data only includes those who remained. Name who is missing and what that does to your conclusion.</p>
-        </div>
-        <p class="wu-ask" style="margin-top:18px">Which wild card did you draw?</p>
-        <div class="wu-opts three">
-          <button class="wu-opt" type="button" data-right>Survivorship Bias</button>
-          <button class="wu-opt" type="button">Hawthorne Effect</button>
-          <button class="wu-opt" type="button">Recall Bias</button>
-        </div>
-        <div class="wu-fb" aria-live="polite">
-          <p data-fb="right" hidden><b>Right, Survivorship Bias.</b> The people who dropped out are missing from your data, so your conclusion only describes the people who stayed.</p>
-          <p data-fb="wrong" hidden><b>Not quite. This is Survivorship Bias.</b> The people who dropped out are missing from your data, so your conclusion only describes the people who stayed.</p>
-          <p class="wu-after" hidden>In the builder, you choose a Sprint (1 hour), a Dash (1 day), or a Marathon (1 week), then build a study that survives the card.</p>
-        </div>
-      </div>
 
       <div class="pr-go">
         <a class="btn pr-btn" href="research-card-builder">Build a study <span class="arr">&rarr;</span></a>
@@ -330,42 +244,11 @@
 </section>
 
 <!-- ===== 3. recall() ===== -->
-<section class="pr-warm" id="recall" data-tool="rc" style="--tc:var(--blue); --tc-dim:rgba(117,170,219,.28)">
+<section class="pr-stop" id="recall" data-tool="rc" style="--tc:var(--blue); --tc-dim:rgba(117,170,219,.28)">
   <div class="wrap">
     <div class="pr-copy reveal">
       <h2>How do I learn R?</h2>
       <p class="pr-desc"><b>recall()</b> holds 1,568 flashcards I built while learning R, from setup to the full tidyverse. Each session adapts to how well you know a card, and weak cards circle back until they stick.</p>
-
-      <div class="wu" data-wu="flip">
-        <div class="fc">
-          <div class="fc-in">
-            <div class="fc-face fc-front">
-              <p class="wu-ask">Filter to 4-cylinder cars.</p>
-              <p class="wu-note">From the dplyr Passoff Challenges deck. The mtcars data is in <code>df</code>.</p>
-            </div>
-            <div class="fc-face fc-back" aria-hidden="true">
-              <div class="fc-code">df |&gt; filter(cyl == 4)</div>
-              <p class="fc-check">Check: every row has cyl == 4.</p>
-            </div>
-          </div>
-        </div>
-        <button class="btn btn-ghost wu-show" type="button">Show the answer</button>
-        <div class="wu-after" hidden>
-          <p class="wu-ask" style="font-size:1.02rem; margin-top:18px">How well did you know it?</p>
-          <div class="rate">
-            <button class="wu-opt" type="button" data-rate="again">Again</button>
-            <button class="wu-opt" type="button" data-rate="hard">Hard</button>
-            <button class="wu-opt" type="button" data-rate="good">Good</button>
-            <button class="wu-opt" type="button" data-rate="easy">Easy</button>
-          </div>
-          <div class="wu-fb" aria-live="polite">
-            <p data-fb="again" hidden><b>No recall.</b> In recall(), the card returns about three cards from now and drops back to the start of the ladder.</p>
-            <p data-fb="hard" hidden><b>Shaky recall.</b> In recall(), the card returns about eight cards from now and holds its place on the ladder.</p>
-            <p data-fb="good" hidden><b>Solid recall.</b> In recall(), the card climbs one rung. Climb high enough and it graduates out of the session.</p>
-            <p data-fb="easy" hidden><b>Instant recall.</b> In recall(), the card jumps two rungs and retires right away.</p>
-          </div>
-        </div>
-      </div>
 
       <div class="pr-go">
         <a class="btn pr-btn" href="recall">Open recall() <span class="arr">&rarr;</span></a>
@@ -376,36 +259,11 @@
 </section>
 
 <!-- ===== 4. METHOD FINDER ===== -->
-<section class="pr-warm" id="method-finder" data-tool="mf" style="--tc:var(--green); --tc-dim:rgba(127,209,140,.28)">
+<section class="pr-stop" id="method-finder" data-tool="mf" style="--tc:var(--green); --tc-dim:rgba(127,209,140,.28)">
   <div class="wrap">
     <div class="pr-copy reveal">
       <h2>Which test do I run?</h2>
       <p class="pr-desc"><b>The Method Finder</b> is a field guide game for choosing the right statistical test. Learn 18 tests by their traits, then match real research scenarios to the method they need.</p>
-
-      <div class="wu" data-wu="choice">
-        <p class="wu-ask">Did students improve from the pre-test to the post-test?</p>
-        <table class="peek">
-          <thead><tr><th scope="col">student_id</th><th scope="col">timing</th><th scope="col">score</th></tr></thead>
-          <tbody>
-            <tr><td>20381</td><td>Pre</td><td>70</td></tr>
-            <tr><td>20381</td><td>Post</td><td>78</td></tr>
-            <tr><td>20382</td><td>Pre</td><td>65</td></tr>
-            <tr><td>20382</td><td>Post</td><td>69</td></tr>
-          </tbody>
-        </table>
-        <p class="wu-note">Preview of 900 rows. Two rows per student, one pre and one post.</p>
-        <div class="wu-opts">
-          <button class="wu-opt" type="button" data-right>Paired t-Test</button>
-          <button class="wu-opt" type="button">Independent t-Test</button>
-          <button class="wu-opt" type="button">One-Way ANOVA</button>
-          <button class="wu-opt" type="button">Descriptive Summary</button>
-        </div>
-        <div class="wu-fb" aria-live="polite">
-          <p data-fb="right" hidden><b>Right, a Paired t-Test.</b> The same people, measured twice. You care about the change within each person.</p>
-          <p data-fb="wrong" hidden><b>Not quite. This calls for a Paired t-Test.</b> The same people, measured twice. You care about the change within each person.</p>
-          <p class="wu-after" hidden>Watch out: treating before and after scores as if they came from two unrelated groups.</p>
-        </div>
-      </div>
 
       <div class="pr-go">
         <a class="btn pr-btn" href="method-finder">Find the method <span class="arr">&rarr;</span></a>
@@ -416,26 +274,11 @@
 </section>
 
 <!-- ===== 5. VISUAL VOCABULARY CHALLENGE ===== -->
-<section class="pr-warm" id="challenge" data-tool="vv" style="--tc:var(--amber); --tc-dim:rgba(240,185,90,.28)">
+<section class="pr-stop" id="challenge" data-tool="vv" style="--tc:var(--amber); --tc-dim:rgba(240,185,90,.28)">
   <div class="wrap">
     <div class="pr-copy reveal">
       <h2>Which chart should I use?</h2>
       <p class="pr-desc"><b>The Visual Vocabulary Challenge</b> asks you to pick a dataset you care about and build one chart in each of the nine chart families from the Financial Times Visual Vocabulary.</p>
-
-      <div class="wu" data-wu="choice">
-        <p class="wu-ask">Do students who study more tend to earn higher exam scores?</p>
-        <p class="wu-note">Which chart family fits this question?</p>
-        <div class="wu-opts three">
-          <button class="wu-opt" type="button" data-right>Correlation</button>
-          <button class="wu-opt" type="button">Magnitude</button>
-          <button class="wu-opt" type="button">Distribution</button>
-        </div>
-        <div class="wu-fb" aria-live="polite">
-          <p data-fb="right" hidden><b>Right, Correlation.</b> It shows the relationship between two or more variables, and whether they move together.</p>
-          <p data-fb="wrong" hidden><b>Not quite. This is Correlation.</b> It shows the relationship between two or more variables, and whether they move together.</p>
-          <p class="wu-after" hidden>Tip: a pattern is not proof of cause. Let the chart suggest the link, and explain the limits in your words.</p>
-        </div>
-      </div>
 
       <div class="pr-go">
         <a class="btn pr-btn" href="challenge">Take the challenge <span class="arr">&rarr;</span></a>

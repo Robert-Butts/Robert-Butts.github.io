@@ -225,14 +225,15 @@
       labelFor = i;
       label.href = 'chart?c=' + encodeURIComponent(s.c.key);
       label.style.setProperty('--cc', 'var(--' + s.f.css + ')');
-      label.innerHTML = '<b></b><span></span>';
+      label.innerHTML = '<b></b><span></span><span></span>';
       label.firstChild.textContent = s.c.name;
-      label.lastChild.textContent = s.f.name + ' \u00b7 ' + s.f.ask + ' \u00b7 ' + s.c.rarity;
+      label.children[1].textContent = s.f.name + ' \u00b7 ' + s.f.ask;
+      label.children[2].textContent = 'Seen in ' + s.c.seen;
     }
     var x = tipXY[i][0], y = tipXY[i][1], lw = 250;
     var left = x + 16 + lw > LY.w - 8 ? x - lw - 16 : x + 16;
     label.style.left = Math.round(Math.max(8, left)) + 'px';
-    label.style.top = Math.round(Math.max(8, Math.min(y - 22, LY.h - 90))) + 'px';
+    label.style.top = Math.round(Math.max(8, Math.min(y - 22, LY.h - 120))) + 'px';
     label.classList.add('on');
   };
   var setCursor = function () { hero.style.cursor = (hover >= 0 || nucleusOver) ? 'pointer' : ''; };

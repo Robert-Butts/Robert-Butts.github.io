@@ -67,7 +67,8 @@
     return '<a class="g-tile' + (opts.big ? ' big' : '') + '" data-fc="' + f.color + '" href="' + chartUrl(c) + '"' + delay + '>' +
       '<div class="g-img">' + badge + '<img src="' + imgFor(c) + '" alt="" loading="lazy" decoding="async"></div>' +
       '<div class="g-cap"><h3>' + esc(c.name) + '</h3>' +
-      '<p class="g-meta"><i></i>' + esc(f.name) + ' · ' + esc(c.level) + (nVars(c) ? ' · ' + nVars(c) + ' variations' : '') + '</p></div></a>';
+      '<p class="g-meta"><i></i>' + esc(f.name) + (nVars(c) ? ' · ' + nVars(c) + ' variations' : '') + '</p>' +
+      '<p class="g-seen">Seen in ' + esc(c.seen) + '</p></div></a>';
   }
 
   /* ---- 2. GALLERY PAGE ---------------------------------- */
@@ -87,7 +88,7 @@
     function matches(c){
       if(!state.q){ return true; }
       var vars = nVars(c) ? c.lesson.variations.map(function(v){ return v.name; }).join(' ') : '';
-      var hay = [c.name, FAM[c.family].name, c.serves, c.question, c.hint, c.level, vars].join(' ').toLowerCase();
+      var hay = [c.name, FAM[c.family].name, c.serves, c.question, c.hint, c.seen, vars].join(' ').toLowerCase();
       return state.q.split(/\s+/).every(function(w){ return hay.indexOf(w) !== -1; });
     }
 
@@ -219,7 +220,8 @@
       '<a href="gallery#' + f.key + '">' + esc(f.name) + '</a><span aria-hidden="true">/</span><span aria-current="page">' + esc(c.name) + '</span></nav>' +
       '<div class="c-title"><div><p class="c-fam">' + f.num + ' · ' + esc(f.name) + ' · ' + esc(f.ask) + '</p><h1>' + esc(c.name) + '</h1></div>' +
       '<div><p class="c-serves">' + esc(c.hint) + '</p>' +
-      '<div class="c-tags"><span class="c-tag">' + esc(c.level) + '</span><span class="c-tag">' + esc(c.rarity) + '</span>' + alsoTags + '</div></div></div>' +
+      '<p class="c-seen"><b>Seen in</b> ' + esc(c.seen) + '</p>' +
+      (alsoTags ? '<div class="c-tags">' + alsoTags + '</div>' : '') + '</div></div>' +
       '<figure class="c-plate"><img src="' + imgFor(c) + '" alt="Example ' + esc(lower(c.name)) + ' answering the question: ' + esc(question) + '" width="1800" height="1200">' +
       '<figcaption><q>' + esc(question) + '</q><span>' + (L ? 'Drawn from the sample data below' : 'Lesson chart') + '</span></figcaption></figure>' +
       '</div></div>';
