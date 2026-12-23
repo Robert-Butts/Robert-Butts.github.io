@@ -23,8 +23,11 @@
        and the fog opens.
     2. THE MEADOW (section#trail): the two clean lines run down
        the page past the teaching and data chapters, with the
-       route ahead shown as a dotted line, and join at the end
-       under a night sky.
+       route ahead shown as a dotted line. At the end they meet,
+       and both run on, with three new colored lines, into a new
+       and lighter fog under a night sky.
+  A small owl sits where the line begins, facing the visitor, and
+  again where the new lines start, looking out at the fog.
   The drawing is done by about-trail.js. It measures where the
   text sits and builds around it, so the text can change freely.
   Notes for editing sit above each part below.
@@ -112,15 +115,20 @@
 .js-anim .ab-trail .ab-ch{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
 .js-anim .ab-trail .ab-ch.in{opacity:1; transform:none}
 
-/* THE END: under the night sky, where the two lines meet */
-.ab-trail > .ab-end{width:auto; margin:0; padding:0 0 clamp(90px, 12vh, 140px)}
-.ab-summit{display:block; height:1px; margin-bottom:clamp(70px, 10vh, 110px)}
-.ab-end .about-grid{align-items:start}
-.ab-end h2{max-width:none}
+/* THE END: the last chapter, then the open stretch where the lines run on into a new fog */
+.ab-trail > .ab-end{margin-bottom:clamp(70px, 11vh, 120px)}
 .ab-end .ab-lead{font-family:var(--display); font-weight:500; font-size:clamp(1.25rem, 2vw, 1.55rem) !important; line-height:1.35 !important; color:var(--text) !important; margin-top:22px !important}
-.ab-end p:not(.ab-when){max-width:56ch}
-.ab-end .cta-row{margin-top:36px}
-.ab-photo img{width:100%; max-width:420px; height:auto; aspect-ratio:1 / 1; object-fit:cover; border-radius:var(--radius); border:1px solid var(--line)}
+.ab-end .cta-row{margin-top:32px}
+.ab-next{position:relative; height:clamp(540px, 88vh, 900px)}
+.ab-summit{display:block; height:1px}
+.ab-nfog{position:absolute; left:0; z-index:1; pointer-events:none}
+.ab-glow{z-index:1}
+html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the drawing, no empty space */
+
+/* the owl */
+.ab-owl{fill:none; stroke-linecap:round; stroke-linejoin:round}
+.ab-owl .lid{animation:abBlink 7s linear infinite}
+@keyframes abBlink{ 0%, 95.5%, 99.5%, 100%{opacity:0} 96.5%, 98.5%{opacity:1} }
 
 /* phones: the trail runs down the left edge, and every chapter sits to its right */
 @media (max-width:759px){
@@ -128,12 +136,11 @@
   .ab-journey.live .ab-ch, .ab-journey.live .ab-open{margin:0}
   .ab-journey.live .ab-open::before, .ab-journey.live .ab-ch::before{inset:-40px -24px}
   .ab-ch p:not(.ab-when){font-size:1rem; line-height:1.7}
-  .ab-trail > .ab-end{margin-left:54px; margin-right:20px}
-  .ab-end .wrap{padding:0}
-  .ab-photo img{max-width:300px}
+  .ab-next{height:clamp(460px, 74vh, 640px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .ab-star.tw{animation:none}
+  .ab-star.tw, .ab-owl .lid{animation:none}
+  .ab-owl .lid{opacity:0}
 }
 </style>
 </head>
@@ -240,7 +247,7 @@
   <article class="ab-ch" data-side="left">
     <p class="ab-when">2014 to 2021 &middot; North Carolina</p>
     <h2>How do I help students see why this matters?</h2>
-    <p>I taught for seven years and covered eight different courses, from marketing to AP Computer Science. I tried new things whenever I could. I taught personal finance before the state required it. I also worked with an energy company, the International Brotherhood of Electrical Workers (IBEW), and the Carolinas Electrical Training Institute to build an electrical apprenticeship program that helped fill the need for local electricians. I was a finalist for my school's Teacher of the Year three times.</p>
+    <p>I taught for seven years and covered eight different courses, from marketing to AP Computer Science. I tried new things whenever I could. I built personal finance into my curriculum before the state required it. I also worked with the International Brotherhood of Electrical Workers (IBEW) and the Carolinas Electrical Training Institute (CETI) to build an electrical apprenticeship program that helped fill the need for local electricians. I was a finalist for my school's Teacher of the Year three times.</p>
     <p>I also got to coach. From 2015 to 2018, I was a JV head coach and a varsity assistant. I reported our stats to the media and set up the video we used to track stats and review games. That work turned my love of basketball into a love of sports analytics.</p>
     <p>For the first time, I knew I was in the right place.</p>
   </article>
@@ -253,30 +260,23 @@
     <p>The two clues finally came together. Every day, I get to <span class="t-teach">teach</span>, and I get to work with <span class="t-data">data</span>.</p>
   </article>
 
-  <!-- 7. The end of the trail. The marker sits on the empty line just above the text. -->
-  <article class="ab-ch ab-end" data-side="center">
-    <span class="ab-summit" aria-hidden="true"></span>
-    <div class="wrap about-grid">
-      <div>
-        <h2>What will you discover?</h2>
-        <!-- EDIT: the closing paragraphs -->
-        <p class="ab-lead">I believe curiosity is a skill worth developing.</p>
-        <p>My background in education has shaped the way I approach data visualization. Both teaching and visualization require us to consider what someone already knows, what they need to understand, and how we can help them make meaningful connections.</p>
-        <p>I am particularly interested in helping analytical people feel more comfortable being creative and creative people feel more comfortable working with data. I believe there is something valuable at the intersection of those two worlds.</p>
-        <p>This website is an extension of that belief. It is a place to share my work, experiment with new ideas, and create resources that help others discover what they are capable of.</p>
-        <!-- EDIT: the two links -->
-        <div class="cta-row">
-          <a class="btn btn-primary" href="contact">Send me a message <span class="arr">&rarr;</span></a>
-          <a class="btn btn-ghost" href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
-        </div>
-      </div>
-      <!-- EDIT: the photo -->
-      <div class="ab-photo">
-        <img src="images/profile/robert-headshot.jpg" alt="Robert Butts" width="800" height="768" loading="lazy">
-      </div>
+  <!-- 7. The last chapter -->
+  <article class="ab-ch ab-end" data-side="left">
+    <h2>Where does the trail go next?</h2>
+    <!-- EDIT: the closing paragraphs -->
+    <p class="ab-lead">I believe curiosity is a skill worth developing.</p>
+    <p>It led me through the fog once, and into work I love. I am particularly interested in helping analytical people feel more comfortable being creative and creative people feel more comfortable working with data. I believe there is something valuable at the intersection of those two worlds.</p>
+    <p>There is more fog ahead, and I still do not have a map. This time, I cannot wait to see what is out there.</p>
+    <!-- EDIT: the two links -->
+    <div class="cta-row">
+      <a class="btn btn-primary" href="contact">Send me a message <span class="arr">&rarr;</span></a>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/robertmbutts/" target="_blank" rel="noopener">LinkedIn</a>
     </div>
   </article>
 
+  <!-- 8. What comes next: the two lines meet at the marker, and new ones run on into a new fog.
+       about-trail.js draws it all; this only holds the space. -->
+  <div class="ab-next" aria-hidden="true"><span class="ab-summit"></span></div>
 </section>
 
 </main>

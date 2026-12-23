@@ -22,8 +22,12 @@
 
    2. THE MEADOW (section#trail): the two clean lines run down the page
       past the teaching and data chapters, with the route ahead shown as
-      a dotted line, and join into one white line at the end, under a
-      night sky.
+      a dotted line, and meet at one point after the last chapter. From
+      there both run on, with three new colored lines, each its own way,
+      into a new and lighter fog.
+
+   A small owl sits where the line begins, facing the visitor, and again
+   where the new lines start, looking out at the fog.
 
    The text is plain HTML in about.html. This file measures where the
    text sits and builds the drawing around it, so the words can change
@@ -40,6 +44,8 @@
   var BLUE = '#75AADB';    /* the data line */
   var TANGLE = '#8E9AAB';  /* the squiggly line before it comes into focus */
   var WHITE = '#E8EDF4';   /* the turning point, and where the two lines meet */
+  var FOG_COLOR = [178, 192, 210];   /* the fog: a pale blue-gray mist */
+  var NEW = ['#B79CFF', '#F2716F', '#7FD18C'];   /* the new lines at the end: violet, red, green */
   var TOPO = '#8FC4A0';    /* the faint lines of the land in the meadow */
 
   /* ---------- small helpers ---------- */
@@ -126,6 +132,61 @@
     return m.cum[lo] + (m.cum[hi] - m.cum[lo]) * f;
   }
 
+  /* soft, billowing cloud shapes that tile, for the fog to be painted with */
+  function cloudTile(seed, PER, soft) {
+    var N = 128, c = document.createElement('canvas');
+    c.width = c.height = N;
+    var x = c.getContext('2d'), img = x.createImageData(N, N);
+    for (var py = 0; py < N; py++) for (var px = 0; px < N; px++) {
+      var u = px / N * PER, v = py / N * PER;
+      var n = noise2(u, v, seed, PER) * 0.6 + noise2(u * 2, v * 2, seed + 1, PER) * 0.28 + noise2(u * 4, v * 4, seed + 2, PER) * 0.12;
+      var o = (py * N + px) * 4;
+      img.data[o] = FOG_COLOR[0] - 10 + n * 18; img.data[o + 1] = FOG_COLOR[1] - 10 + n * 18; img.data[o + 2] = FOG_COLOR[2] - 8 + n * 16;
+      img.data[o + 3] = Math.round(smooth(0.22, 0.22 + soft, n) * 255);
+    }
+    x.putImageData(img, 0, 0);
+    /* soften it: blur the tile into a larger one, wrapping at the edges so it still tiles */
+    var B = 256, big = document.createElement('canvas');
+    big.width = big.height = B;
+    var bx = big.getContext('2d');
+    bx.imageSmoothingEnabled = true;
+    if ('filter' in bx) bx.filter = 'blur(7px)';
+    for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) bx.drawImage(c, ox * B, oy * B, B, B);
+    return big;
+  }
+
+  /* the owl: a few simple lines, sitting at x, y. From the front it faces the visitor; from behind it looks ahead. */
+  function owl(parent, x, y, scale, behind, strength) {
+    var g = make('g', { 'class': 'ab-owl', transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + scale + ')', stroke: WHITE, 'stroke-width': 1.5, opacity: strength }, parent);
+    var p = function (d, more) { var at = { d: d }; for (var k in (more || {})) at[k] = more[k]; return make('path', at, g); };
+    var DARK = '#10151C';
+    p('M-27 1 Q-8 -1.2 6 0.6 T27 0', { 'stroke-opacity': 0.6 });                           /* the perch */
+    if (behind) {
+      p('M-5.5 -8 L-4.6 12 Q0 14 4.6 12 L5.5 -8', { fill: DARK });                         /* the tail */
+      p('M-1.6 0 L-1.4 12.5 M1.6 0 L1.4 12.5', { 'stroke-opacity': 0.5, 'stroke-width': 1.1 });
+      p('M-13 -39 C-21 -33 -20.5 -13 -5 -3 Q0 -1 5 -3 C20.5 -13 21 -33 13 -39 Z', { fill: DARK });   /* the body */
+      p('M-16.5 -34 C-14 -21 -7 -10 3 -2.5 M16.5 -34 C14 -21 7 -10 -3 -2.5');              /* folded wings */
+      p('M-11.5 -27 q2 5 5 8.5 M11.5 -27 q-2 5 -5 8.5 M-5.5 -29 q2 5 5.5 8 q3.5 -3 5.5 -8', { 'stroke-opacity': 0.5, 'stroke-width': 1.1 });
+      p('M-15.5 -62 C-11.5 -59 -6 -58.5 0 -58.5 C6 -58.5 11.5 -59 15.5 -62 C18.5 -53 18 -42 11 -37.5 C5 -34.5 -5 -34.5 -11 -37.5 C-18 -42 -18.5 -53 -15.5 -62 Z', { fill: DARK });   /* the head */
+      p('M-7 -51 l1.6 2.2 M0 -53 l0 2.6 M7 -51 l-1.6 2.2 M-3.6 -45 l0.8 2.4 M3.6 -45 l-0.8 2.4', { 'stroke-opacity': 0.5, 'stroke-width': 1.1 });
+      return g;
+    }
+    p('M-17 -61 C-12 -57.5 -6 -56.5 0 -56.5 C6 -56.5 12 -57.5 17 -61 C18.5 -54 19 -48 17.5 -41 C21.5 -24 17 -5 0 -2 C-17 -5 -21.5 -24 -17.5 -41 C-19 -48 -18.5 -54 -17 -61 Z', { fill: DARK });
+    p('M-15 -57.5 C-9 -54.5 -3.5 -52 0 -46 C3.5 -52 9 -54.5 15 -57.5', { 'stroke-width': 1.3 });   /* the brow */
+    [-8, 8].forEach(function (ex) {
+      make('circle', { cx: ex, cy: -44.5, r: 5.6, 'stroke-width': 1.3 }, g);
+      make('circle', { cx: ex, cy: -44.5, r: 2.5, fill: WHITE, stroke: 'none' }, g);
+      var lid = make('g', { 'class': 'lid' }, g);
+      make('circle', { cx: ex, cy: -44.5, r: 4.9, fill: DARK, stroke: 'none' }, lid);
+      make('path', { d: 'M' + (ex - 4.4) + ' -44 Q' + ex + ' -41 ' + (ex + 4.4) + ' -44', 'stroke-width': 1.3 }, lid);
+    });
+    p('M-2 -41 L0 -36.5 L2 -41', { 'stroke-width': 1.3 });                                  /* the beak */
+    p('M-18.5 -33 C-14.5 -22 -13 -13 -9 -5.5 M18.5 -33 C14.5 -22 13 -13 9 -5.5');           /* wings at its sides */
+    p('M-5 -28 l2 2.4 l2 -2.4 M1 -28 l2 2.4 l2 -2.4 M-2 -21 l2 2.4 l2 -2.4 M-5 -14 l2 2.4 l2 -2.4 M1 -14 l2 2.4 l2 -2.4', { 'stroke-opacity': 0.55, 'stroke-width': 1.1 });
+    p('M-5 -2 L-5 1 M5 -2 L5 1');
+    return g;
+  }
+
   /* =========================================================
      1. THE JOURNEY
      ========================================================= */
@@ -155,32 +216,9 @@
     var FS = 0.5;   /* the fog is drawn at half size, since it is soft anyway */
 
     /* ---- EDIT: the fog ---- */
-    var FOG_COLOR = [178, 192, 210];        /* a pale blue-gray mist */
     var SLATE = [27, 35, 45];               /* the sky inside the fog */
     var NIGHT = [14, 17, 22];               /* the sky once the fog opens (the site's own dark) */
 
-    /* soft, billowing cloud shapes that tile, for the fog to be painted with */
-    function cloudTile(seed, PER, soft) {
-      var N = 128, c = document.createElement('canvas');
-      c.width = c.height = N;
-      var x = c.getContext('2d'), img = x.createImageData(N, N);
-      for (var py = 0; py < N; py++) for (var px = 0; px < N; px++) {
-        var u = px / N * PER, v = py / N * PER;
-        var n = noise2(u, v, seed, PER) * 0.6 + noise2(u * 2, v * 2, seed + 1, PER) * 0.28 + noise2(u * 4, v * 4, seed + 2, PER) * 0.12;
-        var o = (py * N + px) * 4;
-        img.data[o] = FOG_COLOR[0] - 10 + n * 18; img.data[o + 1] = FOG_COLOR[1] - 10 + n * 18; img.data[o + 2] = FOG_COLOR[2] - 8 + n * 16;
-        img.data[o + 3] = Math.round(smooth(0.22, 0.22 + soft, n) * 255);
-      }
-      x.putImageData(img, 0, 0);
-      /* soften it: blur the tile into a larger one, wrapping at the edges so it still tiles */
-      var B = 256, big = document.createElement('canvas');
-      big.width = big.height = B;
-      var bx = big.getContext('2d');
-      bx.imageSmoothingEnabled = true;
-      if ('filter' in bx) bx.filter = 'blur(7px)';
-      for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) bx.drawImage(c, ox * B, oy * B, B, B);
-      return big;
-    }
     var tileFar = cloudTile(11, 3, 0.75), tileNear = cloudTile(23, 4, 0.6);
     var patFar = null, patNear = null, patWisp = null;
     function sizeFog() {
@@ -321,6 +359,9 @@
       threads.forEach(function (m) {
         m.lineEl = make('path', { d: lineD(m.pts), stroke: 'url(#jLine' + m.d.id + ')', 'stroke-width': S.width, 'stroke-dasharray': m.L + ' ' + m.L, 'stroke-dashoffset': m.L }, g);
       });
+
+      /* the owl, where the line begins (EDIT its size here: phone, then larger screens) */
+      owl(svg, phone ? S0[0] + 6 : S0[0], S0[1] - (phone ? 6 : 12), phone ? 0.72 : 1.15, false, 0.95);
 
       /* ---------- the turning point, and the two clean lines that come out of it ---------- */
       var rg = make('radialGradient', { id: 'jFlare' }, defs);
@@ -556,8 +597,15 @@
     }
 
     function layer(cls) { return make('svg', { 'class': 'ab-layer ' + cls, 'aria-hidden': 'true', focusable: 'false' }); }
-    var topo = layer('ab-topo'), stars = layer('ab-stars'), path = layer('ab-path');
-    sec.insertBefore(path, sec.firstChild);
+    var next = sec.querySelector('.ab-next');
+    if (!next) return;
+    sec.classList.add('live');
+    var topo = layer('ab-topo'), stars = layer('ab-stars'), path = layer('ab-path'), glow = layer('ab-glow');
+    var nfog = document.createElement('canvas'), nctx = nfog.getContext && nfog.getContext('2d');
+    nfog.className = 'ab-nfog'; nfog.setAttribute('aria-hidden', 'true');
+    sec.insertBefore(glow, sec.firstChild);
+    sec.insertBefore(nfog, glow);
+    sec.insertBefore(path, nfog);
     sec.insertBefore(stars, path);
     sec.insertBefore(topo, stars);
 
@@ -582,12 +630,12 @@
       /* ---- EDIT: the shape of the meadow trail (phone, then larger screens) ---- */
       var P = phone ? { bulge: 0, sep: 3.5, width: 1.9, glow: 6, pin: 5, step: 3 } : { bulge: Math.min(W * 0.2, 290), sep: 7, width: 2.2, glow: 8, pin: 6, step: 3 };
 
-      var pins = chapters.map(function (ch) { return firstLine(pinOf(ch)); });
+      var pins = chapters.concat(next).map(function (ch) { return firstLine(pinOf(ch)); });
       var last = pins.length - 1, yEnd = pins[last], yJoin = yEnd - 0.55 * (yEnd - pins[last - 1]);
       var wp = [[0, cx]];
       for (var i = 0; i <= last; i++) {
         wp.push([pins[i], cx]);
-        if (i < last) wp.push([(pins[i] + pins[i + 1]) / 2, cx + (chapters[i].getAttribute('data-side') === 'left' ? 1 : -1) * P.bulge]);
+        if (i < last) wp.push([(pins[i] + pins[i + 1]) / 2, cx + (chapters[i].getAttribute('data-side') === 'left' ? 1 : -1) * P.bulge * (i === last - 1 ? 0.6 : 1)]);
       }
       function middle(y) {
         if (y <= wp[0][0]) return wp[0][1];
@@ -600,8 +648,8 @@
         return wp[wp.length - 1][1];
       }
 
-      empty(path); empty(topo); empty(stars);
-      size(path, W, H); size(topo, W, H);
+      empty(path); empty(topo); empty(stars); empty(glow);
+      size(path, W, H); size(topo, W, H); size(glow, W, H);
       var defs = make('defs', {}, path);
       var g = make('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, path);
 
@@ -618,19 +666,50 @@
         }
         pts.push([cx, yEnd]);
         var m = measure(pts);
-        fade(defs, 'mLine' + d[2], H, [[0, d[1], 1], [yJoin, d[1], 1], [yEnd - 8, WHITE, 1], [H, WHITE, 1]]);
-        fade(defs, 'mGlow' + d[2], H, [[0, d[1], 0.2], [yJoin, d[1], 0.2], [yEnd - 8, WHITE, 0.26], [H, WHITE, 0.26]]);
+        fade(defs, 'mLine' + d[2], H, [[0, d[1], 1], [yEnd - 70, d[1], 1], [yEnd - 6, WHITE, 1], [H, WHITE, 1]]);
+        fade(defs, 'mGlow' + d[2], H, [[0, d[1], 0.2], [yEnd - 70, d[1], 0.2], [yEnd - 6, WHITE, 0.26], [H, WHITE, 0.26]]);
         m.id = d[2]; m.color = d[1];
         return m;
       });
       threads.forEach(function (m) { m.glowEl = make('path', { d: lineD(m.pts), stroke: 'url(#mGlow' + m.id + ')', 'stroke-width': P.glow, 'stroke-dasharray': m.L + ' ' + m.L, 'stroke-dashoffset': m.L }, g); });
       threads.forEach(function (m) { m.lineEl = make('path', { d: lineD(m.pts), stroke: 'url(#mLine' + m.id + ')', 'stroke-width': P.width, 'stroke-dasharray': m.L + ' ' + m.L, 'stroke-dashoffset': m.L }, g); });
 
+      /* ---- EDIT: the lines that run on from the meeting point into the new fog ----
+         to: where each one is heading, as a share of the screen width (phone, then larger screens)
+         sway: how far it wanders on the way (minus starts left, plus starts right); turns: how many times it changes its mind
+         late: how long after the others it sets out */
+      var open = H - yEnd;
+      var ways = [
+        { color: NEW[0], to: phone ? 0.1 : 0.02, sway: phone ? 0.1 : 0.03, turns: 1.6, late: 70 },
+        { color: AMBER, to: phone ? 0.3 : 0.33, sway: phone ? -0.03 : -0.07, turns: 1.2, late: 0 },
+        { color: NEW[1], to: phone ? 0.86 : 0.7, sway: phone ? -0.08 : -0.085, turns: 1.9, late: 120 },
+        { color: BLUE, to: phone ? 0.56 : 0.56, sway: phone ? 0.1 : 0.09, turns: 1.3, late: 0 },
+        { color: NEW[2], to: phone ? 1.08 : 1.02, sway: phone ? 0.06 : 0.035, turns: 2.3, late: 40 }
+      ].map(function (w, i) {
+        var pts = [], reach = open * 0.97, wob = wobble(50 + i * 7);
+        for (var t = 0; t <= 1.0001; t += 0.008) {
+          var e = Math.pow(t, 1.55);
+          pts.push([cx + (w.to * W - cx) * e + W * w.sway * Math.sin(Math.PI * w.turns * t) * t * (2 - t) + W * 0.012 * wob(t * 5) * t, yEnd + reach * t]);
+        }
+        var m = measure(pts), a = yEnd + open * 0.42, b = yEnd + open * 0.93;
+        m.late = w.late; m.color = w.color;
+        fade(defs, 'nLine' + i, H, [[0, WHITE, 1], [yEnd, WHITE, 1], [yEnd + 46, w.color, 1], [a, w.color, 1], [b, w.color, 0], [H, w.color, 0]]);
+        var line = function (parent, width, strength) {
+          return make('path', { d: lineD(pts), fill: 'none', stroke: 'url(#nLine' + i + ')', 'stroke-width': width, 'stroke-opacity': strength, 'stroke-linecap': 'round', 'stroke-dasharray': m.L + ' ' + m.L, 'stroke-dashoffset': m.L }, parent);
+        };
+        /* the line itself sits behind the fog; the soft light around it shines through in front */
+        m.els = [line(g, P.glow, 0.2), line(g, P.width, 1), line(glow, phone ? 26 : 44, 0.05), line(glow, phone ? 13 : 20, 0.09), line(glow, P.width, 0.55)];
+        return m;
+      });
+
+      /* the owl, beside the meeting point, looking out at the fog */
+      owl(path, phone ? cx + 58 : cx - 92, yEnd + (phone ? 30 : 34), phone ? 0.66 : 0.95, true, 0.8);
+
       var halo = make('circle', { 'class': 'ab-halo', cx: cx, cy: yEnd, r: phone ? 16 : 24 }, path);
       var marks = pins.map(function (y, i) {
         return { el: make('circle', { 'class': 'ab-pin', cx: middle(y).toFixed(1), cy: y.toFixed(1), r: i === last ? P.pin + 1.5 : P.pin }, path), y: y };
       });
-      threads.forEach(function (m) { m.head = make('circle', { 'class': 'ab-head', r: phone ? 3 : 3.5, fill: m.color, opacity: 0 }, path); });
+      threads.concat(ways).forEach(function (m) { m.head = make('circle', { 'class': 'ab-head', r: phone ? 3 : 3.5, fill: m.color, opacity: 0 }, path); });
 
       /* the lines of the land: wide and gentle, like a high meadow */
       (function () {
@@ -670,15 +749,59 @@
         var top = Math.max(0, yEnd - (phone ? 520 : 680)), h = H - top, r = makeRand(31), count = phone ? 55 : 120;
         size(stars, W, h, top);
         for (var i = 0; i < count; i++) {
-          var x = r() * W, y = r() * h, o = (0.2 + r() * 0.55) * smooth(0, h * 0.4, y), tw = r() < 0.3;
+          var x = r() * W, y = r() * h, o = (0.2 + r() * 0.55) * smooth(0, h * 0.4, y) * (1 - smooth(yEnd + open * 0.3, yEnd + open * 0.7, y + top)), tw = r() < 0.3;
           var st = make('circle', { 'class': 'ab-star' + (tw ? ' tw' : ''), cx: x.toFixed(1), cy: y.toFixed(1), r: (0.5 + Math.pow(r(), 3) * 1.3).toFixed(2), fill: r() < 0.12 ? BLUE : WHITE, opacity: o.toFixed(2) }, stars);
           if (tw) st.setAttribute('style', '--o:' + o.toFixed(2) + ';--d:' + (2 + r() * 3).toFixed(1) + 's;--dl:' + (-r() * 4).toFixed(1) + 's');
         }
       })();
 
-      T = { threads: threads, marks: marks, halo: halo, ahead: aheadEl, yEnd: yEnd };
+      /* the new fog covers the open stretch below the meeting point */
+      var fh = Math.ceil(open);
+      nfog.style.top = Math.floor(yEnd) + 'px'; nfog.style.width = W + 'px'; nfog.style.height = fh + 'px';
+      nfog.width = Math.ceil(W / 2); nfog.height = Math.ceil(fh / 2);
+
+      T = { threads: threads, ways: ways, marks: marks, halo: halo, ahead: aheadEl, yEnd: yEnd, open: open };
+      drawFog();
       headY = reduce ? 1e9 : target();
       apply(headY);
+    }
+
+    /* the new fog: the same clouds as the first one, but lighter, and thin at the top so the lines enter it slowly */
+    var tiles = null, drift = 0;
+    function drawFog() {
+      if (!nctx || !T) return;
+      var w = nfog.width, h = nfog.height;
+      if (!tiles) tiles = [cloudTile(11, 3, 0.75), cloudTile(23, 4, 0.6)];
+      nctx.globalCompositeOperation = 'source-over'; nctx.globalAlpha = 1;
+      nctx.clearRect(0, 0, w, h);
+      nctx.fillStyle = 'rgba(' + FOG_COLOR.join(',') + ',0.16)'; nctx.fillRect(0, 0, w, h);
+      /* ---- EDIT: how strong each layer of fog is, its size, and its speed ---- */
+      [[0, 0.44, 2.3, 0.6], [1, 0.34, 1.25, -1.1]].forEach(function (f) {
+        var S = 256 * f[2], x0 = ((drift * f[3]) % S + S) % S - S;
+        nctx.save();
+        nctx.globalAlpha = f[1]; nctx.translate(x0, 0); nctx.scale(f[2], f[2]);
+        nctx.fillStyle = nctx.createPattern(tiles[f[0]], 'repeat');
+        nctx.fillRect(0, 0, (w + S) / f[2], h / f[2]);
+        nctx.restore();
+      });
+      nctx.globalAlpha = 1; nctx.globalCompositeOperation = 'destination-in';
+      var m = nctx.createLinearGradient(0, 0, 0, h);
+      m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(0.2, 'rgba(0,0,0,0.05)'); m.addColorStop(0.62, 'rgba(0,0,0,0.8)'); m.addColorStop(0.8, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0.75)');
+      nctx.fillStyle = m; nctx.fillRect(0, 0, w, h);
+    }
+    /* it drifts while it is on the screen */
+    if (!reduce && nctx && 'IntersectionObserver' in window) {
+      var fogOn = false, fogRaf = 0, fogLast = 0;
+      var fogTick = function (now) {
+        fogRaf = 0;
+        if (!fogOn || document.hidden) { fogLast = 0; return; }
+        drift += fogLast ? Math.min((now - fogLast) / 1000, 0.05) * 7 : 0; fogLast = now;
+        drawFog();
+        fogRaf = requestAnimationFrame(fogTick);
+      };
+      var fogKick = function () { if (fogOn && !fogRaf) fogRaf = requestAnimationFrame(fogTick); };
+      new IntersectionObserver(function (es) { fogOn = es[es.length - 1].isIntersecting; fogKick(); }).observe(nfog);
+      document.addEventListener('visibilitychange', fogKick);
     }
 
     /* how far down the lines are drawn. As the section first comes up from the bottom of the screen,
@@ -696,6 +819,14 @@
         var tip = pointAt(m, len);
         m.head.setAttribute('cx', tip[0].toFixed(1)); m.head.setAttribute('cy', tip[1].toFixed(1));
         m.head.setAttribute('opacity', len > 1 && len < m.L - 4 ? 1 : 0);
+      });
+      T.ways.forEach(function (m) {
+        /* the late ones set out behind the others, and catch up before the end */
+        var k = clamp((y - T.yEnd) / T.open, 0, 1), len = lengthAtY(m, y - m.late * (1 - k)), off = (m.L - len).toFixed(1), vis = len > 0.5 ? 'visible' : 'hidden';
+        m.els.forEach(function (el) { el.setAttribute('stroke-dashoffset', off); el.setAttribute('visibility', vis); });
+        var tip = pointAt(m, len);
+        m.head.setAttribute('cx', tip[0].toFixed(1)); m.head.setAttribute('cy', tip[1].toFixed(1));
+        m.head.setAttribute('opacity', len > 1 ? (1 - smooth(0.4, 0.75, (tip[1] - T.yEnd) / T.open)).toFixed(2) : 0);
       });
       T.marks.forEach(function (m) { m.el.classList.toggle('on', y >= m.y - 2); });
       T.halo.classList.toggle('on', y >= T.yEnd - 2);

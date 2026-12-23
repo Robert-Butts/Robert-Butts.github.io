@@ -443,6 +443,7 @@ body.menu-open{overflow:hidden}
 .side-card a.big{font-family:var(--display); font-weight:600; font-size:1.15rem; color:var(--text); word-break:break-all; transition:color .18s ease}
 .side-card a.big:hover{color:var(--blue)}
 .side-card p{color:var(--muted); font-size:.92rem; margin-top:8px}
+.side-card .side-say{margin-top:0; font-family:var(--display); font-weight:500; font-size:1.22rem; line-height:1.38; color:var(--text)}
 
 /* ---------- 20. PRACTICE HUB ---------- */
 .hub-grid{display:grid; grid-template-columns:repeat(2, 1fr); gap:22px; perspective:1200px}

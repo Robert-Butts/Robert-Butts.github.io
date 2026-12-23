@@ -51,7 +51,7 @@
 
   /* ---- EDIT: timing, in seconds ---- */
   var CLOUD = 5.5;                                  /* the cloud turns on its own */
-  var SAY_A = 2, SAY_B = 4;                         /* when the two parts of the message in the bar appear */
+  var SAY_A = 2;                                    /* when the message in the bar appears */
   var FALL = 2.6;                                   /* the points fall onto the grid */
   var PAUSE = 1.5;                                  /* the calm after the points land, before the first shape rises */
   var BUILD = 2.1, HOLD = 2.3, BREAK = 1.3, STEP = 4.6;   /* each project's shape; a new one starts every STEP seconds */
@@ -501,8 +501,8 @@
       : 'See all six projects \u2192';
   };
   var remember = function () { try { sessionStorage.setItem('rb-home-seen', '1'); } catch (e) { /* storage blocked */ } };
-  /* the message in the bar: which of its two parts are showing (index.html styles .say-a and .say-b) */
-  var tell = function (a, b) { docEl.classList.toggle('say-a', a); docEl.classList.toggle('say-b', b); };
+  /* the message in the bar: whether it is showing (index.html styles .say-a) */
+  var tell = function (on) { docEl.classList.toggle('say-a', on); };
 
   /* from wherever things are now to all six together */
   var toFinal = function (fromFloor) {
@@ -512,7 +512,7 @@
       grid: mode === 'intro' ? gridAt(mt) : gridMat.opacity / 0.55 };
     if (fromFloor) { snap.grid = 0; snap.cloudK = 0; }
     mode = 'final'; mt = 0;
-    showLinks('all'); setButton(); remember(); tell(true, true);
+    showLinks('all'); setButton(); remember(); tell(true);
     hero.classList.add('is-final'); layout();
   };
   /* from all six back to the start */
@@ -522,7 +522,7 @@
     snap = { from: from, a: fa, cam: CAM };
     mode = 'replay'; mt = 0; hover = -1;
     hero.classList.remove('is-final'); layout();
-    showLinks(-1); setButton(); tell(false, false);
+    showLinks(-1); setButton(); tell(false);
   };
 
   var drawFinal = function (t, still) {
@@ -596,7 +596,7 @@
         drawSequence(mt);
         var i = shownAt(mt);
         showLinks(i, true);
-        tell(mt >= SAY_A, mt >= SAY_B);
+        tell(mt >= SAY_A);
         aimCamera(CAM);
         root.updateMatrixWorld();
         if (i >= 0) placeLink(i, single, capS);
@@ -695,5 +695,5 @@
   window.HOME_HERO = { skip: skip, replay: function () { if (mode === 'final') replay(); }, mode: function () { return mode; }, time: function () { return mt; },
     view: function () { return CAM ? { s: CAM.s, fov: CAM.fov } : null; }, cloud: function () { return L.cloud.s; },
     lit: function () { var n = 0; for (var k = 0; k < NT; k++) if (A[k] > 0) n++; return n; },
-    times: { SAY_A: SAY_A, SAY_B: SAY_B, CLOUD: CLOUD, FALL: FALL, TSEQ: TSEQ } };
+    times: { SAY_A: SAY_A, CLOUD: CLOUD, FALL: FALL, TSEQ: TSEQ } };
 })();
