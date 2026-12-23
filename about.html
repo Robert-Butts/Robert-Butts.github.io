@@ -23,11 +23,9 @@
        and the fog opens.
     2. THE MEADOW (section#trail): the two clean lines run down
        the page past the teaching and data chapters, with the
-       route ahead shown as a dotted line. At the end they meet,
-       and both run on, with three new colored lines, into a new
+       route ahead shown as a dotted line. Beside the last question
+       they meet, and both run on, with three new colored lines, into a new
        and lighter fog under a night sky.
-  A small owl sits where the line begins, facing the visitor, and
-  again where the new lines start, looking out at the fog.
   The drawing is done by about-trail.js. It measures where the
   text sits and builds around it, so the text can change freely.
   Notes for editing sit above each part below.
@@ -115,20 +113,14 @@
 .js-anim .ab-trail .ab-ch{opacity:0; transform:translateY(22px); transition:opacity .8s ease, transform .9s cubic-bezier(.2,.8,.2,1)}
 .js-anim .ab-trail .ab-ch.in{opacity:1; transform:none}
 
-/* THE END: the last chapter, then the open stretch where the lines run on into a new fog */
+/* THE END: the last chapter, where the lines split, then the open stretch where they run on into a new fog */
 .ab-trail > .ab-end{margin-bottom:clamp(70px, 11vh, 120px)}
 .ab-end .ab-lead{font-family:var(--display); font-weight:500; font-size:clamp(1.25rem, 2vw, 1.55rem) !important; line-height:1.35 !important; color:var(--text) !important; margin-top:22px !important}
 .ab-end .cta-row{margin-top:32px}
-.ab-next{position:relative; height:clamp(540px, 88vh, 900px)}
-.ab-summit{display:block; height:1px}
+.ab-next{position:relative; height:clamp(440px, 70vh, 740px)}
 .ab-nfog{position:absolute; left:0; z-index:1; pointer-events:none}
 .ab-glow{z-index:1}
 html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the drawing, no empty space */
-
-/* the owl */
-.ab-owl{fill:none; stroke-linecap:round; stroke-linejoin:round}
-.ab-owl .lid{animation:abBlink 7s linear infinite}
-@keyframes abBlink{ 0%, 95.5%, 99.5%, 100%{opacity:0} 96.5%, 98.5%{opacity:1} }
 
 /* phones: the trail runs down the left edge, and every chapter sits to its right */
 @media (max-width:759px){
@@ -139,8 +131,7 @@ html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the 
   .ab-next{height:clamp(460px, 74vh, 640px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .ab-star.tw, .ab-owl .lid{animation:none}
-  .ab-owl .lid{opacity:0}
+  .ab-star.tw{animation:none}
 }
 </style>
 </head>
@@ -274,9 +265,9 @@ html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the 
     </div>
   </article>
 
-  <!-- 8. What comes next: the two lines meet at the marker, and new ones run on into a new fog.
+  <!-- 8. What comes next: the lines that split beside the last chapter spread out into a new fog.
        about-trail.js draws it all; this only holds the space. -->
-  <div class="ab-next" aria-hidden="true"><span class="ab-summit"></span></div>
+  <div class="ab-next" aria-hidden="true"></div>
 </section>
 
 </main>
