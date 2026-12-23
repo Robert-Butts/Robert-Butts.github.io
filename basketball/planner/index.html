@@ -609,7 +609,7 @@ function sample(){
  a.items=[['Team meeting',5],['Dynamic warm-up',10],['DR-02',8],['HP-01',12],['Water break',3],['HP-04',8],['DR-05',12],['Water break',3],['Live scrimmage',14],['Free throws',10],['Team meeting',5]].map(([name,min])=>({... (name==='Free throws'?makeOrg(5):find(name)?drillItem(find(name)):custom(name)),min}));
  a.targets={'Defensive rebounding':20,'Help and recovery':20,'Communication and leadership':10};a.items[8].tags=['Communication and leadership'];a.items[0].notes='Name the three rebounding jobs. Ask who takes the free opponent after help.';a.items[3].ids.push('HP-05');a.items[6].ids.push('DR-03');a.items[8].notes='No bonus points. Tally how often we find every threat at release.';a.items[10].name='Team reflection';a.items[10].notes='Who created a rebound for a teammate?';return a
 }
-let practice=fresh(),archive=[],isBuilder=true,prior=null,editAt=-1,pending=null,printLong=false,dragId=-1;
+let practice=fresh(),archive=[],isBuilder=true,prior=null,editAt=-1,pending=null,dragId=-1;
 function validate(t){
  if(!t||typeof t.start!=='string'||typeof t.date!=='string'||typeof t.title!=='string'||!Array.isArray(t.items)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t.start)||!/^\d{4}-\d\d-\d\d$/.test(t.date))throw Error();
  const inRange=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
@@ -939,19 +939,78 @@ function edit(i,item){
  panel(i<0?'Add an activity':'Edit block','<form class="fields" id="editForm" novalidate><label class="wide">Activity<input required maxlength="90" name="name" value="'+esc(item.name)+'"></label><label>Category<select name="cat">'+choose(Object.keys(cats),item.cat)+'</select></label>'+val('min','Minutes',180)+(x?'<label class="wide">Drill version<select name="v" id="setv">'+[0,1,2].map(j=>'<option value="'+j+'" '+(item.v===j?'selected':'')+'>'+version(x,j).name+'</option>').join('')+'</select></label><p class="wide" id="vrule">'+version(x,item.v).rule+'</p>':'')+edit9(item)+val('p','Physical · 1–5',5)+val('m','Mental · 1–5',5)+'<label class="wide">Coaching notes<textarea name="notes" rows="3">'+esc(item.notes)+'</textarea></label>'+applyControl('Apply to timeline')+'</form>')
 }
 function printPlan(){
- if(hub==='book')return printBook10();
+ $('paper').innerHTML=planMarkup23(false)
+}
+function planMarkup23(printLong){
+ if(hub==='book')return bookMarkup23();
  let off=0;
- $('paper').innerHTML='<div id="overview"><h1>'+esc(practice.title)+'</h1><p>'+esc($('when').textContent)+'</p><p>'+activeGoals().map(g=>esc(g)+' · '+tagMinutes(g)+' min planned'+(practice.targets?.[g]?' (goal '+practice.targets[g]+' min)':'')).join(' &nbsp; | &nbsp; ')+'</p><p>'+esc(practice.context)+'</p>'+(practice.opponent?'<p><b>vs. '+esc(practice.opponent)+' · '+prepCount9()+' min of prep</b> · '+obs9().map(n=>tendencies9[n]).join(', ')+'<br>'+esc(practice.scoutNote)+'</p>':'')+'<b>'+timeAt()+' – '+timeAt(mins())+' · '+mins()+' / '+practice.duration+' min</b><table><thead><tr><th>Time</th><th>Min</th><th>Activity / cue</th><th>Physical</th><th>Mental</th></tr></thead><tbody>'+practice.items.map(y=>{let h=timeAt(off);off+=y.min;let x=find(y.ids[0]);return '<tr><td>'+h+'</td><td>'+y.min+'</td><td style="border-left:4px solid '+cats[y.cat]+'"><b>'+esc(y.name)+'</b>'+(y.scheme?'<br>'+visible9(y):y.prep9?' · Opponent prep':'')+(x?' · '+version(x,y.v).name+'<br>'+y.ids.map(id=>find(id).cue).join(' '):'')+(y.org?'<br>'+brief(y)+'<br>'+formats[y.org.k].rules[y.org.rule]+' '+points(y.org):'')+' '+esc(y.notes)+'</td><td>'+y.p+'</td><td>'+y.m+'</td></tr>'}).join('')+'</tbody></table><p>Allocation · '+Object.entries(metrics().allocation).map(([k,n])=>k+' '+n+' min').join(' / ')+'</p></div>'+(printLong?practice.items.map((y,i)=>{let x=find(y.ids[0]);if(y.scheme)return '<section><h2>'+(i+1)+' · '+esc(y.name)+'</h2><p>'+y.min+' min · '+visible9(y)+'</p><p>'+esc(y.notes)+'</p>'+lesson9(get9(y.scheme),true)+'</section>';if(y.org)return rotationPrint(y,i);return x?'<section><h2>'+(i+1)+' · '+esc(y.name)+'</h2><p>'+y.min+' min · '+x.players+' players · '+x.space+' · 1 ball · '+x.hoop+' basket(s)</p><p>'+version(x,y.v).name+' · '+version(x,y.v).rule+'</p><p>'+esc(y.notes)+'</p>'+trace(x,0,'print')+instructions(x)+y.ids.map(id=>notes(find(id))).join('')+'</section>':''}).join(''):'')
+ return '<div id="overview"><h1>'+esc(practice.title)+'</h1><p>'+esc($('when').textContent)+'</p><p>'+activeGoals().map(g=>esc(g)+' · '+tagMinutes(g)+' min planned'+(practice.targets?.[g]?' (goal '+practice.targets[g]+' min)':'')).join(' &nbsp; | &nbsp; ')+'</p><p>'+esc(practice.context)+'</p>'+(practice.opponent?'<p><b>vs. '+esc(practice.opponent)+' · '+prepCount9()+' min of prep</b> · '+obs9().map(n=>tendencies9[n]).join(', ')+'<br>'+esc(practice.scoutNote)+'</p>':'')+'<b>'+timeAt()+' – '+timeAt(mins())+' · '+mins()+' / '+practice.duration+' min</b><table><thead><tr><th>Time</th><th>Min</th><th>Activity / cue</th><th>Physical</th><th>Mental</th></tr></thead><tbody>'+practice.items.map(y=>{let h=timeAt(off);off+=y.min;let x=find(y.ids[0]);return '<tr><td>'+h+'</td><td>'+y.min+'</td><td style="border-left:4px solid '+cats[y.cat]+'"><b>'+esc(y.name)+'</b>'+(y.scheme?'<br>'+visible9(y):y.prep9?' · Opponent prep':'')+(x?' · '+version(x,y.v).name+'<br>'+y.ids.map(id=>find(id).cue).join(' '):'')+(y.org?'<br>'+brief(y)+'<br>'+formats[y.org.k].rules[y.org.rule]+' '+points(y.org):'')+' '+esc(y.notes)+'</td><td>'+y.p+'</td><td>'+y.m+'</td></tr>'}).join('')+'</tbody></table><p>Allocation · '+Object.entries(metrics().allocation).map(([k,n])=>k+' '+n+' min').join(' / ')+'</p></div>'+(printLong?practice.items.map((y,i)=>{let x=find(y.ids[0]);if(y.scheme)return '<section><h2>'+(i+1)+' · '+esc(y.name)+'</h2><p>'+y.min+' min · '+visible9(y)+'</p><p>'+esc(y.notes)+'</p>'+lesson9(get9(y.scheme),true)+'</section>';if(y.org)return rotationPrint(y,i);return x?'<section><h2>'+(i+1)+' · '+esc(y.name)+'</h2><p>'+y.min+' min · '+x.players+' players · '+x.space+' · 1 ball · '+x.hoop+' basket(s)</p><p>'+version(x,y.v).name+' · '+version(x,y.v).rule+'</p><p>'+esc(y.notes)+'</p>'+trace(x,0,'print')+instructions(x)+y.ids.map(id=>notes(find(id))).join('')+'</section>':''}).join(''):'')
 }
 function rotationPrint(y,i){
  let r=lineup(y),o=y.org,d=r.d;
  return '<section><h2>'+(i+1)+' · '+esc(y.name)+'</h2><p>'+y.min+' min · '+brief(y)+'</p><b>'+d.focus+'</b>'+guidance(y)+'<p>'+esc(y.notes)+'</p>'+(r.error?'':'<p>Assignments · '+r.groups.map((g,i)=>(o.k?'Basket '+(i+1):'Full court')+' · P'+g.join(', P')).join('<br>')+'</p><div class="playprint">'+sequence(r.groups[0],o).filter((f,j)=>!f.turn||j===(o.k===0?6:o.k===3?4:3)).map(f=>'<div>'+rotationCourt(o.k,f)+esc(f.msg)+'</div>').join('')+'</div>')+'</section>'
 }
 function sheet(){
- if($('sheet14').open){$('paper').innerHTML=content14();$('paper').querySelectorAll('.act14').forEach(d=>d.open=true);return}
+ if($('sheet14').open){$('paper').innerHTML=content14(true);return}
  printPlan()
 }
-function printNow(long){printLong=long;printPlan();window.print()}
+// The planner and its live library never need to be printed by the Print buttons.
+// Build a single independent document with no planner scripts or external assets.
+function printDocument23(body,title){
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+ <title>${esc(title)}</title><style>
+ *{box-sizing:border-box}body{margin:0;color:#152636;background:white;font:10pt/1.28 Arial,sans-serif;overflow-wrap:anywhere}
+ main{max-width:8.5in;margin:auto;padding:16px}
+ nav{background:#152636;color:white;display:flex;align-items:center;justify-content:center;gap:14px;padding:10px;flex-wrap:wrap}
+ button{color:white;background:transparent;border:1px solid #b6cadd;border-radius:5px;padding:10px 14px;font:600 15px Arial;cursor:pointer;min-height:44px}
+ #send{background:#fff;color:#152636}button:disabled{opacity:.5}
+ h1{font-size:17pt;margin:0 0 6pt}h2{font-size:15pt;margin:4pt 0}h3{font-size:11pt;margin:9pt 0 2pt}
+ p,.focus14,.end14{margin:4pt 0}ol{padding-left:18pt}li{margin:3pt 0}
+ table{table-layout:fixed;width:100%;border-collapse:collapse;margin:6pt 0;font-size:9pt}
+ th,td{border-bottom:1px solid #bcc5ce;text-align:left;padding:4pt 3pt;vertical-align:top}
+ th{border-top:1px solid #456}th:first-child{width:53pt}th:nth-child(2){width:28pt}
+ th:nth-child(4){width:48pt}th:nth-child(5){width:42pt}
+ td:nth-child(4),td:nth-child(5){text-align:center}
+ .item14{padding:5pt 0;border-top:1px solid #aaa}.when14,.len14{font-weight:bold;display:inline-block}
+ .when14{width:60pt}.len14{float:right}.paper14{margin-left:60pt}.lines14{margin:12pt 0;border-bottom:1px solid #aaa;padding-bottom:28pt}
+ svg{display:block;width:46%;height:auto;margin:6pt auto}
+ .grid21{display:none}.floor21,.floor21 path,.floor21 circle{stroke:#566677}
+ [stroke="#e3edf9"]{stroke:#142637}[fill="#e3edf9"]{fill:#142637}
+ .playprint>div{display:inline-block;vertical-align:top;width:49%;padding:5pt;font-size:9pt}
+ .playprint svg{width:100%}
+ @media screen and (max-width:560px){main{padding:10px;overflow-x:auto}table{min-width:545px}.playprint>div,svg{width:100%}}
+ @page{margin:12mm}
+ @media print{nav{display:none}main{max-width:none;padding:0}main>section+section,#overview+section{break-before:page}
+ tr,.item14,.playprint>div,svg{break-inside:avoid}h1,h2,h3{break-after:avoid}body{color:black}}
+ </style></head><body><nav><button id="send" onclick="this.disabled=true;try{window.print()}finally{setTimeout(()=>this.disabled=false,800)}">Print or save PDF</button><button onclick="window.close()">Close preview</button></nav><main>${body}</main><\/body></html>`
+}
+let lastPreview23=0;
+function printNow(long=false,guide=false){
+ const now=Date.now();
+ if(now-lastPreview23<900)return;
+ lastPreview23=now;
+ stopPlay();
+ $('manage').open=false;
+ const title=hub==='book'?'My Playbook':practice.title;
+ const body=guide?content14(true):planMarkup23(long);
+ const html=printDocument23(body,title);
+ const preview=window.open('','_blank');
+ if(preview){
+   preview.opener=null;
+   preview.document.open();
+   preview.document.write(html);
+   preview.document.close();
+   return;
+ }
+ // A blocked new tab must never fall back to printing the live application.
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+ link.download='practice-print-preview.html';link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+ alert('The browser blocked the preview tab. Open practice-print-preview.html from your downloads to print.');
+}
+
 function shift(i,j){
  if(j<0||j>=practice.items.length||i===j)return;
  rememberPlan();practice.items.splice(j,0,...practice.items.splice(i,1));commit();
@@ -1693,7 +1752,7 @@ const traits10={
  'Off-ball movement':['flex','five','box','stack']
 };
 const defaults10=['players','coaches','baskets','space','duration','start','season'],hubKey='fieldguide.team.15';
-let seed10=null,club=null,book=[],hub='',editing10=null,filter10='All',text10='',notice10='',print10=false;
+let seed10=null,club=null,book=[],hub='',editing10=null,filter10='All',text10='',notice10='';
 function store10(){
  try{localStorage.setItem(hubKey,JSON.stringify({club,book}));return true}catch{return false}
 }
@@ -1837,8 +1896,8 @@ function sync10(){
  $('teamTab').setAttribute('aria-pressed',hub==='team');$('bookTab').setAttribute('aria-pressed',hub==='book');
  if(hub){$('home').setAttribute('aria-pressed',false);$('collection').setAttribute('aria-pressed',false);$('builder').hidden=true;$('catalog').hidden=true;page10()}
 }
-function printBook10(){
- $('paper').innerHTML=book.map(({y,main,vs},i)=>'<section><small>'+esc(club?.name||'My Playbook')+' · '+(i+1)+' / '+book.length+(main?' · Primary':'')+'</small><h2>'+esc(y.name)+'</h2><p>'+visible9(y)+'</p><p>'+esc(y.notes)+'</p><p>'+[...new Set([...get9(y.scheme).vs,...vs])].map(k=>tendencies9[k]).join(' · ')+'</p>'+lesson9(get9(y.scheme),true)+'</section>').join('')
+function bookMarkup23(){
+ return book.map(({y,main,vs},i)=>'<section><small>'+esc(club?.name||'My Playbook')+' · '+(i+1)+' / '+book.length+(main?' · Primary':'')+'</small><h2>'+esc(y.name)+'</h2><p>'+visible9(y)+'</p><p>'+esc(y.notes)+'</p><p>'+[...new Set([...get9(y.scheme).vs,...vs])].map(k=>tendencies9[k]).join(' · ')+'</p>'+lesson9(get9(y.scheme),true)+'</section>').join('')
 }
 function new10(){
  const old=practice;let form;
@@ -1857,7 +1916,7 @@ document.addEventListener('click',e=>{
  if(a==='find'){go10('');open7(practice.items.length,false,'Suggested');return}
  if(a==='create'){text10='';filter10='All';playEdit10();return}
  if(a==='browse'){hub='';isBuilder=false;modes.library='systems';$('q').value='';group9='All';render();window.scrollTo(0,0);return}
- if(a==='print'){printBook10();window.print();return}
+ if(a==='print')return printNow()
  if(a==='backup'){
  let x=document.createElement('a');x.href=URL.createObjectURL(new Blob([JSON.stringify({club,book},null,2)],{type:'application/json'}));x.download='team-playbook.json';x.click();setTimeout(()=>URL.revokeObjectURL(x.href),5000);return
  }
@@ -2224,13 +2283,14 @@ function detail14(y,i){
  }
  return text+(fig.length?'<details class="fig14"><summary>View walkthrough · '+fig.length+' steps</summary>'+fig.map(([svg,msg],n)=>'<figure>'+svg+'<figcaption><b>'+(n+1)+'.</b> '+esc(msg)+'</figcaption></figure>').join('')+'</details>':'')
 }
-function content14(){
+function content14(printOnly=false){
  let time=0,base=+new Date(practice.date+'T'+practice.start+':00'),end=mins(),goals=activeGoals();
  let rows=practice.items.map((y,i)=>{
  let at=time;time+=y.min;
  let x=find(y.ids[0]),r=get9(y.scheme),d=y.org&&formats[y.org.k];
  let cue=y.shared14||x?.cue||r?.cue||d?.focus||'',warn=issue7(y);
  let notes=[y.notes,y.staff14].filter(Boolean);
+ if(printOnly)return '<div class="item14"><span class="len14">'+y.min+' min</span><span class="when14">'+esc(timeAt(at))+'</span><b>'+esc(y.name)+'</b><div class="paper14">'+esc([warn?'Check setup · '+warn:'',cue,...notes].filter(Boolean).join(' · '))+'</div></div>';
  let extra=detail14(y,i);
  return '<div class="item14"><details class="act14" data-from="'+(base+at*60000)+'" data-to="'+(base+time*60000)+'"><summary><span class="when14">'+esc(timeAt(at))+'</span><span><b>'+esc(y.name)+'</b></span><span class="len14">'+y.min+' min</span></summary>'+
  '<div class="txt14"><b>Until '+esc(timeAt(time))+'</b>'+(warn?'<p>Check setup · '+esc(warn)+'</p>':'')+(cue?'<p class="point14">'+esc(cue)+'</p>':'')+notes.map(v=>'<p>'+esc(v)+'</p>').join('')+extra+'</div>'+
@@ -2248,7 +2308,7 @@ $('open14').onclick=()=>{
 };
 $('close14').onclick=()=>page14.close();
 page14.onclose=()=>{clearInterval(loop14);$('copy14').innerHTML=''};
-$('print14').onclick=()=>{sheet();window.print()};
+$('print14').onclick=()=>printNow(false,true);
 function trends14(){
  let recent=logs13.filter(r=>r.team===(club?.name||'')).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3);
  let needs=topics.map(g=>{
@@ -2294,5 +2354,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)prompt14()});
 
 load10();readStars();practice=sample();init();
-window.onafterprint=()=>{printLong=false;print10=false};window.onbeforeprint=()=>{stopPlay();sheet()};render();$('loading15').hidden=true
+// Browser menu or Ctrl+P: only the static summary, once per print session.
+window.onafterprint=()=>{$('paper').textContent=''};
+window.onbeforeprint=()=>{if(!$('paper').firstChild)sheet()};render();$('loading15').hidden=true
 </script></body></html>
