@@ -11,6 +11,7 @@
 
    The shapes:
      ball    a basketball ........................ NBA Game Explorer
+     court   half court .......................... The Basketball Coaching Toolkit
      sankey  one pot of money fanning out into four kinds of spending
              (an icon only: no labels or real numbers yet; the band
              widths can be set from the finished report) ............ Where Ohio's school money goes
@@ -70,6 +71,51 @@ window.HOME_SHAPES = (function () {
       if (Math.abs(dx) < 0.34 || Math.abs(dy) < 0.34 || arc < 0.36) return shade(COL.seam, 1);
       return shade(COL.amber, clamp(0.86 + 0.22 * ((-dx * 0.55 + dy * 0.8) / R) + (rand() - 0.5) * 0.12, 0.55, 1.12));
     });
+  };
+
+  /* Half court, in the same triangle grid as the other featured projects. */
+  var court = function () {
+    var tiles = cut(6.4, function (x,y) {
+      if (y > 10.4) return null;
+      var key = Math.abs(x) < 1.6 && y > 5.6;
+      return shade(key ? COL.teal : COL.green, jitter((key ? .39 : .69) + .075 * y/H - .06*x/6.4,.15));
+    });
+    // Split each strip into two triangles per segment for the landing and lift.
+    var facet = function (a,b,c,col) {
+      var x=(a[0]+b[0]+c[0])/3, y=(a[1]+b[1]+c[1])/3;
+      tiles.push({depth:.045,x0:x-S/2,y0:y-S/2,cx:x,cy:y,
+        v:[a,b,c].map(function(p){return [p[0]-x+S/2,p[1]-y+S/2];}),
+        rgb:shade(col,jitter(.98,.08))});
+    };
+    var strip = function (n,point,width,col,dash) {
+      for (var i=0;i<n;i++) {
+        if (dash && i%2) continue;
+        var a=point(i/n,-width/2), b=point(i/n,width/2);
+        var c=point((i+1)/n,width/2), d=point((i+1)/n,-width/2);
+        facet(a,b,c,col); facet(a,c,d,col);
+      }
+    };
+    function line(x,y,u,v,w,col) {
+      var dx=u-x,dy=v-y,len=Math.hypot(dx,dy);
+      strip(Math.ceil(len/.82),function(t,r){return [x+dx*t-dy*r/len,y+dy*t+dx*r/len];},w,col||COL.white);
+    }
+    function arc(y,r,start,end,n,w,col,dash) {
+      strip(n,function(t,s){var a=(start+(end-start)*t)*Math.PI;return [(r+s)*Math.cos(a),y+(r+s)*Math.sin(a)];},w,col||COL.white,dash);
+    }
+    var top=10.24, unit=.25, hoop=top-5.25*unit, ft=top-19*unit;
+    [-1,1].forEach(function(d){
+      line(d*6.25,.16,d*6.25,top,.32);
+      line(d*1.5,ft,d*1.5,top,.30);
+      line(d*4.9375,hoop,d*4.9375,top,.30);
+    });
+    line(-6.4,top,6.4,top,.32);line(-6.4,.16,6.4,.16,.32);
+    line(-1.5,ft,1.5,ft,.30);
+    arc(hoop,19.75*unit,1,2,28,.34);
+    arc(ft,6*unit,1,2,10,.30);arc(ft,6*unit,0,1,10,.23,COL.pale,true);
+    arc(.16,1.5,0,1,11,.30);
+    line(-.88,9.52,.88,9.52,.33);
+    arc(hoop,.42,0,2,8,.36,COL.amber);
+    return tiles;
   };
 
   /* ---- sankey: one pot of money on the left, fanning out into four kinds of spending ---- */
@@ -248,5 +294,5 @@ window.HOME_SHAPES = (function () {
     });
   };
 
-  return { S: S, H: H, make: { ball: ball, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose, split: split, scatter: scatter } };
+  return { S: S, H: H, make: { ball: ball, court: court, sankey: sankey, steps: steps, bars: bars, ohio: ohio, brick: brick, goose: goose, split: split, scatter: scatter } };
 })();

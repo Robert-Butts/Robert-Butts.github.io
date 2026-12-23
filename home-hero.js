@@ -115,7 +115,7 @@
     order.forEach(function (t, j) {
       var mx = t.x0 + (t.v[0][0] + t.v[1][0] + t.v[2][0]) / 3, my = t.y0 + (t.v[0][1] + t.v[1][1] + t.v[2][1]) / 3;
       T.push({
-        i: i, v: t.v, rgb: t.rgb,
+        i: i, v: t.v, rgb: t.rgb, depth: t.depth || 0,
         loc: t.v.map(function (p) { return [mx - sh.mid + (t.x0 + p[0] - mx) * SHRINK, my + (t.y0 + p[1] - my) * SHRINK]; }),   /* its corners in the shape, centered */
         src: shrink3(floorTri(t.v, from[j])),
         dst: shrink3(floorTri(t.v, to[(j * 7) % to.length])),
@@ -221,7 +221,9 @@
     var c = Math.cos(ps.yaw), s = Math.sin(ps.yaw);
     return q.loc.map(function (p) {
       var x = p[0] * ps.sc, y = H / 2 + (p[1] - H / 2) * ps.sc;
-      return [ps.ox + x * c, ps.oy + y, ps.oz - x * s];
+      // Keep court markings just above the floor as the icon turns.
+      var z = q.depth * ps.sc;
+      return [ps.ox + x * c + z * s, ps.oy + y, ps.oz - x * s + z * c];
     });
   };
 
