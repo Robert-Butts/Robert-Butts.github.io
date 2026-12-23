@@ -39,6 +39,11 @@
 <style>
 .work-legal{margin-top:30px; text-align:center; color:var(--muted); font-size:.82rem; line-height:1.6}
 </style>
+<style>
+#basketball .scene-title{font-size:min(6.6vw,10svh,6.2rem)}
+.jr #basketball .scene-title{font-size:clamp(2rem,3.6vw,3.44rem)}
+@media(max-width:759px){#basketball .scene-title,.jr #basketball .scene-title{font-size:min(9.1vw,3.2rem)}}
+</style>
 </head>
 
 <body>
@@ -111,7 +116,7 @@
   <!-- Side list of the featured projects (shows on wide screens only) -->
   <nav class="rail" aria-label="Featured projects">
     <a href="#dublin" data-cc="blue"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">Data-Driven Dublin</span></a>
-    <a href="#basketball" data-cc="blue"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">Basketball Field Guide</span></a>
+    <a href="#basketball" data-cc="blue"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">The Basketball Coaching Toolkit</span></a>
     <a href="#lego" data-cc="red"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">LEGO complexity analysis</span></a>
     <a href="#brant" data-cc="teal"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">Helicopters and Pacific brant</span></a>
     <a href="#nba" data-cc="amber"><span class="rail-bar" aria-hidden="true"></span><span class="rail-name">NBA score differentials</span></a>
@@ -149,18 +154,18 @@
     </div>
   </section>
 
-  <!-- Basketball Field Guide -->
+  <!-- The Basketball Coaching Toolkit -->
   <section class="scene" id="basketball" data-cc="blue" data-jr-img="basketball/court.svg" aria-labelledby="basketball-title">
     <div class="scene-glow" aria-hidden="true"></div>
     <div class="scene-inner">
-      <a class="frame frame-shot" href="basketball/" tabindex="-1" aria-hidden="true" data-cursor="Explore the Field Guide" data-expand>
-        <div class="shot" style="inset: 3% 4% 3% 4%; background: #132f48">
+      <a class="frame frame-shot" href="basketball/" tabindex="-1" aria-hidden="true" data-cursor="Explore the toolkit" data-expand>
+        <div class="shot" style="inset: 3% 4% 3% 4%; background: #161B23">
           <img src="basketball/court.svg" alt="" style="height:100%; object-fit:contain">
         </div>
       </a>
-      <h2 class="scene-title" id="basketball-title"><span class="ln"><span>Basketball </span></span><span class="ln"><span>Field Guide</span></span></h2>
+      <h2 class="scene-title" id="basketball-title"><span class="ln"><span>The Basketball </span></span><span class="ln"><span>Coaching Toolkit</span></span></h2>
       <div class="scene-meta">
-        <p class="sm-desc" style="grid-column:1 / 8">We gave up too many second shots. How much of tomorrow’s practice should we spend on the boards? Explore a 90-minute practice, then build your own.</p>
+        <p class="sm-desc" style="grid-column:1 / 8">I built this toolkit to help basketball coaches turn a teaching goal into a practice plan. Explore a sample schedule or build your own.</p>
         <div class="sm-links" style="grid-column:8 / 13">
           <a class="sm-btn" href="basketball/" data-expand>Explore the project</a>
           <a class="sm-btn sm-quiet" href="basketball/planner/">Open the planner</a>
