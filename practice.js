@@ -20,16 +20,16 @@
   };
   var real = function () {
     var out = {};
-    var fg = read('vizGuideStats'), mf = read('methodFinderStats'), rc = read('recall_progress_v1'), vv = read('dvvc_progress_v1');
+    var fg = read('vizGuideStats'), mf = read('methodFinderStats'), rc = read('recall_v2'), vv = read('dvvc_progress_v1');
     if (fg && fg.gamesPlayed) out.fg = countRight(fg);
     if (mf && mf.gamesPlayed) out.mf = countRight(mf);
-    if (rc && Object.keys(rc).length) out.rc = Object.keys(rc).filter(function (k) { return rc[k] >= 3; }).length;
+    if (rc && rc.filed && rc.filed.length) out.rc = rc.filed.length;
     if (vv && Object.keys(vv).length) out.vv = Object.keys(vv).filter(function (k) { return vv[k]; }).length;
     return out;
   };
   var LINES = {
     fg: function (n) { return 'Welcome back. You have gotten <b>' + n + ' of 71</b> charts right in Chart Sense.'; },
-    rc: function (n) { return 'Welcome back. You have learned <b>' + n.toLocaleString() + ' of 1,568</b> cards.'; },
+    rc: function (n) { return 'Welcome back. You have filed <b>' + n + ' of 60</b> cards.'; },
     mf: function (n) { return 'Welcome back. You have matched <b>' + n + ' of 18</b> tests correctly.'; },
     vv: function (n) { return 'Welcome back. You have built <b>' + n + ' of 9</b> families.'; }
   };
