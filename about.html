@@ -17,13 +17,15 @@
     1. THE JOURNEY (section#journey): the title sits inside heavy
        fog. The early years follow as a very squiggly gray line.
        On larger screens the view moves at an angle as you scroll,
-       into two large dead ends. At the coach conversation the
+       into two large dead ends. On phones it slides side to side,
+       pausing on each chapter. At the coach conversation the
        tangled line goes into one point and two clean lines come
        out the other side, amber for teaching and blue for data,
        and the fog opens.
     2. THE MEADOW (section#trail): the two clean lines run down
        the page past the teaching and data chapters, with the
-       route ahead shown as a dotted line. Beside the last question
+       route ahead shown as a dotted line. On phones they swing
+       across the screen between chapters. Beside the last question
        they meet, and both run on, with three new colored lines, into a new
        and lighter fog under a night sky.
   The drawing is done by about-trail.js. It measures where the
@@ -122,13 +124,16 @@
 .ab-glow{z-index:1}
 html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the drawing, no empty space */
 
-/* phones: the trail runs down the left edge, and every chapter sits to its right */
+/* phones: the trail runs down the edge beside each chapter (about-trail.js moves the view side to side in the fog) */
 @media (max-width:759px){
   .ab-ch, .ab-ch[data-side="left"], .ab-ch[data-side="right"]{width:auto; margin-left:54px; margin-right:20px; margin-bottom:clamp(120px, 22vh, 220px)}
   .ab-journey.live .ab-ch, .ab-journey.live .ab-open{margin:0}
   .ab-journey.live .ab-open::before, .ab-journey.live .ab-ch::before{inset:-40px -24px}
   .ab-ch p:not(.ab-when){font-size:1rem; line-height:1.7}
   .ab-next{height:clamp(460px, 74vh, 640px)}
+  /* the lines swing across the screen between chapters, so every second chapter moves to the left of them */
+  .ab-trail.swing > .ab-ch:not(.ab-end){margin-bottom:clamp(170px, 30vh, 260px)}
+  .ab-trail.swing > article.ab-ch:nth-of-type(even){margin-left:20px; margin-right:54px}
 }
 @media (prefers-reduced-motion:reduce){
   .ab-star.tw{animation:none}
@@ -179,8 +184,10 @@ html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the 
      about-trail.js turns this part into a walk through fog. On larger screens the view moves at an
      angle as you scroll: down and to the right into a dead end, then down and to the left into a
      second one, then toward the coach conversation. There, the tangled line goes in and two clean
-     lines come out (amber for teaching, blue for data), and the fog opens. On phones, and for anyone
-     whose device asks for reduced motion, it scrolls straight down.
+     lines come out (amber for teaching, blue for data), and the fog opens. On phones the view slides
+     side to side instead: right into the first dead end, left into the second, then right toward the
+     coach conversation, pausing on each chapter so it holds still to be read. On tablets, and for
+     anyone whose device asks for reduced motion, it scrolls straight down.
      EDIT the text freely. data-leg tells the drawing which part of the walk each piece belongs to:
      "open" (the title), 1 (the first dead end), 2 (the second dead end), 3 (the clues), and
      "focus" (the turning point). In the clues, data-clue="teach" and data-clue="data" mark the two
@@ -231,7 +238,9 @@ html:not(.js-anim) .ab-trail:not(.live) .ab-next{height:120px}   /* without the 
 
 <!-- ===== THE MEADOW: the rest of the trail =====
      about-trail.js draws the two clean lines down the page behind these chapters, with the route
-     ahead shown as a dotted line. data-side="left" or "right" picks the side of the trail. -->
+     ahead shown as a dotted line. data-side="left" or "right" picks the side of the trail. On phones
+     the chapters take turns instead: the first sits to the right of the lines, the next to the left,
+     and so on, and the lines swing across the screen between them. -->
 <section class="ab-trail" id="trail" aria-label="The rest of my path">
 
   <!-- 5. Teaching and coaching: the open meadow -->

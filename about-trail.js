@@ -17,14 +17,22 @@
         which flares, and two clean lines come out the other side:
         amber for teaching and blue for data. The fog opens, the sky
         clears, and the view settles above the meadow.
-      - On phones, and for anyone whose device asks for reduced motion,
+      - On phones the view also moves side to side: right into the first
+        dead end, left into the second, then right toward the coach
+        conversation. The view pauses on each chapter while the line
+        crawls across the top of the screen, so the words hold still to
+        be read. After the turning point, the two clean lines swing to
+        the left edge and run down beside the coach chapter.
+      - On tablets, and for anyone whose device asks for reduced motion,
         the same story scrolls straight down.
 
    2. THE MEADOW (section#trail): the two clean lines run down the page
       past the teaching and data chapters, with the route ahead shown as
       a dotted line, and meet at one point beside the last chapter's heading. From
       there both run on, with three new colored lines, each its own way,
-      into a new and lighter fog.
+      into a new and lighter fog. On phones the chapters take turns
+      sitting left and right of the lines, and the lines swing across
+      the whole screen between them.
 
    The text is plain HTML in about.html. This file measures where the
    text sits and builds the drawing around it, so the words can change
@@ -96,6 +104,12 @@
       var o = clamp(s[0] / H, prev, 1); prev = o;
       make('stop', { offset: o.toFixed(5), 'stop-color': s[1], 'stop-opacity': s[2] }, g);
     });
+  }
+  /* a left-to-right color fade: stops is a list of [x, color, opacity], from left to right */
+  function fadeX(defs, id, stops) {
+    var x0 = stops[0][0], x1 = stops[stops.length - 1][0], w = (x1 - x0) || 1;
+    var g = make('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: x0, y1: 0, x2: x1, y2: 0 }, defs);
+    stops.forEach(function (s) { make('stop', { offset: clamp((s[0] - x0) / w, 0, 1).toFixed(5), 'stop-color': s[1], 'stop-opacity': s[2] }, g); });
   }
   /* a line's lengths along its points, for drawing it bit by bit */
   function measure(pts) {
@@ -204,11 +218,13 @@
     function layout() {
       var W = stage.clientWidth, H = stage.clientHeight || window.innerHeight;
       if (!W || !H) return;
-      var phone = W < 760, angled = W >= 900 && !reduce;
+      var phone = W < 760, swing = phone && !reduce, angled = (W >= 900 || swing) && !reduce;
       var pad = Math.max(phone ? 20 : 28, (W - 1180) / 2 + 28);
 
-      /* ---- EDIT: the squiggles (phone, then larger screens) ---- */
-      var S = phone
+      /* ---- EDIT: the squiggles (phones that move side to side, phones that scroll straight down, then larger screens) ---- */
+      var S = swing
+        ? { loop: 18, wander: 7, knot: 60, sep: 3.5, width: 1.8, glow: 7, step: 2, per: [60, 74], pocket: 150 }
+        : phone
         ? { loop: 11, wander: 4, knot: 24, sep: 3.5, width: 1.6, glow: 6, step: 2, per: [38, 47], pocket: 130 }
         : { loop: 34, wander: 14, knot: 86, sep: 7, width: 1.9, glow: 8, step: 2.5, per: [82, 104], pocket: 210 };
       /* loop, wander: how big the squiggles are, and how far they drift
@@ -216,13 +232,50 @@
          sep: the space between the two clean lines
          pocket: the size of the clear patch of fog around the front of the line */
 
-      var cw = angled ? clamp(W * 0.3, 300, 440) : (phone ? W - 74 : Math.min(440, W / 2 - 100));
+      var cw = swing ? Math.min(W - 40, 560) : angled ? clamp(W * 0.3, 300, 440) : (phone ? W - 74 : Math.min(440, W / 2 - 100));
       piece.open.style.width = Math.round(phone ? W - 40 : Math.min(620, W - pad * 2)) + 'px';
-      ['1', '2', '3', 'focus'].forEach(function (k) { piece[k].style.width = Math.round(cw) + 'px'; });
+      ['1', '2', '3', 'focus'].forEach(function (k) { piece[k].style.width = Math.round(swing && k === 'focus' ? Math.min(W - 74, 560) : cw) + 'px'; });
       var hgt = function (k) { return piece[k].offsetHeight; };
 
-      var legs, segs = null, cardC = [], worldW, worldH, F, Cf = null, S0;
-      if (angled) {
+      var legs, segs = null, cardC = [], scenes = [], worldW, worldH, F, Cf = null, S0, gx = 0;
+      if (swing) {
+        /* ---- EDIT: the shape of the walk on phones ----
+           Each leg runs across about two screen widths (A) and drops a little (B), so the view slides
+           side to side. The chapter for each leg sits below the middle of the leg. */
+        var navEl = document.getElementById('nav'), navH = navEl ? navEl.offsetHeight : 66;
+        var top = navH + 16, bot = H * 0.9;              /* the part of the screen for words and the line */
+        var A = W * 2, B = A * 0.42;
+        var ho = hgt('open'), oy = Math.max(top + 24, (top + bot) / 2 - ho / 2 - 50);
+        place(piece.open, 20, oy);
+        S0 = [W * 0.5, Math.min(oy + ho + 80, H * 0.86)];   /* where the line begins, below the title */
+        var K1 = [S0[0] + A, S0[1] + B], K2 = [S0[0], K1[1] + B];
+        F = [K2[0] + A * 0.75, K2[1] + B * 0.75];       /* the turning point */
+        legs = [[S0, K1], [K1, K2], [K2, F]];
+        ['1', '2', '3'].forEach(function (k, i) {
+          var a = legs[i][0], b = legs[i][1], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy);
+          var ux = dx / len, uy = dy / len, nx = ux > 0 ? -uy : uy, ny = Math.abs(ux), slope = Math.abs(dy / dx);
+          var h = hgt(k), d = (cw / 2) * Math.abs(nx) + (h / 2) * ny + S.loop * 1.45 + S.wander + 34;
+          var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, cx = mx + nx * d, cy = my + ny * d;
+          place(piece[k], cx - cw / 2, cy - h / 2);
+          cardC.push([cx, cy]);
+          /* where the view pauses: the line near the top, the chapter below it. If both do not fit,
+             the view starts with the line in sight and eases down to the end of the chapter. */
+          var gTop = my + (cx - mx) * (dy / dx) - (W / 2) * slope - S.loop * 1.6 - S.wander, gBot = cy + h / 2;
+          var first = gTop - top + H / 2, last = gBot - bot + H / 2;
+          if (last <= first) { first = last = (gTop + gBot) / 2 - (top + bot) / 2 + H / 2; }
+          scenes.push([[cx, first], [cx, last]]);
+        });
+        /* the coach chapter sits below the turning point, with the clean lines on its left */
+        var FyS = navH + Math.max(50, H * 0.09);           /* how far down the screen the turning point rests */
+        gx = F[0] - W / 2 + 26;                             /* the left edge, where the clean lines run down */
+        place(piece.focus, F[0] - W / 2 + 54, F[1] + 122);
+        var fBot = F[1] + 122 + hgt('focus');
+        Cf = [F[0], Math.max(F[1] - FyS + H / 2, fBot - H * 0.92 + H / 2)];
+        worldW = K1[0] + W * 0.62;
+        worldH = Cf[1] + H / 2;
+        /* ---- EDIT: how much scrolling each part of the walk takes on phones, in screen heights ---- */
+        segs = [['open', 0.5], ['leg', 1.7, 0], ['knot', 0.45, 0], ['leg', 1.7, 1], ['knot', 0.45, 1], ['leg', 1.9, 2], ['focus', 1.2]];
+      } else if (angled) {
         /* ---- EDIT: the shape of the walk on larger screens ---- */
         S0 = [W * 0.64, H * 0.62];                       /* where the line begins, beside the title */
         var A = W * 1.15, B = H * 1.05;                  /* how far each leg runs across and down */
@@ -310,11 +363,22 @@
         parts.forEach(function (p) { for (var j = 0; j < p.length; j++) pts.push(p[j]); marks.push(pts.length - 1); });
         var m = measure(pts);
         m.ms = marks.map(function (ix) { return m.cum[ix]; });
+        m.d = d;
+        if (swing) {
+          /* on phones the last leg runs across the screen, so the colors are laid out from left to right,
+             on a copy of just that leg drawn over the gray line */
+          m.clue = measure(pts.slice(marks[4]));
+          var x0 = legs[2][0][0], dxl = legs[2][1][0] - x0, c0 = x0 + dxl * Math.max(i === 0 ? 0.12 : 0.5, (S.knot + 30) / dxl), c1 = x0 + dxl * (i === 0 ? 0.5 : 0.86);
+          fadeX(defs, 'jClue' + d.id, [[c0 - 50, d.color, 0], [c0, d.color, 1], [c1, d.color, 1], [c1 + 60, d.color, 0]]);
+          fadeX(defs, 'jClueG' + d.id, [[c0 - 50, d.color, 0], [c0, d.color, 0.45], [c1, d.color, 0.45], [c1 + 60, d.color, 0]]);
+          fade(defs, 'jLine' + d.id, worldH, [[0, TANGLE, 0.9], [worldH, TANGLE, 0.9]]);
+          fade(defs, 'jGlow' + d.id, worldH, [[0, d.color, 0], [worldH, d.color, 0]]);
+          return m;
+        }
         /* in the clues stretch, each thread glows in its own color: amber first, then blue */
         var g0 = K2y + Math.max(span * (i === 0 ? 0.2 : 0.52), S.knot + 80), g1 = K2y + span * (i === 0 ? 0.52 : 0.9);
         fade(defs, 'jLine' + d.id, worldH, [[0, TANGLE, 0.9], [g0 - 70, TANGLE, 0.9], [g0, d.color, 1], [g1, d.color, 1], [g1 + 90, TANGLE, 0.9], [worldH, TANGLE, 0.9]]);
         fade(defs, 'jGlow' + d.id, worldH, [[0, d.color, 0], [g0 - 70, d.color, 0], [g0, d.color, 0.45], [g1, d.color, 0.45], [g1 + 90, d.color, 0], [worldH, d.color, 0]]);
-        m.d = d;
         return m;
       });
       var g = make('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
@@ -324,6 +388,14 @@
       threads.forEach(function (m) {
         m.lineEl = make('path', { d: lineD(m.pts), stroke: 'url(#jLine' + m.d.id + ')', 'stroke-width': S.width, 'stroke-dasharray': m.L + ' ' + m.L, 'stroke-dashoffset': m.L }, g);
       });
+      threads.forEach(function (m) {
+        if (!m.clue) return;
+        var c = m.clue, dash = c.L + ' ' + c.L;
+        m.clueEls = [
+          make('path', { d: lineD(c.pts), stroke: 'url(#jClueG' + m.d.id + ')', 'stroke-width': S.glow, 'stroke-dasharray': dash, 'stroke-dashoffset': c.L }, g),
+          make('path', { d: lineD(c.pts), stroke: 'url(#jClue' + m.d.id + ')', 'stroke-width': S.width + 0.2, 'stroke-dasharray': dash, 'stroke-dashoffset': c.L }, g)
+        ];
+      });
 
 
       /* ---------- the turning point, and the two clean lines that come out of it ---------- */
@@ -331,28 +403,31 @@
       make('stop', { offset: 0, 'stop-color': WHITE, 'stop-opacity': 0.9 }, rg);
       make('stop', { offset: 0.35, 'stop-color': WHITE, 'stop-opacity': 0.28 }, rg);
       make('stop', { offset: 1, 'stop-color': WHITE, 'stop-opacity': 0 }, rg);
+      /* on phones the clean lines swing to the left edge (gx) and run down beside the coach chapter */
+      var ax = swing ? gx : F[0], ay = swing ? F[1] + 130 : F[1] + 70;
       var ahead = make('path', {
-        'class': 'ab-ahead', d: 'M' + F[0].toFixed(1) + ' ' + (F[1] + 70).toFixed(1) + 'L' + F[0].toFixed(1) + ' ' + worldH.toFixed(1),
+        'class': 'ab-ahead', d: 'M' + ax.toFixed(1) + ' ' + ay.toFixed(1) + 'L' + ax.toFixed(1) + ' ' + worldH.toFixed(1),
         stroke: WHITE, 'stroke-opacity': 0.34, 'stroke-width': phone ? 1.4 : 1.6, 'stroke-dasharray': '0.5 8'
       }, g);
       var clean = [[-1, AMBER], [1, BLUE]].map(function (c) {
-        var x1 = F[0] + c[0] * S.sep;
-        var dd = 'M' + F[0] + ' ' + F[1] + ' C' + F[0] + ' ' + (F[1] + 18) + ',' + x1 + ' ' + (F[1] + 22) + ',' + x1 + ' ' + (F[1] + 44) + ' L' + x1 + ' ' + worldH;
+        var x1 = (swing ? gx : F[0]) + c[0] * S.sep, dd;
+        if (swing) dd = 'M' + F[0] + ' ' + F[1] + ' C' + F[0] + ' ' + (F[1] + 64) + ',' + x1 + ' ' + (F[1] + 30) + ',' + x1 + ' ' + (F[1] + 112) + ' L' + x1 + ' ' + worldH;
+        else dd = 'M' + F[0] + ' ' + F[1] + ' C' + F[0] + ' ' + (F[1] + 18) + ',' + x1 + ' ' + (F[1] + 22) + ',' + x1 + ' ' + (F[1] + 44) + ' L' + x1 + ' ' + worldH;
         var glow = make('path', { d: dd, stroke: c[1], 'stroke-opacity': 0.22, 'stroke-width': S.glow }, g);
         var line = make('path', { d: dd, stroke: c[1], 'stroke-width': S.width + 0.3 }, g);
         var len = line.getTotalLength ? line.getTotalLength() + 2 : worldH - F[1] + 30;
         [glow, line].forEach(function (el) { el.setAttribute('stroke-dasharray', len + ' ' + len); el.setAttribute('stroke-dashoffset', len); });
         return { line: line, glow: glow, L: len, x: x1, color: c[1] };
       });
-      var halo = make('circle', { cx: F[0], cy: F[1], r: phone ? 26 : 46, fill: 'url(#jFlare)', opacity: 0 }, svg);
-      var core = make('circle', { cx: F[0], cy: F[1], r: phone ? 4 : 5.5, fill: WHITE, opacity: 0 }, svg);
+      var halo = make('circle', { cx: F[0], cy: F[1], r: swing ? 40 : phone ? 26 : 46, fill: 'url(#jFlare)', opacity: 0 }, svg);
+      var core = make('circle', { cx: F[0], cy: F[1], r: swing ? 5 : phone ? 4 : 5.5, fill: WHITE, opacity: 0 }, svg);
       var heads = [0, 1].map(function () { return make('circle', { r: phone ? 3 : 3.5, fill: TANGLE, opacity: 0 }, svg); });
 
       var travel = angled ? segs.reduce(function (s, x) { return s + x[1]; }, 0) * H : worldH - H;
       sec.style.height = Math.ceil(travel + H) + 'px';
 
       L = {
-        W: W, H: H, phone: phone, angled: angled, S: S, legs: legs, segs: segs, cardC: cardC, F: F, Cf: Cf, S0: S0,
+        W: W, H: H, phone: phone, angled: angled, swing: swing, scenes: scenes, S: S, legs: legs, segs: segs, cardC: cardC, F: F, Cf: Cf, S0: S0,
         worldW: worldW, worldH: worldH, travel: travel, threads: threads, clean: clean, halo: halo, core: core, heads: heads, ahead: ahead
       };
       sizeFog();
@@ -369,6 +444,11 @@
       }
       var seg = L.segs[k], kind = seg[0], C;
       if (kind === 'open') C = lerp2([W / 2, H / 2], L.S0, smooth(0.45, 1, u));
+      else if (kind === 'leg' && L.swing) {
+        /* phones: the view slides over to the chapter, holds still while the line crawls past, then follows the line on */
+        var lg2 = L.legs[seg[2]], sc = L.scenes[seg[2]], hold = smooth(0.03, 0.28, u) * (1 - smooth(0.68, 0.97, u));
+        C = lerp2(lerp2(lg2[0], lg2[1], u), lerp2(sc[0], sc[1], smooth(0.3, 0.66, u)), hold);
+      }
       else if (kind === 'leg') { var lg = L.legs[seg[2]], head = lerp2(lg[0], lg[1], u); C = lerp2(head, L.cardC[seg[2]], 0.45 * Math.sin(Math.PI * u)); }
       else if (kind === 'knot') C = L.legs[seg[2]][1];
       else C = lerp2(L.F, L.Cf, smooth(0.25, 0.95, u));
@@ -394,7 +474,15 @@
     /* show which pieces of text the walk has reached, and fade the ones it has passed back into the fog */
     function mark(el, on, past) { el.classList.toggle('in', on); el.classList.toggle('past', past); }
     function showPieces(w) {
-      if (L.angled) {
+      if (L.swing) {
+        /* phones: each chapter fades in as the view arrives, and out as the view leaves it */
+        var k0 = w.k, u0 = w.u, at0 = function (kk, uu) { return k0 > kk || (k0 === kk && u0 >= uu); };
+        mark(piece.open, true, at0(1, 0.12));
+        mark(piece['1'], at0(1, 0.1), at0(1, 0.8));
+        mark(piece['2'], at0(3, 0.1), at0(3, 0.8));
+        mark(piece['3'], at0(5, 0.1), at0(5, 0.86));
+        mark(piece.focus, at0(6, 0.05), false);
+      } else if (L.angled) {
         var k = w.k, u = w.u, at = function (kk, uu) { return k > kk || (k === kk && u >= uu); };
         mark(piece.open, true, at(1, 0.4));
         mark(piece['1'], at(1, 0.15), at(3, 0.45));
@@ -428,6 +516,10 @@
         m.glowEl.setAttribute('stroke-dashoffset', off); m.glowEl.setAttribute('visibility', vis);
         var tip = pointAt(m, w.drawn[i]);
         px += tip[0]; py += tip[1];
+        if (m.clueEls) {
+          var cl0 = clamp(w.drawn[i] - m.ms[4], 0, m.clue.L), coff = (m.clue.L - cl0).toFixed(1), cvis0 = cl0 > 0.5 ? 'visible' : 'hidden';
+          m.clueEls.forEach(function (el) { el.setAttribute('stroke-dashoffset', coff); el.setAttribute('visibility', cvis0); });
+        }
         var hd = L.heads[i];
         if (w.focus < 0.12) {
           hd.setAttribute('cx', tip[0].toFixed(1)); hd.setAttribute('cy', tip[1].toFixed(1));
@@ -446,6 +538,7 @@
         cl.line.setAttribute('visibility', cvis); cl.glow.setAttribute('visibility', cvis);
         if (u >= 0.12) {
           var y = L.F[1] + c * (L.worldH - L.F[1]), x = L.F[0] + (cl.x - L.F[0]) * smooth(0, 44, y - L.F[1]);
+          if (L.swing && cl.line.getPointAtLength) { var pt = cl.line.getPointAtLength(Math.max(0, cl.L * c - 2)); x = pt.x; y = pt.y; }
           var hd = L.heads[i];
           hd.setAttribute('cx', x.toFixed(1)); hd.setAttribute('cy', y.toFixed(1)); hd.setAttribute('fill', cl.color);
           hd.setAttribute('opacity', c > 0.01 && c < 0.99 ? 1 : 0);
@@ -590,15 +683,30 @@
       var W = sec.clientWidth, H = sec.offsetHeight;
       if (!W || !H) return;
       var phone = W < 760, cx = phone ? 26 : W / 2;
+      /* on phones the chapters take turns: the lines run beside one on the left edge, then swing across
+         the screen to the right edge for the next. The class "swing" moves every second chapter over. */
+      sec.classList.toggle('swing', phone);
       /* ---- EDIT: the shape of the meadow trail (phone, then larger screens) ---- */
-      var P = phone ? { bulge: 0, sep: 3.5, width: 1.9, glow: 6, pin: 5, step: 3 } : { bulge: Math.min(W * 0.2, 290), sep: 7, width: 2.2, glow: 8, pin: 6, step: 3 };
+      var P = phone ? { bulge: 0, sep: 3.5, width: 1.9, glow: 6, pin: 5, step: 3, edge: 26 } : { bulge: Math.min(W * 0.2, 290), sep: 7, width: 2.2, glow: 8, pin: 6, step: 3 };
 
       var pins = chapters.map(function (ch) { return firstLine(pinOf(ch)); });
       var last = pins.length - 1, yEnd = pins[last], yJoin = yEnd - 0.55 * (yEnd - pins[last - 1]);
-      var wp = [[0, cx]];
-      for (var i = 0; i <= last; i++) {
-        wp.push([pins[i], cx]);
-        if (i < last) wp.push([(pins[i] + pins[i + 1]) / 2, cx + (chapters[i].getAttribute('data-side') === 'left' ? 1 : -1) * P.bulge]);
+      var wp;
+      if (phone) {
+        var edgeX = function (i) { return i % 2 === 0 ? P.edge : W - P.edge; };
+        wp = [[0, edgeX(0)]];
+        chapters.forEach(function (ch, i) {
+          var t0 = yIn(ch) - 16, t1 = yIn(ch) + ch.offsetHeight + 16;
+          wp.push([t0, edgeX(i)]);
+          if (i < last) wp.push([t1, edgeX(i)]);
+        });
+        cx = edgeX(last);
+      } else {
+        wp = [[0, cx]];
+        for (var i = 0; i <= last; i++) {
+          wp.push([pins[i], cx]);
+          if (i < last) wp.push([(pins[i] + pins[i + 1]) / 2, cx + (chapters[i].getAttribute('data-side') === 'left' ? 1 : -1) * P.bulge]);
+        }
       }
       function middle(y) {
         if (y <= wp[0][0]) return wp[0][1];
@@ -624,8 +732,14 @@
       var threads = [[-1, AMBER, 'A', 5], [1, BLUE, 'B', 9]].map(function (d) {
         var wob = wobble(d[3]), pts = [];
         for (var t = 0; t <= yEnd; t += P.step) {
-          var together = 1 - smooth(yJoin, yEnd - 24, t);
-          pts.push([middle(t) + d[0] * P.sep * together + 2.2 * together * smooth(0, 120, t) * wob(t / 240), t]);
+          var together = 1 - smooth(yJoin, yEnd - 24, t), mx0 = middle(t);
+          if (phone) {
+            /* side by side across the slope, so the two lines stay apart where they swing across */
+            var sl = (middle(t + 2) - middle(t - 2)) / 4, nl = Math.sqrt(1 + sl * sl), off = d[0] * P.sep * together;
+            pts.push([mx0 + off / nl, t - off * sl / nl]);
+          } else {
+            pts.push([mx0 + d[0] * P.sep * together + 2.2 * together * smooth(0, 120, t) * wob(t / 240), t]);
+          }
         }
         pts.push([cx, yEnd]);
         var m = measure(pts);
